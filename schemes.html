@@ -2,131 +2,738 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SomaHub - Schemes of Work PP1-G9 | CBC KICD</title>
+<title>SomaHub - Scheme Generator Play Group-G10 | CBC KICD</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyA93BNes3AmFyxIEgjSbvbIWqLyorLsuj8",
-  authDomain: "somahubkenya-9e458.firebaseapp.com",
-  projectId: "somahubkenya-9e458",
-  storageBucket: "somahubkenya-9e458.firebasestorage.app",
-  messagingSenderId: "615579085715",
-  appId: "1:615579085715:web:28fca37ba498324bb49666"
-};
-const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFirestore(app); const provider=new GoogleAuthProvider();
-window.FB={auth,db,provider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut,doc,getDoc,setDoc,collection,getDocs,query,where,updateDoc,serverTimestamp};
-</script>
+<style>
+@media print{
+  body *{visibility:hidden}
+  #printArea, #printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%}
+  @page{size:A3 landscape;margin:10mm}
+  .no-print{display:none!important}
+}
+.scheme-table{border-collapse:collapse;width:100%;font-size:11px}
+.scheme-table th,.scheme-table td{border:1px solid #000;padding:5px;vertical-align:top;text-align:left}
+.scheme-table th{background:#FEF08A}
+.scheme-table td:nth-child(1),.scheme-table td:nth-child(2){text-align:center;width:38px}
+</style>
 </head>
 <body class="bg-yellow-50">
-<header class="bg-white shadow sticky top-0 z-50">
+<header class="bg-white shadow sticky top-0 z-50 no-print">
 <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-<a href="/" class="font-bold"><i class="fa-solid fa-list-check text-yellow-600"></i> Schemes</a>
-<div class="flex gap-2 items-center"><a href="/dashboard.html" class="text-xs bg-gray-100 px-3 py-2 rounded-full">Dashboard</a><a href="/teachers.html" class="text-xs bg-orange-100 px-3 py-2 rounded-full">Teachers</a><button id="authBtn" class="bg-yellow-600 text-white px-4 py-2 rounded-full text-sm font-bold">Login</button></div>
+<a href="/" class="font-bold"><i class="fa-solid fa-list-check text-yellow-600"></i> Scheme Generator PG-G10</a>
+<div class="flex gap-2"><a href="/schemes.html" class="text-xs bg-gray-100 px-3 py-2 rounded-full">Schemes</a><a href="/dashboard.html" class="text-xs bg-orange-100 px-3 py-2 rounded-full">Dashboard</a></div>
 </div>
 </header>
 
-<div class="max-w-7xl mx-auto p-4">
+<div class="max-w-7xl mx-auto p-4 no-print">
 <div class="bg-gradient-to-r from-yellow-600 to-orange-600 rounded-2xl p-6 text-white">
-<h1 class="text-2xl font-bold">📋 Schemes of Work - PP1 to Grade 9</h1><p class="text-sm mt-1">Term 1,2,3 • CBC • KICD Aligned • Ready to Print • Word + PDF</p>
-<div id="premB" class="hidden mt-3 bg-white text-yellow-700 px-3 py-1 rounded-full text-xs inline-block font-bold">✅ PREMIUM TEACHER - All Terms</div>
-<div id="freeB" class="mt-3 bg-white/20 px-3 py-1 rounded-full text-xs inline-block">🔒 500 KES / 3 Months - Till 0701305109</div>
+<h1 class="text-2xl font-bold">📋 Make Scheme - Play Group to Grade 10 - All Subjects</h1>
+<p class="text-sm mt-1">Pick Grade → Subject changes → Strand changes → Generate • KICD Format • Print / Word</p>
 </div>
 
 <div class="mt-6 bg-white p-4 rounded-2xl shadow-sm grid md:grid-cols-4 gap-3">
-<select id="gradeSel" class="border p-3 rounded-xl text-sm"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select>
-<select id="termSel" class="border p-3 rounded-xl text-sm"><option value="All Terms">All Terms</option><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
-<select id="subSel" class="border p-3 rounded-xl text-sm"><option>All Subjects</option><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Science</option><option>SST</option><option>CRE</option><option>Agriculture</option><option>Creative Arts</option></select>
-<button onclick="loadSchemes()" class="bg-yellow-600 text-white py-3 rounded-xl font-bold text-sm">🔍 Show Schemes</button>
+<input id="school" placeholder="School Name" class="border p-3 rounded-xl text-sm">
+<input id="teacher" placeholder="Teacher Name" class="border p-3 rounded-xl text-sm">
+<select id="gradeSel" onchange="onGradeChange()" class="border p-3 rounded-xl text-sm">
+<option>Play Group</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option selected>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option>
+</select>
+<select id="termSel" class="border p-3 rounded-xl text-sm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
+<select id="subSel" onchange="onSubjectChange()" class="border p-3 rounded-xl text-sm"></select>
+<select id="strandSel" class="border p-3 rounded-xl text-sm"></select>
+<select id="lessonsPerWeek" class="border p-3 rounded-xl text-sm"><option value="3">3 Lessons / Week</option><option value="4">4 Lessons / Week</option><option value="5" selected>5 Lessons / Week</option><option value="6">6 Lessons / Week</option></select>
+<select id="viewMode" class="border p-3 rounded-xl text-sm"><option value="wide">Wide - 10 Cols (Design)</option><option value="narrow">Narrow - 5 Cols (A4 Portrait)</option></select>
+<button onclick="generate()" class="bg-yellow-600 text-white py-3 rounded-xl font-bold text-sm md:col-span-2">✨ Generate Scheme</button>
 </div>
 
-<div id="list" class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-<div class="col-span-full bg-white p-10 rounded-2xl text-center"><p class="text-3xl">📋</p><p class="text-sm text-gray-500 mt-2">Select grade, term, subject and click Show Schemes</p><p class="text-[11px] mt-2 text-gray-400">Example: Grade 5 → Term 1 → Mathematics</p></div>
-</div>
-
-<div class="mt-8 bg-white p-5 rounded-2xl shadow-sm border">
-<h3 class="font-bold text-sm">📚 What’s in Schemes?</h3>
-<ul class="text-xs text-gray-600 mt-2 list-disc ml-4 space-y-1">
-<li>Week-by-week breakdown (Week 1-12)</li><li>Learning outcomes, activities, resources</li><li>Assessment rubrics CBC - KICD format</li><li>Editable Word + PDF - Ready to print for QASO</li>
-</ul>
+<div class="mt-4 flex gap-2 flex-wrap">
+<button onclick="window.print()" class="bg-black text-white px-4 py-2 rounded-full text-xs font-bold">🖨️ Print / PDF</button>
+<button onclick="downloadWord()" class="bg-blue-600 text-white px-4 py-2 rounded-full text-xs font-bold">📄 Download Word</button>
+<button onclick="copyTable()" class="bg-gray-200 px-4 py-2 rounded-full text-xs font-bold">📋 Copy Table</button>
+<span id="dataBadge" class="text-[11px] bg-green-100 text-green-700 px-3 py-2 rounded-full font-bold"></span>
 </div>
 </div>
 
-<div id="authModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl p-6 w-full max-w-sm"><h3 class="font-bold">Teacher Login</h3><button id="gLogin" class="w-full border-2 py-3 rounded-full mt-3 text-sm font-bold"><i class="fa-brands fa-google text-red-500"></i> Google Login</button><input id="email" placeholder="Email" class="w-full border p-3 rounded-xl mt-3 text-sm"><input id="pass" type="password" placeholder="Password" class="w-full border p-3 rounded-xl mt-2 text-sm"><button id="eLogin" class="w-full bg-yellow-600 text-white py-3 rounded-full mt-3 font-bold">Login / Signup</button><button onclick="closeM()" class="w-full mt-2 text-xs">Close</button></div></div>
-<div id="subModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl p-6 w-full max-w-sm text-center"><h3 class="font-bold">Unlock Schemes - 500 KES</h3><p class="text-sm mt-1">Till <b>0701305109</b> - 3 Months Premium</p><input id="mpesa" placeholder="M-Pesa Code e.g QGH..." class="w-full border p-3 rounded-xl mt-3 uppercase font-bold text-sm"><button onclick="submitMpesa()" class="w-full bg-green-600 text-white py-3 rounded-full mt-3 font-bold">Submit Code</button><a href="/wallet.html" class="block mt-2 text-xs border py-2 rounded-full">Go to Wallet</a><button onclick="closeM()" class="w-full mt-2 text-xs">Close</button></div></div>
+<div id="printArea" class="max-w-7xl mx-auto p-4">
+<div class="bg-white p-4 rounded-2xl shadow-sm">
+<div class="text-center border-b-2 border-black pb-2">
+<h2 class="font-bold text-lg uppercase">Schemes of Work</h2>
+<p class="text-sm"><b>School:</b> <span id="oSchool">________________</span> &nbsp; <b>Teacher:</b> <span id="oTeacher">________________</span></p>
+<p class="text-sm"><b>Grade:</b> <span id="oGrade">Grade 7</span> &nbsp; <b>Subject:</b> <span id="oSub">Agriculture and Nutrition</span> &nbsp; <b>Term:</b> <span id="oTerm">Term 1</span></p>
+<p class="text-xs text-gray-500" id="oBook">Textbook: Spark Agriculture and Nutrition Grade 7 / KICD Curriculum Design</p>
+</div>
+<div id="schemeOut" class="mt-4 overflow-x-auto">
+<p class="text-center text-gray-500 py-10 text-sm">Select Grade → Subject → Strand → Generate<br>Example: Play Group → Language → Sounds, Grade 10 → Science and Technology → Human Body, Grade 10 → Foreign Language → French Greetings</p>
+</div>
+<div class="mt-4 flex justify-between text-xs border-t pt-3"><span>Checked by HOD: ______________</span><span>Headteacher: ______________</span><span>Date: ______________</span></div>
+</div>
+</div>
 
 <script>
-let currentUser=null, userData=null;
-function closeM(){document.getElementById('authModal').classList.add('hidden'); document.getElementById('subModal').classList.add('hidden');}
-
-async function loadSchemes(){
-const grade=document.getElementById('gradeSel').value;
-const term=document.getElementById('termSel').value;
-const sub=document.getElementById('subSel').value;
-const list=document.getElementById('list'); list.innerHTML="<p class='col-span-full text-center py-10'>Loading schemes for "+grade+"...</p>";
-try{
-const FB=window.FB;
-let q;
-if(sub==="All Subjects"){
-  q=FB.query(FB.collection(FB.db,"resources"), FB.where("grade","==",grade), FB.where("type","==","Scheme"));
-}else{
-  q=FB.query(FB.collection(FB.db,"resources"), FB.where("grade","==",grade), FB.where("subject","==",sub), FB.where("type","==","Scheme"));
+const CURRICULUM = {
+"Play Group": {
+  "Language Activities":{book:"Play Group Language Activities",strands:{
+    "Listening - Sounds":{kiq:"What sounds do we hear?",rows:[
+      ["Identify sounds in environment","Listen, clap, identify sounds: clap, bell, song","Bells; Songs; Pictures","Observation; Oral Qs"],
+      ["Respond to greetings","Say hello, good morning, respond to name","Pictures; Song","Observation"],
+      ["Listen to simple story","Listen to short story, point to pictures","Storybook; Pictures","Observation"]
+    ]},
+    "Speaking - Myself":{kiq:"Who am I?",rows:[
+      ["Say my name","Say name, point to self","Mirror; Pictures","Observation"],
+      ["Name parts of body","Point to head, eyes, nose, hands","Charts; Song","Observation; Practical"],
+      ["Sing action song","Sing + do actions: head, shoulders","Song; Charts","Observation"]
+    ]}
+  }},
+  "Mathematics Activities":{book:"Play Group Mathematics Activities",strands:{
+    "Numbers - Counting 1-3":{kiq:"How do we count 1-3?",rows:[
+      ["Count objects 1-2","Count toys, blocks 1-2","Toys; Blocks","Observation"],
+      ["Count objects 1-3","Count, sing 1-2-3 song","Toys; Song","Observation"],
+      ["Match number to objects","Match 1,2,3 cards to toys","Number cards; Toys","Practical"]
+    ]},
+    "Colours":{kiq:"What colour is this?",rows:[
+      ["Identify red colour","Point to red objects","Red objects; Charts","Observation"],
+      ["Identify blue colour","Point to blue objects","Blue objects","Observation"],
+      ["Sort colours","Sort red / blue objects","Coloured objects","Practical"]
+    ]}
+  }},
+  "Environmental Activities":{book:"Play Group Environmental Activities",strands:{
+    "Myself - My Family":{kiq:"Who is in my family?",rows:[
+      ["Identify family members","Point to mother, father, baby in pictures","Pictures","Oral Qs; Observation"],
+      ["Say family members' names","Say mama, baba, baby","Pictures","Oral Qs"],
+      ["Show love for family","Hug, share toys, sing family song","Toys; Song","Observation"]
+    ]}
+  }},
+  "Creative Activities":{book:"Play Group Creative Activities",strands:{
+    "Art - Colouring":{kiq:"How do we colour?",rows:[
+      ["Hold crayon correctly","Hold crayon, scribble","Crayons; Paper","Observation; Practical"],
+      ["Colour pictures","Colour big pictures, stay inside","Crayons; Pictures","Practical; Portfolio"],
+      ["Make hand print","Make hand print with paint","Paint; Paper","Practical; Portfolio"]
+    ]}
+  }},
+  "Physical Activities":{book:"Play Group Physical Activities",strands:{
+    "Movement - Running and Jumping":{kiq:"How do we move?",rows:[
+      ["Walk in line","Walk in line, follow teacher","Cones; Song","Observation"],
+      ["Run safely","Run, stop on signal","Cones","Observation"],
+      ["Jump with both feet","Jump, land safely","Mats","Observation"]
+    ]}
+  }}
+},
+"PP1": {
+  "Mathematics":{book:"PP1 Mathematics",strands:{
+    "Numbers - Counting 1-5":{kiq:"How do we count 1-5?",rows:[
+      ["Count objects 1-3","Count toys, counters","Toys; Counters","Observation"],
+      ["Count objects 1-5","Count, sing number song","Toys; Songs","Observation; Practical"],
+      ["Match number to objects","Match 1-5 to objects","Cards; Toys","Practical"]
+    ]}
+  }},
+  "Language Activities":{book:"PP1 Language Activities",strands:{
+    "Listening - My Family":{kiq:"Who is in my family?",rows:[
+      ["Identify family members","Identify mother, father, siblings","Pictures","Oral Qs"],
+      ["Say names of family members","Say names, sing song","Pictures; Song","Oral Qs; Observation"]
+    ]}
+  }}
+},
+"PP2": {
+  "Mathematics":{book:"PP2 Mathematics",strands:{
+    "Numbers - Counting 1-10":{kiq:"How do we count 1-10?",rows:[
+      ["Count objects 1-5","Count, match","Counters","Observation"],
+      ["Count objects 6-10","Count, match","Counters","Observation"],
+      ["Write numbers 1-10","Trace, write","Notebooks","Written; Observation"]
+    ]}
+  }}
+},
+"Grade 1": {
+  "Mathematics":{book:"CBC Mathematics Grade 1",strands:{
+    "Numbers - Counting 1-20":{kiq:"How do we count?",rows:[
+      ["Count objects 1-10","Count real objects, counters","Counters; Pictures","Oral Qs; Observation"],
+      ["Count objects 11-20","Count, match number to objects","Counters","Practical; Written"],
+      ["Write numbers 1-20","Write numbers, trace","Notebooks; Charts","Written"]
+    ]}
+  }},
+  "English":{book:"CBC English Grade 1",strands:{
+    "Listening - Sounds":{kiq:"What sounds do we hear?",rows:[
+      ["Identify sounds in environment","Listen, identify sounds","Audio; Pictures","Oral Qs"],
+      ["Identify letter sounds a-z","Say letter sounds","Flashcards","Oral Qs; Observation"],
+      ["Match sound to letter","Match sound to letter card","Flashcards","Practical"]
+    ]}
+  }}
+},
+"Grade 2": {
+  "Mathematics":{book:"CBC Mathematics Grade 2",strands:{
+    "Numbers - Addition":{kiq:"How do we add?",rows:[
+      ["Add numbers to 20","Add using counters","Counters","Written; Practical"],
+      ["Add numbers to 100","Add tens + ones","Counters; Charts","Written"],
+      ["Solve addition word problems","Solve real-life problems","Pictures","Written"]
+    ]}
+  }}
+},
+"Grade 3": {
+  "Mathematics":{book:"CBC Mathematics Grade 3",strands:{
+    "Numbers - Multiplication":{kiq:"How do we multiply?",rows:[
+      ["Multiply by 2","Multiply using groups","Counters","Written"],
+      ["Multiply by 3, 4, 5","Multiply using groups, tables","Counters; Charts","Written"],
+      ["Solve multiplication problems","Solve real-life problems","Pictures","Written"]
+    ]}
+  }}
+},
+"Grade 4": {
+  "Mathematics":{book:"CBC Mathematics Grade 4",strands:{
+    "Numbers - Whole Numbers":{kiq:"How do we use whole numbers?",rows:[
+      ["Read and write numbers to 100,000","Read, write in words / figures","Charts","Written"],
+      ["Add whole numbers","Add, carrying","Notebooks","Written"],
+      ["Subtract whole numbers","Subtract, borrowing","Notebooks","Written"]
+    ]}
+  }},
+  "Science and Technology":{book:"KICD Science and Technology Grade 4",strands:{
+    "Living Things - Plants and Animals":{kiq:"How do living things grow?",rows:[
+      ["Identify parts of a plant","Identify root, stem, leaf, flower","Real plant; Charts","Observation; Oral Qs"],
+      ["State functions of plant parts","Discuss functions","Plant; Charts","Oral Qs; Written"],
+      ["Identify animals and their homes","Identify animals, habitats","Pictures","Oral Qs; Observation"]
+    ]},
+    "Matter - States of Matter":{kiq:"What is matter?",rows:[
+      ["Identify states of matter","Identify solid, liquid, gas","Water; Ice; Stones","Observation"],
+      ["Describe properties of matter","Describe shape, flow","Water; Stones","Practical; Observation"]
+    ]},
+    "Energy - Heat and Light":{kiq:"How do we use heat and light?",rows:[
+      ["Identify sources of heat","Identify sun, fire, stove","Pictures","Oral Qs"],
+      ["Identify sources of light","Identify sun, torch, lamp","Torch; Pictures","Observation"],
+      ["Show safety with heat / light","Discuss safety","Charts","Oral Qs; Checklist"]
+    ]}
+  }}
+},
+"Grade 5": {
+  "Mathematics":{book:"Spark Mathematics Grade 5",strands:{
+    "Numbers - Place Value":{kiq:"How do we read large numbers?",rows:[
+      ["Identify place value to 100,000","Place value chart, identify","Place value chart","Oral Qs; Written"],
+      ["Read and write numbers","Read, write in words / figures","Charts","Written"],
+      ["Compare numbers","Compare using < > =","Charts; Counters","Written"]
+    ]}
+  }},
+  "English":{book:"Spark English Grade 5",strands:{
+    "Listening - Instructions":{kiq:"How do we follow instructions?",rows:[
+      ["Listen to instructions","Listen, identify steps","Audio; Pictures","Oral Qs"],
+      ["Follow instructions","Follow oral / written instructions","Pictures","Practical; Observation"],
+      ["Give instructions","Give clear instructions to peers","Pictures","Presentation"]
+    ]}
+  }},
+  "Science and Technology":{book:"Spark Science and Technology Grade 5",strands:{
+    "Living Things - Plants":{kiq:"How do plants grow?",rows:[
+      ["Identify parts of a plant","Identify root, stem, leaf, flower","Real plant; Charts","Observation; Oral Qs"],
+      ["State functions of parts","Discuss functions","Plant; Charts","Oral Qs; Written"],
+      ["Grow a plant","Plant seed, observe growth","Seeds; Soil; Water","Practical; Portfolio"]
+    ]},
+    "Matter - Mixtures":{kiq:"How do we separate mixtures?",rows:[
+      ["Identify mixtures","Identify sand + water, salt + water","Sand; Water; Salt","Observation; Oral Qs"],
+      ["Separate by filtration","Filter sand + water","Filter paper; Funnel","Practical; Observation"],
+      ["Separate by evaporation","Evaporate salt water","Heat source; Beaker","Practical; Checklist"]
+    ]},
+    "Energy - Force":{kiq:"What is force?",rows:[
+      ["Define force","Discuss push, pull","Charts; Pictures","Oral Qs"],
+      ["Identify effects of force","Discuss moving, stopping, changing shape","Balls; Charts","Observation; Practical"],
+      ["Demonstrate force","Push / pull objects, observe","Balls; Toys","Practical; Observation"]
+    ]}
+  }}
+},
+"Grade 6": {
+  "Mathematics":{book:"Spark Mathematics Grade 6",strands:{
+    "Numbers - Fractions":{kiq:"How do we add fractions?",rows:[
+      ["Identify fractions","Identify numerator / denominator","Charts; Cut-outs","Oral Qs"],
+      ["Add fractions with same denominator","Add, simplify","Cut-outs; Charts","Written"],
+      ["Subtract fractions","Subtract, simplify","Cut-outs","Written"]
+    ]}
+  }},
+  "Agriculture and Nutrition":{book:"Spark Agriculture Grade 6",strands:{
+    "Conservation - Soil Erosion":{kiq:"How can we control soil erosion?",rows:[
+      ["Identify causes of erosion","Discuss water, wind, human activities","Pictures; School","Oral Qs"],
+      ["Describe control measures","Discuss cover crops, terraces, trees","Pictures","Oral Qs; Written"],
+      ["Plant cover crops / trees","Plant, water, care","Seedlings; Tools","Practical; Observation"]
+    ]}
+  }},
+  "Science and Technology":{book:"Spark Science and Technology Grade 6",strands:{
+    "Living Things - Animals":{kiq:"How do animals live?",rows:[
+      ["Classify animals","Classify wild, domestic, farm","Pictures; Charts","Oral Qs; Written"],
+      ["Identify animal habitats","Identify homes of animals","Pictures","Observation; Oral Qs"],
+      ["Show care for animals","Discuss feeding, shelter, health","Pictures","Discussion; Portfolio"]
+    ]},
+    "Matter - Materials":{kiq:"How do we use materials?",rows:[
+      ["Identify materials","Identify wood, metal, plastic, glass","Wood; Metal; Plastic","Observation"],
+      ["Describe properties of materials","Describe hardness, colour, texture","Samples","Observation; Written"],
+      ["Use materials safely","Discuss safety","Samples; Charts","Oral Qs; Checklist"]
+    ]}
+  }}
+},
+"Grade 7": {
+  "Agriculture and Nutrition":{book:"Spark Agriculture and Nutrition Grade 7",strands:{
+    "Conservation of Resources - 1.1 Soil conservation measures":{kiq:"How can we conserve soil in the environment?",rows:[
+      ["Describe soil erosion + importance of conservation","Observe pictures / school, discuss causes & effects","Spark Bk; Pictures; Devices","Oral Qs; Observation"],
+      ["Describe strip cropping","Search + share info on strip cropping","Devices; Charts","Oral Qs; Written"],
+      ["Describe grassed water ways","Identify in pictures, discuss how grass slows water","Pictures; Charts","Oral Qs; Observation"],
+      ["Describe stone lines","Discuss laying across slope, demo with stones","Stones; Pictures","Practical; Observation"],
+      ["Describe trash lines","Discuss materials, how they trap soil + water","Dry grass; Pictures","Oral Qs; Observation"],
+      ["Describe soil bunds","Discuss bunds along contours, draw / model","Soil; Pictures","Oral Qs; Written"],
+      ["Identify signs of erosion in school","Explore school, observe + record","School; Notebooks","Observation; Portfolio"],
+      ["Carry out soil conservation activity","Do strip cropping / stone line / trash line / bund","Farm tools; Stones; Grass","Practical; Checklist"],
+      ["Plan a farm model","Plan layout, list cartons, cardboards, soil, papier-mâché","Cartons; Cardboards","Observation; Portfolio"],
+      ["Construct farm model + show care for soil","Construct, present, discuss unity","Cartons; Soil; Glue","Practical; Rubric"]
+    ]},
+    "Conservation of Resources - 1.2 Water harvesting and storage":{kiq:"How can we harvest and store water for domestic purposes?",rows:[
+      ["Discuss meaning + importance of water harvesting","Search + share, sources of water","Spark Bk; Devices","Oral Qs; Discussion"],
+      ["Describe shallow water pans","Discuss where made, advantages + limits","Pictures; Charts","Oral Qs; Written"],
+      ["Describe water ponds","Discuss ponds, compare ponds vs pans","Pictures; Charts","Oral Qs; Observation"],
+      ["Identify suitable water containers","Observe tanks, jerricans, drums, pots; cleanliness","Containers; Pictures","Practical; Observation"],
+      ["Describe harvesting from roofs + runoff","Discuss gutters, tanks, channels; observe school","School; Pictures","Oral Qs; Portfolio"],
+      ["Plan water harvesting activity","Choose measures, assign roles, list materials","Notebooks; Containers","Observation; Portfolio"],
+      ["Take part in harvesting + storing water","Carry out harvesting, maintenance, safe handling","Gutters; Containers","Practical; Checklist"],
+      ["Show responsibility in harvesting + storing","Discuss safety + maintenance, presentations","Charts; Devices","Presentation; Observation"],
+      ["Solve problems in water harvesting","Suggest improvements, present","Devices; Charts","Presentation; Rubric"]
+    ]}
+  }},
+  "Mathematics":{book:"Spark Mathematics Grade 7",strands:{
+    "Numbers - Integers":{kiq:"How do we use integers in real life?",rows:[
+      ["Identify integers on number line","Discuss positive / negative, locate on number line","Number line; Charts","Oral Qs; Written"],
+      ["Add integers","Add using number line / counters","Counters; Number line","Written; Observation"],
+      ["Subtract integers","Subtract using number line, discuss rules","Number line; Charts","Written"],
+      ["Multiply integers","Multiply, discuss sign rules","Counters; Charts","Written; Oral Qs"],
+      ["Divide integers","Divide, discuss sign rules","Charts; Counters","Written"],
+      ["Solve problems with integers","Solve real-life problems: temperature, debt","Pictures; Notebooks","Written; Portfolio"]
+    ]}
+  }},
+  "English":{book:"Spark English Grade 7",strands:{
+    "Listening and Speaking - Oral Narratives":{kiq:"How do we tell stories well?",rows:[
+      ["Identify features of oral narratives","Listen to story, discuss features","Audio; Storybook","Oral Qs; Observation"],
+      ["Listen for main ideas","Listen, identify main idea + details","Audio; Notebooks","Oral Qs; Written"],
+      ["Retell a story","Retell story in own words, fluency","Storybook","Presentation; Rubric"],
+      ["Perform oral narrative","Perform with gestures, expression","Storybook; Props","Presentation; Observation"]
+    ]}
+  }},
+  "Science and Technology":{book:"Spark Science and Technology Grade 7",strands:{
+    "Living Things - Human Body":{kiq:"How does the human body work?",rows:[
+      ["Identify human body systems","Identify digestive, respiratory, circulatory","Charts; Models","Oral Qs; Observation"],
+      ["Describe digestive system","Describe organs, digestion","Charts; Models","Oral Qs; Written"],
+      ["Describe respiratory system","Describe breathing, organs","Charts; Models","Oral Qs; Written"],
+      ["Show care for body systems","Discuss diet, exercise, hygiene","Charts; Pictures","Discussion; Portfolio"]
+    ]},
+    "Matter - Elements and Compounds":{kiq:"What is matter made of?",rows:[
+      ["Identify elements and compounds","Discuss elements, compounds, examples","Charts; Samples","Oral Qs"],
+      ["Separate mixtures by filtration","Filter sand + water, observe","Filter paper; Funnel","Practical; Observation"],
+      ["Separate mixtures by evaporation","Evaporate salt water, observe","Heat source; Beaker","Practical; Checklist"]
+    ]},
+    "Energy - Heat":{kiq:"How does heat move?",rows:[
+      ["Define heat and temperature","Discuss difference, thermometer","Thermometer; Charts","Oral Qs"],
+      ["Describe conduction, convection, radiation","Demonstrate, discuss","Metal rod; Water; Charts","Practical; Observation"]
+    ]}
+  }},
+  "Foreign Language":{book:"KICD Foreign Language - French Grade 7",strands:{
+    "Listening - French - Greetings":{kiq:"How do we greet in French?",rows:[
+      ["Listen to French greetings","Listen: Bonjour, Salut, Au revoir","Audio; Charts","Oral Qs; Observation"],
+      ["Respond to greetings in French","Respond: Bonjour, Ça va?","Audio; Charts","Oral Qs; Practical"],
+      ["Identify French numbers 1-10","Listen, say un, deux, trois...","Audio; Flashcards","Oral Qs"]
+    ]},
+    "Speaking - French - Myself":{kiq:"How do I introduce myself in French?",rows:[
+      ["Say my name in French","Say: Je m'appelle...","Charts; Audio","Oral Qs; Presentation"],
+      ["Say my age in French","Say: J'ai ... ans","Charts","Oral Qs"],
+      ["Introduce myself in French","Introduce name, age, school","Charts","Presentation; Rubric"]
+    ]}
+  }}
+},
+"Grade 8": {
+  "Mathematics":{book:"Spark Mathematics Grade 8",strands:{
+    "Numbers - Squares and Square Roots":{kiq:"How do we find square roots?",rows:[
+      ["Find squares of numbers","Multiply number by itself, tables","Tables; Charts","Written"],
+      ["Find square roots by factorisation","Factorise, pair factors","Charts; Notebooks","Written"],
+      ["Solve problems on squares","Solve real-life problems","Notebooks","Written; Portfolio"]
+    ]},
+    "Algebra - Linear Equations":{kiq:"How do we solve equations?",rows:[
+      ["Form linear equations","Form equations from statements","Charts","Written; Oral Qs"],
+      ["Solve linear equations","Solve, balance method","Notebooks; Charts","Written"],
+      ["Solve word problems","Translate word problems, solve","Notebooks","Written"]
+    ]}
+  }},
+  "English":{book:"Spark English Grade 8",strands:{
+    "Grammar - Adjectives":{kiq:"How do adjectives describe nouns?",rows:[
+      ["Identify adjectives","Identify in sentences, discuss","Textbook","Oral Qs; Written"],
+      ["Use adjectives in sentences","Construct sentences, describe","Textbook; Pictures","Written"],
+      ["Use comparative / superlative","Form comparative, superlative","Charts","Written"]
+    ]}
+  }},
+  "Science and Technology":{book:"Spark Science and Technology Grade 8",strands:{
+    "Force - Friction":{kiq:"How does friction help us?",rows:[
+      ["Define friction","Discuss friction, examples","Charts; Pictures","Oral Qs"],
+      ["Identify advantages of friction","Discuss walking, gripping, braking","Pictures","Oral Qs; Written"],
+      ["Identify disadvantages + ways to reduce","Discuss wear, ways: lubrication","Pictures; Oil","Oral Qs; Practical"]
+    ]},
+    "Living Things - Plant Reproduction":{kiq:"How do plants reproduce?",rows:[
+      ["Identify parts of a flower","Identify petals, sepals, stamen, pistil","Real flower; Charts","Observation; Oral Qs"],
+      ["Describe pollination","Discuss pollination, agents","Flower; Pictures","Oral Qs; Written"],
+      ["Describe fertilisation","Discuss fertilisation, fruit formation","Charts","Oral Qs; Written"]
+    ]}
+  }},
+  "Foreign Language":{book:"KICD Foreign Language - French Grade 8",strands:{
+    "Listening - French - Family":{kiq:"How do we talk about family in French?",rows:[
+      ["Listen to family words in French","Listen: père, mère, frère, sœur","Audio; Charts","Oral Qs; Observation"],
+      ["Identify family members in French","Point to pictures, say in French","Pictures; Flashcards","Oral Qs"],
+      ["Listen to short French dialogue","Listen, answer questions","Audio","Oral Qs; Written"]
+    ]},
+    "Speaking - French - Family":{kiq:"How do I talk about my family in French?",rows:[
+      ["Say family members in French","Say père, mère, frère, sœur","Charts","Oral Qs"],
+      ["Describe my family in French","Say: Ma famille...","Charts; Pictures","Presentation"],
+      ["Ask about family in French","Ask: Comment s'appelle ton père?","Charts","Oral Qs; Presentation"]
+    ]}
+  }}
+},
+"Grade 9": {
+  "Mathematics":{book:"Spark Mathematics Grade 9",strands:{
+    "Numbers - Indices":{kiq:"How do we simplify indices?",rows:[
+      ["State laws of indices","Discuss laws, examples","Charts","Oral Qs; Written"],
+      ["Simplify expressions with indices","Apply laws, simplify","Notebooks","Written"],
+      ["Solve problems on indices","Solve real-life problems","Notebooks","Written"]
+    ]}
+  }},
+  "Science and Technology":{book:"Spark Science and Technology Grade 9",strands:{
+    "Electricity - Circuits":{kiq:"How does electricity flow?",rows:[
+      ["Identify components of circuit","Identify battery, bulb, switch, wires","Battery; Bulb; Wires","Observation; Oral Qs"],
+      ["Construct simple circuit","Connect circuit, light bulb","Battery; Bulb; Wires","Practical; Checklist"],
+      ["Draw circuit diagrams","Draw symbols, diagrams","Charts; Notebooks","Written"]
+    ]},
+    "Living Things - Cell":{kiq:"What is a cell?",rows:[
+      ["Identify parts of cell","Identify nucleus, membrane, cytoplasm","Microscope; Charts","Observation; Oral Qs"],
+      ["Draw plant / animal cell","Draw, label parts","Charts; Notebooks","Practical; Written"],
+      ["State functions of cell parts","Discuss functions","Charts","Oral Qs; Written"]
+    ]}
+  }},
+  "English":{book:"Spark English Grade 9",strands:{
+    "Writing - Composition":{kiq:"How do we write a good composition?",rows:[
+      ["Plan a composition","Plan introduction, body, conclusion","Notebooks","Written; Portfolio"],
+      ["Write a composition","Write, paragraphing, punctuation","Notebooks","Written; Rubric"],
+      ["Edit a composition","Edit spelling, grammar, punctuation","Notebooks","Written; Peer assessment"]
+    ]}
+  }},
+  "Foreign Language":{book:"KICD Foreign Language - French Grade 9",strands:{
+    "Reading - French - Simple Texts":{kiq:"How do we read French?",rows:[
+      ["Read French words","Read greetings, colours, numbers","Textbook; Flashcards","Oral reading; Observation"],
+      ["Read short French passage","Read, identify words","Textbook","Written; Oral Qs"],
+      ["Answer questions in French","Answer: Qui? Quoi? Où?","Textbook","Written"]
+    ]},
+    "Writing - French - Simple Sentences":{kiq:"How do we write in French?",rows:[
+      ["Write French greetings","Write Bonjour, Merci, Au revoir","Notebooks; Charts","Written"],
+      ["Write simple sentences in French","Write: Je m'appelle... J'ai...","Notebooks","Written"],
+      ["Write short paragraph in French","Write about myself in French","Notebooks","Written; Rubric"]
+    ]}
+  }}
+},
+"Grade 10": {
+  "Mathematics":{book:"KICD Mathematics Grade 10",strands:{
+    "Algebra - Quadratic Equations":{kiq:"How do we solve quadratic equations?",rows:[
+      ["Identify quadratic equations","Identify standard form ax²+bx+c=0","Charts; Notebooks","Oral Qs; Written"],
+      ["Solve by factorisation","Factorise, solve, check","Charts; Notebooks","Written"],
+      ["Solve by completing square","Complete square, solve","Notebooks","Written"],
+      ["Solve by quadratic formula","Apply formula, solve","Formula chart; Notebooks","Written"],
+      ["Solve word problems on quadratics","Translate, form equation, solve","Notebooks","Written; Portfolio"],
+      ["Graph quadratic functions","Plot, identify vertex, axis","Graph papers; Ruler","Practical; Written"]
+    ]},
+    "Geometry - Trigonometry":{kiq:"How do we use trigonometry?",rows:[
+      ["Identify sine, cosine, tangent","Define in right triangle","Charts; Ruler","Oral Qs"],
+      ["Find trigonometric ratios","Find ratios from triangle","Calculator; Charts","Written; Practical"],
+      ["Solve problems on trigonometry","Solve height / distance problems","Calculator; Notebooks","Written"],
+      ["Use sine / cosine rule","Apply rules, solve triangles","Charts; Calculator","Written"]
+    ]},
+    "Statistics - Data Handling":{kiq:"How do we present data?",rows:[
+      ["Collect and organise data","Collect, tally, frequency table","Notebooks; Questionnaires","Practical; Observation"],
+      ["Draw bar graphs / pie charts","Draw graphs, interpret","Graph papers; Ruler","Practical; Written"],
+      ["Find mean, median, mode","Calculate measures","Notebooks; Calculator","Written"]
+    ]}
+  }},
+  "English":{book:"KICD English Grade 10",strands:{
+    "Listening and Speaking - Oral Presentation":{kiq:"How do we present confidently?",rows:[
+      ["Identify features of good presentation","Discuss voice, eye contact, posture","Videos; Charts","Oral Qs; Observation"],
+      ["Prepare oral presentation","Plan, organise points, visuals","Notebooks; Charts","Written; Portfolio"],
+      ["Deliver oral presentation","Present, answer questions","Charts; Projector","Presentation; Rubric"],
+      ["Evaluate presentations","Give feedback, peer assessment","Rubrics","Observation; Written"]
+    ]},
+    "Reading - Set Text / Novel":{kiq:"How do we analyse a novel?",rows:[
+      ["Identify characters in novel","List characters, traits","Novel; Notebooks","Oral Qs; Written"],
+      ["Analyse themes in novel","Discuss themes, evidence","Novel","Written; Discussion"],
+      ["Analyse style in novel","Discuss language, symbolism","Novel","Written"],
+      ["Write essay on novel","Plan, write essay, cite evidence","Novel; Notebooks","Written; Rubric"]
+    ]},
+    "Writing - Argumentative Essay":{kiq:"How do we argue convincingly?",rows:[
+      ["Identify features of argumentative essay","Discuss thesis, evidence, counter-argument","Samples; Charts","Oral Qs"],
+      ["Plan argumentative essay","Plan, outline points","Notebooks","Written; Portfolio"],
+      ["Write argumentative essay","Write, coherence, punctuation","Notebooks","Written; Rubric"]
+    ]}
+  }},
+  "Kiswahili":{book:"KICD Kiswahili Grade 10",strands:{
+    "Kusikiliza na Kuzungumza - Mazungumzo":{kiq:"Tunawasilianaje vizuri?",rows:[
+      ["Kutambua vipengele vya mazungumzo","Jadili mazungumzo, mifano","Vitabu; Sauti","Maswali ya mdomo"],
+      ["Kushiriki mazungumzo","Shiriki mazungumzo, adabu","Vitabu","Uwasilishaji"],
+      ["Kutathmini mazungumzo","Tathmini, toa maoni","Rubrics","Uchunguzi"]
+    ]},
+    "Kuandika - Insha":{kiq:"Tunaandikaje insha nzuri?",rows:[
+      ["Kupanga insha","Panga utangulizi, mwili, hitimisho","Madaftari","Kuandika"],
+      ["Kuandika insha","Andika, aya, tahajia","Madaftari","Kuandika; Rubric"],
+      ["Kuhariri insha","Hariri sarufi, tahajia","Madaftari","Kuandika"]
+    ]}
+  }},
+  "Science and Technology":{book:"KICD Science and Technology Grade 10",strands:{
+    "Living Things - Human Body Systems":{kiq:"How does the human body work?",rows:[
+      ["Identify human body systems","Identify digestive, respiratory, circulatory","Charts; Models","Oral Qs; Observation"],
+      ["Describe digestive system","Describe organs, digestion process","Charts; Models","Oral Qs; Written"],
+      ["Describe respiratory system","Describe breathing, organs","Charts; Models","Oral Qs; Written"],
+      ["Describe circulatory system","Describe heart, blood, vessels","Charts; Models","Oral Qs; Written"],
+      ["Show care for body systems","Discuss diet, exercise, hygiene","Charts; Pictures","Discussion; Portfolio"]
+    ]},
+    "Matter - Properties of Matter":{kiq:"What are properties of matter?",rows:[
+      ["Identify states of matter","Identify solid, liquid, gas","Water; Ice; Charts","Observation; Oral Qs"],
+      ["Describe properties of solids","Describe shape, hardness","Stones; Wood","Observation; Written"],
+      ["Describe properties of liquids","Describe flow, shape","Water; Containers","Practical; Observation"],
+      ["Describe properties of gases","Describe expansion, weight","Balloons; Charts","Observation; Oral Qs"]
+    ]},
+    "Energy - Electricity":{kiq:"How do we use electricity safely?",rows:[
+      ["Identify sources of electricity","Identify battery, solar, mains","Battery; Solar panel","Observation; Oral Qs"],
+      ["Construct simple circuit","Connect battery, bulb, switch","Battery; Bulb; Wires","Practical; Checklist"],
+      ["Show safety in using electricity","Discuss safety, dangers","Charts; Pictures","Oral Qs; Checklist"]
+    ]},
+    "Technology - Simple Machines":{kiq:"How do machines help us?",rows:[
+      ["Identify simple machines","Identify lever, pulley, inclined plane","Lever; Pulley; Charts","Observation; Oral Qs"],
+      ["Use lever to lift load","Use lever, observe effort","Lever; Stones","Practical; Observation"],
+      ["Make a simple machine","Make pulley / lever model","Wood; Rope; Wheels","Practical; Portfolio"]
+    ]},
+    "Matter - Atomic Structure":{kiq:"What is matter made of?",rows:[
+      ["Identify sub-atomic particles","Discuss protons, neutrons, electrons","Charts; Models","Oral Qs"],
+      ["Draw atomic structure","Draw Bohr model, shells","Charts; Notebooks","Written; Practical"],
+      ["Write electronic configuration","Write configuration 2.8.1 etc","Charts","Written"]
+    ]}
+  }},
+  "Foreign Language":{book:"KICD Foreign Language - French Grade 10",strands:{
+    "Listening - French - Greetings":{kiq:"How do we greet in French?",rows:[
+      ["Listen to French greetings","Listen: Bonjour, Salut, Au revoir","Audio; Charts","Oral Qs; Observation"],
+      ["Respond to greetings in French","Respond: Bonjour, Ça va?","Audio; Charts","Oral Qs; Practical"],
+      ["Identify French numbers 1-10","Listen, say un, deux, trois...","Audio; Flashcards","Oral Qs"]
+    ]},
+    "Speaking - French - Myself":{kiq:"How do I introduce myself in French?",rows:[
+      ["Say my name in French","Say: Je m'appelle...","Charts; Audio","Oral Qs; Presentation"],
+      ["Say my age in French","Say: J'ai ... ans","Charts","Oral Qs"],
+      ["Introduce myself in French","Introduce name, age, school","Charts","Presentation; Rubric"]
+    ]},
+    "Reading - French - Simple Texts":{kiq:"How do we read French?",rows:[
+      ["Read French words","Read greetings, colours, numbers","Textbook; Flashcards","Oral reading; Observation"],
+      ["Read short French passage","Read, identify words","Textbook","Written; Oral Qs"],
+      ["Answer questions in French","Answer: Qui? Quoi? Où?","Textbook","Written"]
+    ]},
+    "Writing - French - Simple Sentences":{kiq:"How do we write in French?",rows:[
+      ["Write French greetings","Write Bonjour, Merci, Au revoir","Notebooks; Charts","Written"],
+      ["Write simple sentences in French","Write: Je m'appelle... J'ai...","Notebooks","Written"],
+      ["Write short paragraph in French","Write about myself in French","Notebooks","Written; Rubric"]
+    ]}
+  }},
+  "Integrated Science":{book:"KICD Integrated Science Grade 10",strands:{
+    "Matter - Atomic Structure":{kiq:"What is matter made of?",rows:[
+      ["Identify sub-atomic particles","Discuss protons, neutrons, electrons","Charts; Models","Oral Qs"],
+      ["Draw atomic structure","Draw Bohr model, shells","Charts; Notebooks","Written; Practical"],
+      ["Write electronic configuration","Write configuration 2.8.1 etc","Charts","Written"]
+    ]},
+    "Living Things - Cell":{kiq:"What is a cell?",rows:[
+      ["Identify parts of cell","Identify nucleus, membrane, cytoplasm","Microscope; Charts","Observation; Oral Qs"],
+      ["Draw plant / animal cell","Draw, label parts","Charts; Notebooks","Practical; Written"],
+      ["State functions of cell parts","Discuss functions","Charts","Oral Qs; Written"]
+    ]},
+    "Energy - Heat":{kiq:"How does heat move?",rows:[
+      ["Define heat and temperature","Discuss difference, thermometer","Thermometer; Charts","Oral Qs"],
+      ["Describe conduction, convection, radiation","Demonstrate, discuss","Metal rod; Water; Charts","Practical; Observation"],
+      ["Solve problems on heat","Calculate, solve","Notebooks; Calculator","Written"]
+    ]}
+  }},
+  "Social Studies":{book:"KICD Social Studies Grade 10",strands:{
+    "People and Population - Migration":{kiq:"Why do people migrate?",rows:[
+      ["Define migration","Discuss meaning, types","Maps; Charts","Oral Qs"],
+      ["Identify causes of migration","Discuss jobs, war, climate","Pictures; Maps","Oral Qs; Written"],
+      ["Describe effects of migration","Discuss effects on origin / destination","Charts","Written; Discussion"]
+    ]},
+    "Governance - Democracy":{kiq:"What is democracy?",rows:[
+      ["Define democracy","Discuss meaning, principles","Charts; Constitution","Oral Qs"],
+      ["Identify pillars of democracy","Discuss rule of law, rights","Constitution; Charts","Oral Qs; Written"],
+      ["Show democratic values","Discuss participation, tolerance","Charts","Observation; Portfolio"]
+    ]}
+  }},
+  "CRE":{book:"KICD CRE Grade 10",strands:{
+    "The Bible - Old Testament":{kiq:"What does the Old Testament teach?",rows:[
+      ["Identify books of Old Testament","List books, categories","Bible; Charts","Oral Qs"],
+      ["Describe creation stories","Read Genesis, discuss","Bible","Oral Qs; Written"],
+      ["Apply creation teachings","Discuss stewardship, care","Bible; Pictures","Discussion; Portfolio"]
+    ]}
+  }},
+  "Agriculture":{book:"KICD Agriculture Grade 10",strands:{
+    "Soil - Soil Fertility and Management":{kiq:"How do we manage soil fertility?",rows:[
+      ["Identify causes of soil infertility","Discuss erosion, leaching, overcropping","Charts; Pictures","Oral Qs"],
+      ["Describe methods to improve fertility","Discuss manure, fertiliser, rotation, liming","Manure; Charts","Oral Qs; Written"],
+      ["Apply manure / fertiliser","Apply, measure, record","Manure; Tools","Practical; Observation"],
+      ["Test soil pH","Test pH, interpret","pH kit; Soil","Practical; Checklist"]
+    ]},
+    "Crop Production - Field Crops":{kiq:"How do we grow field crops?",rows:[
+      ["Identify field crops","Identify maize, beans, wheat","Seeds; Pictures","Observation; Oral Qs"],
+      ["Prepare land for planting","Clear, dig, harrow","Farm tools","Practical; Observation"],
+      ["Plant field crops","Plant, spacing, depth","Seeds; Tools","Practical; Checklist"],
+      ["Carry out caring practices","Weed, thin, top-dress","Tools; Fertiliser","Practical; Observation"]
+    ]}
+  }},
+  "Pre-Technical Studies":{book:"KICD Pre-Technical Studies Grade 10",strands:{
+    "Tools - Measuring and Marking":{kiq:"How do we measure accurately?",rows:[
+      ["Identify measuring tools","Identify tape, ruler, try square","Tape; Ruler; Try square","Observation; Oral Qs"],
+      ["Measure accurately","Measure length, width","Tape; Ruler","Practical; Checklist"],
+      ["Mark out workpieces","Mark, accuracy, safety","Pencil; Try square","Practical; Observation"]
+    ]},
+    "Materials - Wood":{kiq:"How do we use wood?",rows:[
+      ["Identify types of wood","Identify hardwood / softwood","Wood samples","Observation; Oral Qs"],
+      ["Cut wood safely","Cut, safety, tools","Saw; Wood","Practical; Checklist"],
+      ["Join wood","Join: butt, lap, dowel","Wood; Glue; Nails","Practical; Observation"]
+    ]}
+  }},
+  "Business Studies":{book:"KICD Business Studies Grade 10",strands:{
+    "Business - Introduction":{kiq:"What is business?",rows:[
+      ["Define business","Discuss meaning, purpose","Charts","Oral Qs"],
+      ["Identify types of business","Discuss sole trader, partnership","Charts; Pictures","Oral Qs; Written"],
+      ["Describe factors of production","Discuss land, labour, capital","Charts","Written"]
+    ]},
+    "Entrepreneurship":{kiq:"Who is an entrepreneur?",rows:[
+      ["Define entrepreneur","Discuss traits, examples","Charts; Pictures","Oral Qs"],
+      ["Identify business opportunities","Identify opportunities in community","Pictures; Notebooks","Discussion; Portfolio"],
+      ["Plan a simple business","Plan, budget, market","Notebooks","Written; Portfolio"]
+    ]}
+  }},
+  "Computer Science":{book:"KICD Computer Science Grade 10",strands:{
+    "Computer Systems - Hardware":{kiq:"What makes a computer?",rows:[
+      ["Identify hardware parts","Identify CPU, RAM, monitor, keyboard","Computer; Charts","Observation; Oral Qs"],
+      ["State functions of hardware","Discuss functions","Computer","Oral Qs; Written"],
+      ["Assemble computer parts","Connect, safety","Computer parts","Practical; Checklist"]
+    ]},
+    "Programming - Introduction":{kiq:"How do we write programs?",rows:[
+      ["Define programming","Discuss meaning, languages","Computer; Charts","Oral Qs"],
+      ["Write simple program","Write, run, debug","Computer; Software","Practical; Observation"],
+      ["Use variables in program","Use variables, output","Computer","Practical; Written"]
+    ]}
+  }}
 }
-const snap=await FB.getDocs(q);
-let results=[]; snap.forEach(d=>results.push(d.data()));
-// Filter by term client-side if term selected
-if(term!=="All Terms"){ results=results.filter(r=>!r.term || r.term===term || r.title?.includes(term)); }
-list.innerHTML="";
-if(results.length===0){list.innerHTML=`<div class="col-span-full bg-white p-10 rounded-2xl text-center"><p class="text-gray-500">No schemes for <b>${grade} - ${sub} - ${term}</b> yet</p><p class="text-xs mt-2 text-gray-400">Add via admin.html: Grade=${grade}, Subject=${sub}, Type=Scheme, Term=${term}, Link=Drive link</p><a href="/admin.html" class="inline-block mt-3 bg-black text-white px-4 py-2 rounded-full text-xs">Go to admin.html to Add</a></div>`; return;}
-results.forEach(r=>{
-const prem=userData?.isPremium;
-list.innerHTML+=`<div class="bg-white p-5 rounded-2xl shadow-sm border hover:shadow-lg transition"><div class="flex justify-between text-[10px]"><span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full font-bold">${r.grade||grade}</span><span class="bg-orange-100 px-2 py-1 rounded-full">${r.subject||sub} • ${r.term||term}</span></div><h3 class="font-bold text-sm mt-3">${r.title||'Scheme of Work'}</h3><p class="text-[11px] text-gray-500 mt-1">${r.description||'📋 Term 1-3 • 12 Weeks • KICD Aligned • Editable'}</p><div class="mt-3 flex gap-2"><button onclick="openLink('${r.link||'#'}')" class="flex-1 ${prem?'bg-yellow-600':'bg-gray-800'} text-white py-2 rounded-full text-xs font-bold">${prem?'📥 Download':'🔒 Subscribe 500'}</button><button onclick="openLink('${r.link||'#'}')" class="bg-gray-100 px-3 py-2 rounded-full text-xs">👁️</button></div></div>`;
-});
-}catch(e){document.getElementById('list').innerHTML="<p class='text-red-500 text-xs'>Error: "+e.message+"</p>";}
-}
-
-function openLink(link){
-if(!currentUser){document.getElementById('authModal').classList.remove('hidden'); return;}
-if(!userData?.isPremium){document.getElementById('subModal').classList.remove('hidden'); return;}
-if(!link||link=='#') return alert("No file - admin needs to add Drive link");
-window.open(link,"_blank");
-}
-
-setTimeout(()=>{
-const FB=window.FB;
-document.getElementById('gLogin').onclick=async()=>{try{const r=await FB.signInWithPopup(FB.auth,FB.provider); await ensureUser(r.user);}catch(e){alert(e.message)}};
-document.getElementById('eLogin').onclick=async()=>{
-const em=document.getElementById('email').value.trim(), ps=document.getElementById('pass').value;
-if(!em||!ps) return alert("Fill email");
-try{const r=await FB.createUserWithEmailAndPassword(FB.auth,em,ps); await ensureUser(r.user);}catch{try{await FB.signInWithEmailAndPassword(FB.auth,em,ps)}catch(e){alert(e.message)}};
 };
-document.getElementById('authBtn').onclick=()=>{if(currentUser) FB.signOut(FB.auth); else document.getElementById('authModal').classList.remove('hidden');};
-async function ensureUser(user){
-const ref=FB.doc(FB.db,"users",user.uid); const snap=await FB.getDoc(ref);
-if(!snap.exists()){await FB.setDoc(ref,{email:user.email, displayName:user.displayName||"", role:"teacher", grade:document.getElementById('gradeSel').value, status:"pending", isPremium:false, mpesaCode:"", createdAt:FB.serverTimestamp()});}
-closeM();
-}
-FB.onAuthStateChanged(FB.auth, async(u)=>{
-currentUser=u;
-if(u){
-document.getElementById('authBtn').innerText="Logout";
-const ref=FB.doc(FB.db,"users",u.uid); const snap=await FB.getDoc(ref);
-if(snap.exists()){userData=snap.data(); if(userData.isPremium){document.getElementById('premB').classList.remove('hidden'); document.getElementById('freeB').classList.add('hidden');}}
-}else{document.getElementById('authBtn').innerText="Login"; userData=null; document.getElementById('premB').classList.add('hidden'); document.getElementById('freeB').classList.remove('hidden');}
-});
-},600);
 
-async function submitMpesa(){
-const c=document.getElementById('mpesa').value.trim().toUpperCase(); if(!c) return alert("Enter code");
-if(!currentUser) return alert("Login first");
-const FB=window.FB;
-try{ await FB.updateDoc(FB.doc(FB.db,"users",currentUser.uid),{mpesaCode:c, status:"pending_payment"}); alert("✅ Code "+c+" sent! Admin approves in 5min - Till 0701305109"); closeM(); location.reload(); }
-catch(e){ alert("Error: "+e.message+"\nPublish Firestore rules first!"); }
+const DEFAULT_SUBJECTS = ["Mathematics","English","Kiswahili","Science and Technology","Science","Social Studies","CRE","Agriculture and Nutrition","Creative Arts","Physical Education","Foreign Language"];
+const ALL_SUBJECTS = ["Mathematics","English","Kiswahili","Science and Technology","Integrated Science","Science","Social Studies","CRE","Agriculture","Agriculture and Nutrition","Pre-Technical Studies","Business Studies","Computer Science","Creative Arts","Physical Education","Foreign Language","Language Activities","Mathematics Activities","Environmental Activities","Creative Activities","Physical Activities"];
+
+function getSubjectsForGrade(grade){
+  if(CURRICULUM[grade]) return Object.keys(CURRICULUM[grade]);
+  return DEFAULT_SUBJECTS;
 }
-window.loadSchemes=loadSchemes; window.openLink=openLink; window.closeM=closeM; window.submitMpesa=submitMpesa;
+function getStrandsFor(grade, sub){
+  if(CURRICULUM[grade] && CURRICULUM[grade][sub]) return Object.keys(CURRICULUM[grade][sub].strands);
+  const generic = {
+    "Mathematics":["Numbers - Place Value","Numbers - Addition and Subtraction","Geometry - Shapes","Measurement - Length","Algebra - Patterns"],
+    "English":["Listening and Speaking - Oral Skills","Reading - Comprehension","Writing - Composition","Grammar - Parts of Speech"],
+    "Kiswahili":["Kusikiliza na Kuzungumza","Kusoma - Ufahamu","Kuandika - Insha","Sarufi"],
+    "Science":["Living Things","Matter - Mixtures","Energy","Earth and Space"],
+    "Science and Technology":["Living Things","Matter","Energy","Earth and Space","Technology"],
+    "Integrated Science":["Matter","Living Things","Energy","Earth and Space"],
+    "Social Studies":["People and Population","Resources","Social Relations","Governance"],
+    "CRE":["Creation","The Bible","Christian Values","The Church"],
+    "Agriculture":["Conservation","Crop Production","Livestock Production","Soil"],
+    "Agriculture and Nutrition":["Conservation of Resources","Food Production Processes","Hygiene Practices","Production Techniques"],
+    "Creative Arts":["Art - Drawing","Music - Singing","Drama","Crafts"],
+    "Physical Education":["Games - Ball Games","Athletics","Gymnastics"],
+    "Pre-Technical Studies":["Tools","Materials","Safety"],
+    "Business Studies":["Business Introduction","Entrepreneurship","Trade"],
+    "Computer Science":["Computer Systems","Programming","Internet Safety"],
+    "Foreign Language":["Listening - French","Speaking - French","Reading - French","Writing - French"]
+  };
+  return generic[sub] || ["Strand 1 - Introduction","Strand 2 - Main Concepts","Strand 3 - Application"];
+}
+
+function onGradeChange(){
+  const grade=document.getElementById('gradeSel').value;
+  const subSel=document.getElementById('subSel'); subSel.innerHTML="";
+  getSubjectsForGrade(grade).forEach(s=>{let o=document.createElement('option');o.text=s;subSel.add(o);});
+  ALL_SUBJECTS.forEach(s=>{ if(!getSubjectsForGrade(grade).includes(s)){let o=document.createElement('option');o.text=s;subSel.add(o);} });
+  onSubjectChange();
+}
+function onSubjectChange(){
+  const grade=document.getElementById('gradeSel').value;
+  const sub=document.getElementById('subSel').value;
+  const sel=document.getElementById('strandSel'); sel.innerHTML="";
+  getStrandsFor(grade,sub).forEach(k=>{let o=document.createElement('option');o.text=k;sel.add(o);});
+}
+onGradeChange();
+
+function autoRowsFor(strand, sub){
+  return [
+    ["Introduce "+strand,"Discuss meaning, observe pictures / examples, ask questions","Textbook; Pictures; Charts","Oral Qs; Observation"],
+    ["Identify key ideas in "+strand,"Identify examples, discuss in groups","Textbook; Charts","Oral Qs; Written"],
+    ["Describe "+strand,"Describe features, discuss with examples","Pictures; Charts","Oral Qs; Written"],
+    ["Demonstrate "+strand,"Demonstrate / practise in groups","Real objects; Charts","Practical; Observation"],
+    ["Apply "+strand+" in real life","Apply, solve real-life problems","Notebooks; Real objects","Practical; Portfolio"],
+    ["Discuss importance of "+strand,"Discuss importance, share experiences","Pictures; Notebooks","Oral Qs; Discussion"],
+    ["Practise "+strand,"Practise, group work, presentation","Charts; Notebooks","Presentation; Observation"],
+    ["Review "+strand,"Revise, answer questions, peer assessment","Textbook; Notebooks","Written; Observation"]
+  ];
+}
+
+function generate(){
+  const school=document.getElementById('school').value||"________________";
+  const teacher=document.getElementById('teacher').value||"________________";
+  const grade=document.getElementById('gradeSel').value;
+  const term=document.getElementById('termSel').value;
+  const sub=document.getElementById('subSel').value;
+  const strand=document.getElementById('strandSel').value;
+  const perWeek=parseInt(document.getElementById('lessonsPerWeek').value);
+  const wide=document.getElementById('viewMode').value==="wide";
+  document.getElementById('oSchool').textContent=school;
+  document.getElementById('oTeacher').textContent=teacher;
+  document.getElementById('oGrade').textContent=grade;
+  document.getElementById('oSub').textContent=sub;
+  document.getElementById('oTerm').textContent=term;
+
+  let book="KICD Curriculum Design / CBC Textbook", kiq="How can we learn "+strand+"?", rows=null, isPreloaded=false;
+  if(CURRICULUM[grade] && CURRICULUM[grade][sub]){
+    book=CURRICULUM[grade][sub].book+" / KICD Curriculum Design";
+    if(CURRICULUM[grade][sub].strands[strand]){ kiq=CURRICULUM[grade][sub].strands[strand].kiq; rows=CURRICULUM[grade][sub].strands[strand].rows; isPreloaded=true; }
+  }
+  if(!rows) rows=autoRowsFor(strand, sub);
+  document.getElementById('oBook').textContent="Textbook: "+book;
+  document.getElementById('dataBadge').textContent = isPreloaded ? "✅ Pre-loaded from KICD Design" : "⚡ Auto Template - Edit rows in CURRICULUM to add exact KICD content";
+
+  const out=document.getElementById('schemeOut');
+  let week=1, lessonInWeek=0, html="";
+  const strandParts=strand.split(' - ');
+  const strandName=strandParts[0], subStrand=strandParts.slice(1).join(' - ')||strand;
+  html+=`<h3 class="font-bold text-sm mb-1">${grade} • ${sub} • ${strand}</h3><p class="text-xs mb-2"><b>KIQ:</b> ${kiq}</p>`;
+  if(wide){
+    html+=`<table class="scheme-table"><tr><th>WEEK</th><th>LESSON</th><th>STRAND</th><th>SUB-STRAND</th><th>SPECIFIC LEARNING OUTCOME</th><th>LEARNING EXPERIENCES</th><th>KIQ</th><th>LEARNING RESOURCES</th><th>ASSESSMENT METHOD</th><th>REFL</th></tr>`;
+    rows.forEach((r)=>{
+      lessonInWeek++; if(lessonInWeek>perWeek){week++; lessonInWeek=1;}
+      html+=`<tr><td>${week}</td><td>${lessonInWeek}</td><td>${strandName}</td><td>${subStrand}</td><td>By end of lesson, learner should be able to: ${r[0].charAt(0).toLowerCase()+r[0].slice(1)}.</td><td>In groups, learners are guided to: ${r[1].charAt(0).toLowerCase()+r[1].slice(1)}.</td><td>${kiq}</td><td>${r[2]}</td><td>${r[3]}</td><td></td></tr>`;
+    });
+    html+=`<tr><td>${week+1}</td><td>1-${perWeek}</td><td>${strandName}</td><td>Assessment</td><td>Attempt CAT</td><td>Answer CAT questions</td><td>${kiq}</td><td>Assessment books</td><td>Written test</td><td></td></tr>`;
+    html+=`<tr><td>${week+2}</td><td>1-${perWeek}</td><td>${strandName}</td><td>Revision / Exam</td><td>Revise strand + attempt exam</td><td>Revise key concepts, revision Qs</td><td>${kiq}</td><td>Textbook</td><td>Oral Qs; Written</td><td></td></tr>`;
+    html+=`</table>`;
+  } else {
+    html+=`<table class="scheme-table"><tr><th>WK</th><th>LS</th><th>SUB-STRAND</th><th>OUTCOME + EXPERIENCES</th><th>RESOURCES / ASSESSMENT</th></tr>`;
+    rows.forEach((r)=>{
+      lessonInWeek++; if(lessonInWeek>perWeek){week++; lessonInWeek=1;}
+      html+=`<tr><td>${week}</td><td>${lessonInWeek}</td><td>${subStrand}</td><td><b>${r[0]}.</b> ${r[1]}.</td><td>${r[2]} / ${r[3]}</td></tr>`;
+    });
+    html+=`</table>`;
+  }
+  out.innerHTML=html;
+}
+
+function downloadWord(){
+  const header="<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>table{border-collapse:collapse;font-size:11px}td,th{border:1px solid #000;padding:5px}</style></head><body>";
+  const content=document.getElementById('printArea').innerHTML;
+  const blob=new Blob(['\ufeff',header+content+"</body></html>"],{type:'application/msword'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Scheme-'+document.getElementById('oGrade').textContent+'-'+document.getElementById('oSub').textContent+'.doc'; a.click();
+}
+function copyTable(){
+  const t=document.querySelector('#schemeOut table'); if(!t) return alert("Generate first");
+  const range=document.createRange(); range.selectNode(t); window.getSelection().removeAllRanges(); window.getSelection().addRange(range); document.execCommand('copy'); alert("✅ Table copied - paste in Word");
+}
+window.generate=generate; window.downloadWord=downloadWord; window.copyTable=copyTable;
 </script>
 </body>
 </html>
