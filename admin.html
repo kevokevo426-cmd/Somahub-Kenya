@@ -93,7 +93,7 @@ onAuthStateChanged(auth,u=>{ if(!u) signInAnonymously(auth).catch(e=>console.log
         <div id="viewBtnWrap" class="hidden mt-4"><a id="viewLink" href="/curriculum-designs.html" target="_blank" class="block text-center bg-[#ffcc1a] py-3.5 rounded-2xl font-bold text-[13px]">👀 VIEW AS LEARNER →</a><p id="viewHint" class="text-[11px] text-center text-gray-500 mt-2">Check how learners see it</p></div>
       </div>
       <div class="card"><h3 class="font-bold text-[14px]">👀 Preview by Type</h3><div class="flex flex-col sm:flex-row gap-2 mt-3"><select id="previewFilter" onchange="loadPreview()" class="input flex-1"><option value="Curriculum Design">🎨 Design Only</option><option value="Notes">📘 Notes</option><option value="Exam">📝 Exam</option><option value="Homework">📝 Homework</option><option value="Scheme">🗂️ Scheme</option><option value="LessonPlan">📋 Lesson Plan</option></select><button onclick="loadPreview()" class="bg-black text-white px-5 py-3 rounded-2xl text-[12px] font-bold shrink-0">🔄 Reload</button></div><div id="previewList" class="mt-4 space-y-2 max-h-[400px] overflow-y-auto"></div></div>
-      <div class="card"><h3 class="font-bold text-[14px]">Manage Resources</h3><p class="text-[12px] text-gray-500 mt-1">Edit or delete. Deleting a resource does not delete its AI Brain copy.</p><div id="rList" class="mt-4 space-y-2 max-h-[500px] overflow-y-auto"></div><button onclick="syncAllToBrain()" class="w-full bg-black text-white py-3 rounded-xl font-bold text-[12px] mt-4">🧠 Sync ALL to AI Brain</button><p id="syncStatus" class="text-[11px] text-center font-bold mt-2"></p><button onclick="fixBadTitles()" class="w-full bg-red-500 text-white py-3 rounded-xl font-bold text-[12px] mt-2">🧹 Fix Bad Titles</button></div>
+      <div class="card"><h3 class="font-bold text-[14px]">Manage Resources</h3><p class="text-[12px] text-gray-500 mt-1">Edit or delete. Deleting a resource now also deletes its AI Brain copy + chunks — WhatsApp-style Delete for Everyone.</p><div id="rList" class="mt-4 space-y-2 max-h-[500px] overflow-y-auto"></div><button onclick="syncAllToBrain()" class="w-full bg-black text-white py-3 rounded-xl font-bold text-[12px] mt-4">🧠 Sync ALL to AI Brain</button><p id="syncStatus" class="text-[11px] text-center font-bold mt-2"></p><button onclick="fixBadTitles()" class="w-full bg-red-500 text-white py-3 rounded-xl font-bold text-[12px] mt-2">🧹 Fix Bad Titles</button></div>
     </div>
     <div class="lg:col-span-5 space-y-5">
       <div class="grid grid-cols-2 gap-3"><div class="card !p-5"><p class="text-[11px] text-gray-400 font-bold">STUDENTS</p><p id="sCount" class="font-black text-[28px] mt-1">0</p></div><div class="card !p-5"><p class="text-[11px] text-gray-400 font-bold">TEACHERS</p><p id="tCount2" class="font-black text-[28px] mt-1">0</p></div></div>
@@ -107,7 +107,7 @@ onAuthStateChanged(auth,u=>{ if(!u) signInAnonymously(auth).catch(e=>console.log
     <div class="lg:col-span-7"><div class="card"><h2 class="font-extrabold text-[16px]">🧠 Feed AI Brain</h2><p class="text-[12px] text-gray-500 mt-1">For a photo of a page, or text you paste. For full PDFs, use Resources → Upload PDF instead.</p>
       <div class="mt-5 bg-[#f7f7f5] p-4 rounded-2xl border-2 border-dashed"><span class="label">Photo (optional)</span><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button onclick="openCamera()" class="bg-black text-white py-3 rounded-xl text-[12px] font-bold">📷 Open Camera</button><label class="bg-white border py-3 rounded-xl text-[12px] font-bold text-center cursor-pointer">🖼️ Choose Photo<input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFile(this)"></label></div><video id="video" autoplay playsinline class="hidden w-full mt-3 rounded-2xl bg-black h-[240px]"></video><canvas id="canvas" class="hidden"></canvas><div class="flex gap-2 mt-3 hidden" id="camBtns"><button onclick="takePhoto()" class="flex-1 bg-[#ffcc1a] py-2.5 rounded-xl font-bold text-[12px]">📸 Capture</button><button onclick="closeCamera()" class="flex-1 bg-white border py-2.5 rounded-xl font-bold text-[12px]">Close</button></div><img id="preview" class="hidden w-full mt-3 rounded-2xl border max-h-[300px] object-contain bg-white"><p id="photoStatus" class="text-[11px] mt-2 break-words"></p></div>
       <div class="mt-5 space-y-4"><div><span class="label">Title</span><input id="aiTitle" placeholder="e.g. PP2 Listening - Greetings" class="input"></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><span class="label">Subject</span><select id="aiSubject" class="input"></select></div><div><span class="label">Grade</span><select id="aiGrade" onchange="updateSubjects('aiGrade','aiSubject')" class="input"><option>Playgroup</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option selected>Grade 8</option><option>Grade 9</option><option>Grade 10</option></select></div><div><span class="label">Use For</span><select id="aiUse" class="input"><option value="all">All — Exam + Homework</option><option value="exam">Exam only</option><option value="homework">Homework only</option></select></div></div><div><span class="label">Text</span><textarea id="aiText" placeholder="Paste text here..." class="input h-[120px]"></textarea></div><button onclick="addAiBrain()" class="btn-yellow">🧠 Feed to AI Brain</button><p id="aiMsg" class="text-[12px] text-center font-bold break-words"></p></div></div></div>
-    <div class="lg:col-span-5"><div class="card bg-black !border-black"><h3 class="font-bold text-[14px] text-white">🧠 AI Library</h3><p class="text-[11px] text-white/60 mt-1">Everything the AI can learn from.</p><div id="aiList" class="mt-4 space-y-3 max-h-[700px] overflow-y-auto"></div></div></div>
+    <div class="lg:col-span-5"><div class="card bg-black !border-black"><h3 class="font-bold text-[14px] text-white">🧠 AI Library</h3><p class="text-[11px] text-white/60 mt-1">Everything the AI can learn from. Delete here also deletes the Resource + chunks with same ID.</p><div id="aiList" class="mt-4 space-y-3 max-h-[700px] overflow-y-auto"></div></div></div>
   </div>
 </div>
 <div id="tab-tuition" class="hidden"><div class="max-w-4xl mx-auto card"><div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3"><h2 class="font-extrabold text-[16px]">🏠 Homeschooling Requests</h2><button onclick="loadTuition()" class="bg-black text-white px-5 py-2.5 rounded-full text-[12px] font-bold shrink-0">🔄 Reload</button></div><p id="tStatus" class="text-[12px] mt-3 bg-[#f7f7f5] p-3 rounded-xl">Loading...</p><div id="tList" class="mt-5 space-y-4"></div></div></div>
@@ -122,12 +122,11 @@ function updateSubjects(gradeId,subjId){let g=document.getElementById(gradeId).v
 const TYPE_TO_FILE={Notes:'notes.html',Design:'curriculum-designs.html',Exam:'exam.html',Homework:'homework.html',Scheme:'schemes.html',LessonPlan:'lesson-plans.html'};
 const TYPE_TO_SAVE={Notes:'Notes',Design:'Curriculum Design',Exam:'Exam',Homework:'Homework',Scheme:'Scheme',LessonPlan:'LessonPlan'};
 const TYPE_TO_LABEL={Notes:'NOTES',Design:'CURRICULUM',Exam:'EXAM',Homework:'HOMEWORK',Scheme:'SCHEME',LessonPlan:'LESSON PLAN'};
-function showTab(t){['resources','ai','tuition'].forEach(x=>{document.getElementById('tab-'+x).classList.add('hidden');document.getElementById('btn-'+x).classList.remove('active');});document.getElementById('tab-'+t).classList.remove('hidden');document.getElementById('btn-'+t).classList.add('active');if(t=='resources'){loadRes();loadPreview();}if(t=='ai') loadAi();if(t=='tuition') loadTuition();}
+function showTab(t){['resources','ai','tuition'].forEach(x=>{document.getElementById('tab-'+x).classList.add('hidden');document.getElementById('btn-'+x).classList.remove('active');});document.getElementById('tab-'+t).classList.remove('hidden');document.getElementById('btn-'+t).classList.add('active');if(t=='resources'){loadRes();loadPreview();loadCounts();}if(t=='ai') loadAi();if(t=='tuition') loadTuition();}
 function setType(t){currentType=t;document.getElementById('rType').value=t;document.getElementById('showWhere').innerText=TYPE_TO_FILE[t]||'notes.html';document.getElementById('previewFilter').value=TYPE_TO_SAVE[t];loadPreview();document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));document.getElementById('t'+t).classList.add('active');updateViewButton();}
 function cleanTitle(t,grade,subject){t=(t||"").trim();if(!t||t.includes("uc?export")||t.includes("drive.google.com")||t.includes("http")||t.includes("id="))return (grade||"")+" "+(subject||"");return t;}
 function updateViewButton(){let wrap=document.getElementById("viewBtnWrap");let link=document.getElementById("viewLink");let file=TYPE_TO_FILE[currentType]||'notes.html';link.href="/"+file;wrap.classList.remove("hidden");}
 function cancelEdit(){EDITING_ID=null;document.getElementById("editBanner").classList.add("hidden");document.getElementById("cancelEditBtn").classList.add("hidden");document.getElementById("addBtn").innerHTML='+ Save to <span id="showWhere">'+(TYPE_TO_FILE[currentType]||'notes.html')+'</span> + 🧠 AI Brain';document.getElementById("rTitle").value="";document.getElementById("rDesc").value="";document.getElementById("rUrl").value="";RESOURCE_FULLTEXT="";}
-// FIXED: Row-based extraction - KICD Design is a table, left/right split garbles it
 async function handleResourceFile(input){
   let file=input.files[0]; if(!file) return;
   let st=document.getElementById("rFileStatus"); let pv=document.getElementById("rFilePreview");
@@ -168,15 +167,34 @@ async function handleResourceFile(input){
     pv.innerText=file.name;
     let fd=new FormData(); fd.append("file",file); fd.append("upload_preset","somahub");
     st.innerText+="\n⏳ Uploading to Cloudinary...";
-    // FIXED: auto/upload not image/upload - PDFs are blocked as images (401)
     let up=await fetch("https://api.cloudinary.com/v1_1/wzm2sx30/auto/upload",{method:"POST",body:fd});
     let upJ=await up.json();
     if(upJ.secure_url){ document.getElementById("rUrl").value=upJ.secure_url; st.innerText+=`\n✅ Saved to Cloud! ${upJ.secure_url}`; }
     else st.innerText+=`\n⚠️ Cloudinary failed: ${upJ.error?.message||"unknown"}`;
   }catch(e){ console.error(e); st.innerText="❌ Failed to read PDF: "+e.message; }
 }
+// CHUNKED BRAIN: split text into ~1200-char chunks, save to ai_brain_chunks. Old chunks deleted first so Edit never leaves stale chunks.
+function chunkText(text, size){
+  let out=[]; let t=(text||"").trim(); if(!t) return out;
+  for(let i=0;i<t.length;i+=size){ out.push(t.slice(i,i+size)); }
+  return out;
+}
+async function deleteBrainChunks(resourceId){
+  try{ let FB=window.FB; let s=await FB.getDocs(FB.query(FB.collection(FB.db,"ai_brain_chunks"), FB.where("resourceId","==",resourceId))); let jobs=[]; s.forEach(d=>jobs.push(FB.deleteDoc(FB.doc(FB.db,"ai_brain_chunks",d.id)))); await Promise.all(jobs); }catch(e){ console.log("delete chunks failed",e); }
+}
 async function saveToBrain(resourceId, data){
-  try{ let FB=window.FB; await FB.setDoc(FB.doc(FB.db,"ai_brain",resourceId),{resourceId:resourceId,title:data.title,grade:data.grade,subject:data.subject,type:data.type,text:data.fullText||"",fileUrl:data.fileUrl||"",createdAt:FB.serverTimestamp()}); }catch(e){ console.log("brain save failed",e); }
+  try{
+    let FB=window.FB;
+    let fullText=data.fullText||data.text||"";
+    // 1. Keep ai_brain as summary / library entry, with merge:true so useFor / photo survive
+    await FB.setDoc(FB.doc(FB.db,"ai_brain",resourceId),{resourceId:resourceId,title:data.title,grade:data.grade,subject:data.subject,type:data.type,text:fullText.slice(0,3000),fileUrl:data.fileUrl||"",useFor:data.useFor||"all",chunkCount:chunkText(fullText,1200).length,createdAt:FB.serverTimestamp()},{merge:true});
+    // 2. Delete old chunks, then save new chunks
+    await deleteBrainChunks(resourceId);
+    let chunks=chunkText(fullText,1200);
+    for(let i=0;i<chunks.length;i++){
+      await FB.addDoc(FB.collection(FB.db,"ai_brain_chunks"),{resourceId:resourceId,title:data.title,grade:data.grade,subject:data.subject,type:data.type,useFor:data.useFor||"all",chunkIndex:i,chunkCount:chunks.length,text:chunks[i],createdAt:FB.serverTimestamp()});
+    }
+  }catch(e){ console.log("brain save failed",e); }
 }
 async function addResource(){
   let FB=window.FB;
@@ -200,7 +218,7 @@ async function loadRes(){
   try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"resources")); allRes=[]; s.forEach(d=>allRes.push({id:d.id,...d.data()}));
     let box=document.getElementById("rList");
     if(!allRes.length){ box.innerHTML='<p class="text-[12px] text-gray-500">No resources yet.</p>'; return; }
-    box.innerHTML=allRes.map(r=>`<div class="flex justify-between items-center bg-[#f7f7f5] p-3 rounded-xl gap-2"><div class="min-w-0"><p class="font-bold text-[13px] truncate">${cleanTitle(r.title,r.grade,r.subject)}</p><p class="text-[11px] text-gray-500">${r.grade||""} • ${r.subject||""} • ${r.type||""} • ${(r.fullText||"").length} chars</p></div><div class="flex gap-1 shrink-0"><button onclick="editRes('${r.id}')" class="bg-white border px-3 py-1.5 rounded-full text-[11px] font-bold">✏️</button><button onclick="delRes('${r.id}')" class="bg-red-500 text-white px-3 py-1.5 rounded-full text-[11px] font-bold">🗑️</button></div></div>`).join("");
+    box.innerHTML=allRes.map(r=>`<div class="flex justify-between items-center bg-[#f7f7f5] p-3 rounded-xl gap-2"><div class="min-w-0"><p class="font-bold text-[13px] truncate">${cleanTitle(r.title,r.grade,r.subject)}</p><p class="text-[11px] text-gray-500">${r.grade||""} • ${r.subject||""} • ${r.type||""} • ${(r.fullText||"").length} chars</p></div><div class="flex gap-1 shrink-0"><button onclick="editRes('${r.id}')" class="bg-white border px-3 py-1.5 rounded-full text-[11px] font-bold">✏️</button><button onclick="delRes('${r.id}')" class="bg-red-500 text-white px-3 py-1.5 rounded-full text-[11px] font-bold">🗑️ Delete for Everyone</button></div></div>`).join("");
   }catch(e){ console.log(e); }
 }
 async function loadPreview(){
@@ -212,18 +230,51 @@ async function loadPreview(){
   }catch(e){}
 }
 function editRes(id){ let r=allRes.find(x=>x.id===id); if(!r) return; EDITING_ID=id; document.getElementById("rTitle").value=r.title||""; document.getElementById("rGrade").value=r.grade||"Grade 8"; updateSubjects('rGrade','rSubject'); document.getElementById("rSubject").value=r.subject||""; document.getElementById("rDesc").value=r.description||""; document.getElementById("rUrl").value=r.fileUrl||""; RESOURCE_FULLTEXT=r.fullText||""; RESOURCE_FILE_NAME=r.fileName||""; let rev=Object.keys(TYPE_TO_SAVE).find(k=>TYPE_TO_SAVE[k]===r.type); if(rev) setType(rev); document.getElementById("editBanner").classList.remove("hidden"); document.getElementById("editTitleShow").innerText=r.title||""; document.getElementById("cancelEditBtn").classList.remove("hidden"); document.getElementById("addBtn").innerText="💾 Update Resource"; window.scrollTo(0,0); }
-async function delRes(id){ if(!confirm("Delete this resource?")) return; try{ let FB=window.FB; await FB.deleteDoc(FB.doc(FB.db,"resources",id)); loadRes(); loadPreview(); }catch(e){ alert(e.message); } }
+async function delRes(id){
+  if(!confirm("Delete this resource for Everyone?\nIt will also be removed from AI Brain + chunks, so learners + AI will no longer see it.")) return;
+  try{ let FB=window.FB;
+    await FB.deleteDoc(FB.doc(FB.db,"resources",id));
+    try{ await FB.deleteDoc(FB.doc(FB.db,"ai_brain",id)); }catch(e){}
+    try{ let s=await FB.getDocs(FB.query(FB.collection(FB.db,"ai_brain"), FB.where("resourceId","==",id))); s.forEach(async d=>{ await FB.deleteDoc(FB.doc(FB.db,"ai_brain",d.id)); }); }catch(e){}
+    await deleteBrainChunks(id);
+    loadRes(); loadPreview(); loadAi();
+  }catch(e){ alert(e.message); }
+}
 async function syncAllToBrain(){ let st=document.getElementById("syncStatus"); st.innerText="⏳ Syncing..."; let n=0; for(let r of allRes){ await saveToBrain(r.id,r); n++; } st.innerText=`✅ Synced ${n} to AI Brain`; }
-async function fixBadTitles(){ let FB=window.FB; let n=0; for(let r of allRes){ let t=cleanTitle(r.title,r.grade,r.subject); if(t!==r.title){ await FB.updateDoc(FB.doc(FB.db,"resources",r.id),{title:t}); n++; } } alert("Fixed "+n+" titles"); loadRes(); }
+async function fixBadTitles(){ let FB=window.FB; let n=0; for(let r of allRes){ let t=cleanTitle(r.title,r.grade,r.subject); if(t!==r.title){ await FB.updateDoc(FB.doc(FB.db,"resources",r.id),{title:t}); await FB.updateDoc(FB.doc(FB.db,"ai_brain",r.id),{title:t}).catch(()=>{}); n++; } } alert("Fixed "+n+" titles"); loadRes(); }
+async function loadCounts(){
+  try{ let FB=window.FB;
+    let students=0, teachers=0;
+    try{ let s=await FB.getDocs(FB.collection(FB.db,"students")); students=s.size; }catch(e){}
+    try{ let t=await FB.getDocs(FB.collection(FB.db,"teachers")); teachers=t.size; }catch(e){}
+    if(!students && !teachers){
+      try{ let u=await FB.getDocs(FB.collection(FB.db,"users")); u.forEach(d=>{ let v=d.data()||{}; let role=String(v.role||v.type||"").toLowerCase(); if(role.includes("teach")) teachers++; else students++; }); }catch(e){}
+    }
+    document.getElementById("sCount").innerText=students;
+    document.getElementById("tCount2").innerText=teachers;
+  }catch(e){}
+}
 async function openCamera(){ try{ stream=await navigator.mediaDevices.getUserMedia({video:true}); let v=document.getElementById("video"); v.srcObject=stream; v.classList.remove("hidden"); document.getElementById("camBtns").classList.remove("hidden"); }catch(e){ alert("Camera failed: "+e.message); } }
 function closeCamera(){ if(stream) stream.getTracks().forEach(t=>t.stop()); document.getElementById("video").classList.add("hidden"); document.getElementById("camBtns").classList.add("hidden"); }
 function takePhoto(){ let v=document.getElementById("video"); let c=document.getElementById("canvas"); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext("2d").drawImage(v,0,0); photoBase64=c.toDataURL("image/jpeg",0.8); document.getElementById("preview").src=photoBase64; document.getElementById("preview").classList.remove("hidden"); document.getElementById("photoStatus").innerText="✅ Photo captured"; closeCamera(); }
 function handleFile(inp){ let f=inp.files[0]; if(!f) return; let rd=new FileReader(); rd.onload=e=>{ photoBase64=e.target.result; document.getElementById("preview").src=photoBase64; document.getElementById("preview").classList.remove("hidden"); document.getElementById("photoStatus").innerText="✅ Photo chosen: "+f.name; }; rd.readAsDataURL(f); }
-async function addAiBrain(){ let FB=window.FB; let title=document.getElementById("aiTitle").value.trim(); let grade=document.getElementById("aiGrade").value; let subject=document.getElementById("aiSubject").value; let text=document.getElementById("aiText").value.trim(); let use=document.getElementById("aiUse").value; if(!title||!text){ document.getElementById("aiMsg").innerText="⚠️ Title + Text required"; return; } try{ let ref=await FB.addDoc(FB.collection(FB.db,"ai_brain"),{title,grade,subject,text,useFor:use,photo:photoBase64||"",createdAt:FB.serverTimestamp()}); document.getElementById("aiMsg").innerText="✅ Fed to AI Brain"; document.getElementById("aiTitle").value=""; document.getElementById("aiText").value=""; photoBase64=""; loadAi(); }catch(e){ document.getElementById("aiMsg").innerText="❌ "+e.message; } }
-async function loadAi(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"ai_brain")); let list=[]; s.forEach(d=>list.push({id:d.id,...d.data()})); let box=document.getElementById("aiList"); if(!list.length){ box.innerHTML='<p class="text-[12px] text-white/60">No AI Brain entries yet.</p>'; return; } box.innerHTML=list.map(x=>`<div class="bg-white/10 p-3 rounded-xl"><p class="font-bold text-[13px] text-white">${(x.title||"").slice(0,80)}</p><p class="text-[11px] text-white/60">${x.grade||""} • ${x.subject||""} • ${(x.text||"").length} chars</p><button onclick="delAi('${x.id}')" class="mt-2 bg-red-500 text-white px-3 py-1 rounded-full text-[11px] font-bold">Delete</button></div>`).join(""); }catch(e){} }
-async function delAi(id){ if(!confirm("Delete AI Brain entry?")) return; try{ let FB=window.FB; await FB.deleteDoc(FB.doc(FB.db,"ai_brain",id)); loadAi(); }catch(e){} }
-async function loadTuition(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"tuition")); let list=[]; s.forEach(d=>list.push({id:d.id,...d.data()})); document.getElementById("tuitionCountTop").innerText=list.length; document.getElementById("tStatus").innerText=list.length+" requests"; document.getElementById("tList").innerHTML=list.map(t=>`<div class="bg-[#f7f7f5] p-4 rounded-xl"><p class="font-bold text-[13px]">${t.name||"Parent"} • ${t.phone||""}</p><p class="text-[12px] text-gray-600 mt-1">${t.grade||""} • ${t.subject||""} • ${t.location||""}</p><p class="text-[12px] mt-1">${t.message||""}</p></div>`).join("")||'<p class="text-[12px] text-gray-500">No requests yet.</p>'; }catch(e){ document.getElementById("tStatus").innerText="Failed to load tuition: "+e.message; } }
-window.addEventListener("load",()=>{ updateSubjects('rGrade','rSubject'); updateSubjects('aiGrade','aiSubject'); updateViewButton(); loadRes(); loadPreview(); });
+async function addAiBrain(){ let FB=window.FB; let title=document.getElementById("aiTitle").value.trim(); let grade=document.getElementById("aiGrade").value; let subject=document.getElementById("aiSubject").value; let text=document.getElementById("aiText").value.trim(); let use=document.getElementById("aiUse").value; if(!title||!text){ document.getElementById("aiMsg").innerText="⚠️ Title + Text required"; return; } try{ let ref=await FB.addDoc(FB.collection(FB.db,"ai_brain"),{title,grade,subject,text,useFor:use,photo:photoBase64||"",createdAt:FB.serverTimestamp()}); await saveToBrain(ref.id,{title,grade,subject,type:"Notes",fullText:text,text:text,useFor:use,fileUrl:""}); document.getElementById("aiMsg").innerText="✅ Fed to AI Brain"; document.getElementById("aiTitle").value=""; document.getElementById("aiText").value=""; photoBase64=""; loadAi(); }catch(e){ document.getElementById("aiMsg").innerText="❌ "+e.message; } }
+async function loadAi(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"ai_brain")); let list=[]; s.forEach(d=>list.push({id:d.id,...d.data()})); let box=document.getElementById("aiList"); if(!list.length){ box.innerHTML='<p class="text-[12px] text-white/60">No AI Brain entries yet.</p>'; return; } box.innerHTML=list.map(x=>`<div class="bg-white/10 p-3 rounded-xl"><p class="font-bold text-[13px] text-white">${(x.title||"").slice(0,80)}</p><p class="text-[11px] text-white/60">${x.grade||""} • ${x.subject||""} • ${(x.text||"").length} chars • Use: ${x.useFor||"all"}</p><button onclick="delAi('${x.id}')" class="mt-2 bg-red-500 text-white px-3 py-1 rounded-full text-[11px] font-bold">🗑 Delete for Everyone</button></div>`).join(""); }catch(e){} }
+async function delAi(id){
+  if(!confirm("Delete this AI Brain entry for Everyone?\nIf it came from a Resource, that Resource + chunks will also be deleted, otherwise Sync will bring it back.")) return;
+  try{ let FB=window.FB;
+    let snap=await FB.getDoc(FB.doc(FB.db,"ai_brain",id)); let v=snap.exists()?snap.data():{};
+    await FB.deleteDoc(FB.doc(FB.db,"ai_brain",id));
+    let resId=v.resourceId||id;
+    try{ await FB.deleteDoc(FB.doc(FB.db,"resources",resId)); }catch(e){}
+    await deleteBrainChunks(resId);
+    await deleteBrainChunks(id);
+    loadAi(); loadRes(); loadPreview();
+  }catch(e){}
+}
+async function loadTuition(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"tuition")); let list=[]; s.forEach(d=>list.push({id:d.id,...d.data()})); document.getElementById("tuitionCountTop").innerText=list.length; document.getElementById("tStatus").innerText=list.length+" requests"; document.getElementById("tList").innerHTML=list.map(t=>`<div class="bg-[#f7f7f5] p-4 rounded-xl"><div class="flex justify-between gap-2"><div><p class="font-bold text-[13px]">${t.name||"Parent"} • ${t.phone||""}</p><p class="text-[12px] text-gray-600 mt-1">${t.grade||""} • ${t.subject||""} • ${t.location||""}</p><p class="text-[12px] mt-1">${t.message||""}</p></div><button onclick="delTuition('${t.id}')" class="bg-red-500 text-white px-3 py-2 rounded-full text-[11px] font-bold h-fit shrink-0">🗑 Delete</button></div></div>`).join("")||'<p class="text-[12px] text-gray-500">No requests yet.</p>'; }catch(e){ document.getElementById("tStatus").innerText="Failed to load tuition: "+e.message; } }
+async function delTuition(id){ if(!confirm("Delete this tuition request?")) return; try{ let FB=window.FB; await FB.deleteDoc(FB.doc(FB.db,"tuition",id)); loadTuition(); }catch(e){ alert(e.message); } }
+window.addEventListener("load",()=>{ updateSubjects('rGrade','rSubject'); updateSubjects('aiGrade','aiSubject'); updateViewButton(); loadRes(); loadPreview(); loadCounts(); });
 </script>
 </body>
 </html>
