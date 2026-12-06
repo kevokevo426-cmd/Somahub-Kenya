@@ -184,6 +184,7 @@ let listening = false;
 let chatHistory = [];
 let ALL_RESOURCES = [];
 let AI_BRAIN = [];
+let AI_BRAIN_CHUNKS = [];
 let GEMINI_KEY = "";
 let resourcesLoaded = false;
 async function getGeminiKey(){
@@ -204,6 +205,10 @@ async function reloadResources(){
     ALL_RESOURCES = []; s.forEach(d=>ALL_RESOURCES.push({id:d.id,...d.data()}));
     let s2 = await FB.getDocs(FB.collection(FB.db,'ai_brain'));
     AI_BRAIN = []; s2.forEach(d=>AI_BRAIN.push({id:d.id,...d.data()}));
+    try{
+      let s3 = await FB.getDocs(FB.collection(FB.db,'ai_brain_chunks'));
+      AI_BRAIN_CHUNKS = []; s3.forEach(d=>AI_BRAIN_CHUNKS.push({id:d.id,...d.data()}));
+    }catch(e){ AI_BRAIN_CHUNKS = []; }
     resourcesLoaded = true;
   }catch(e){}
 }
@@ -222,6 +227,22 @@ function findRelevantResources(userText){
   if(scored.length) return scored.slice(0,5);
   return sameGrade.filter(r=>['Curriculum Design','Design','Notes','Scheme','LessonPlan'].includes(r.type)).slice(0,5);
 }
+// NEW: Search INSIDE content chunks, not just title
+function findRelevantChunks(userText){
+  let t=(userText||"").toLowerCase();
+  let words=t.split(/[^a-z0-9]+/).filter(w=>w.length>3);
+  if(!words.length || !AI_BRAIN_CHUNKS.length) return [];
+  let scored = AI_BRAIN_CHUNKS
+    .filter(c=>c.grade==grade)
+    .map(c=>{
+      let hay=((c.title||'')+' '+(c.subject||'')+' '+(c.text||'')).toLowerCase();
+      let score=0; words.forEach(w=>{ if(hay.includes(w)) score++; });
+      return {...c, score};
+    })
+    .filter(c=>c.score>0)
+    .sort((a,b)=>b.score-a.score);
+  return scored.slice(0,5);
+}
 function buildContext(userText, hasPhoto){
   let t = (userText||"").toLowerCase();
   let isExam = /set.*exam|give.*exam|create.*exam|make.*exam|set.*test|set.*mtihani/i.test(t);
@@ -236,9 +257,13 @@ function buildContext(userText, hasPhoto){
   } else {
     ctx += `Use CBC / KICD ${grade} curriculum.\n\n`;
   }
-  if(AI_BRAIN.length){
+  let chunks = findRelevantChunks(userText);
+  if(chunks.length){
+    ctx += `SomaHub Content (from Admin PDFs):\n`;
+    chunks.forEach(c=>{ ctx += `- [${c.type||'Brain'}] ${c.title||''} | ${c.subject||''} | Part ${(c.chunkIndex||0)+1}/${c.totalChunks||''}\n${String(c.text||'').slice(0,3000)}\n\n`; });
+  } else if(AI_BRAIN.length){
     let brain = AI_BRAIN.filter(b=>b.grade==grade).slice(0,3);
-    if(brain.length){ ctx += `Textbook context:\n`; brain.forEach(b=>{ ctx += `- ${b.title||''} | ${b.subject||''} | ${b.text||''}\n`; }); ctx += `\n`; }
+    if(brain.length){ ctx += `Textbook context:\n`; brain.forEach(b=>{ ctx += `- ${b.title||''} | ${b.subject||''} | ${String(b.text||'').slice(0,3000)}\n`; }); ctx += `\n`; }
   }
   if(isExam) ctx += `TASK: Set Exam. 10 questions: 5 MCQ, 3 Short Answer, 2 Structured. Give Marking Scheme at end.\n`;
   else if(isHW) ctx += `TASK: Set Homework. 5 questions easy to hard, 1 real-life Kenya example, Answers at end.\n`;
@@ -325,7 +350,6 @@ async function sendMsg(){
   isThinking = true; addThinking();
   try{
     let contextPrompt = buildContext(text, hasPhoto);
-    // ALIGNED TO api/gemini.js: sends BOTH prompt + question, BOTH image + photo, history with content
     let body = {
       prompt: contextPrompt,
       question: text || "Answer the questions in the attached photo",
