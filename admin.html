@@ -1,280 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SomaHub Admin</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SomaHub Admin — Resources + AI Brain</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<style>
-body{font-family:'Inter',sans-serif;background:#f4f4f2}
-*{box-sizing:border-box}
-input,select,textarea{max-width:100%;min-width:0}
-.card{background:#fff;border:1px solid #e8e8e4;border-radius:20px;padding:20px}
-.input{background:#f7f7f5;border:1px solid #e8e8e4;border-radius:14px;padding:14px;width:100%;font-size:14px;outline:none}
-.input:focus{border-color:#0f766e;background:#fff}
-.label{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#777;margin-bottom:6px;display:block}
-.btn-primary{background:#111;color:#fff;border-radius:14px;padding:14px;font-weight:800;font-size:14px;width:100%}
-.btn-yellow{background:#ffcc1a;color:#111;border-radius:14px;padding:14px;font-weight:800;font-size:14px;width:100%}
-.tab-btn{white-space:nowrap;border-radius:999px;padding:10px 18px;font-weight:700;font-size:13px;border:1px solid #e8e8e4;background:#fff}
-.tab-btn.active{background:#111;color:#fff;border-color:#111}
-.type-btn{border-radius:16px;padding:14px;text-align:left;border:1px solid #e8e8e4;background:#fff;font-weight:700;font-size:13px}
-.type-btn.active{background:#111;color:#fff;border-color:#111}
-</style>
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;overflow-x:hidden;font-family:'Nunito',sans-serif;background:#f4f7fb;color:#172033;font-size:13px}.wrap{width:100%;max-width:520px;margin:0 auto;padding:0 0 20px}button:disabled{opacity:.55}select,input,textarea{max-width:100%;font-family:inherit}.tab{flex:1;padding:10px 6px;border-radius:999px;font-weight:900;font-size:12px;background:#fff;border:2px solid #000;text-align:center;cursor:pointer}.tab.active{background:#111;color:#fff}.card{border:2px solid #000;border-radius:14px;padding:10px;background:#fff}</style>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,collection,getDocs,deleteDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyA93BNes3AmFyxIEgjSbvbIWqLyorLsuj8",authDomain:"somahubkenya-9e458.firebaseapp.com",projectId:"somahubkenya-9e458",storageBucket:"somahubkenya-9e458.firebasestorage.app",messagingSenderId:"615579085715",appId:"1:615579085715:web:28fca37ba498324bb49666"};
-const app=initializeApp(cfg); const db=getFirestore(app); const auth=getAuth(app);
-window.FB={db,collection,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc,addDoc,serverTimestamp,query,where};
-onAuthStateChanged(auth,u=>{ if(!u) signInAnonymously(auth).catch(e=>console.log(e)); });
+const app=initializeApp(cfg);
+window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,collection,getDocs,deleteDoc,updateDoc,onAuthStateChanged};
 </script>
 </head>
-<body class="text-[#111] min-h-screen">
-<header class="bg-white border-b sticky top-0 z-50">
-  <div class="max-w-6xl mx-auto px-4 py-4">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h1 class="font-black text-[22px] leading-none">SomaHub <span class="text-[#0f766e]">Admin</span></h1>
-        <p class="text-[12px] text-gray-500 mt-1">Curriculum • AI Brain • Tuition — Playgroup to Grade 10</p>
-      </div>
-      <div class="flex gap-2 overflow-x-auto pb-1">
-        <button onclick="showTab('resources')" id="btn-resources" class="tab-btn active">📚 Resources</button>
-        <button onclick="showTab('ai')" id="btn-ai" class="tab-btn">🧠 AI Brain</button>
-        <button onclick="showTab('tuition')" id="btn-tuition" class="tab-btn">🏠 Tuition <span id="tuitionCountTop" class="bg-[#ffcc1a] text-black px-2 py-0.5 rounded-full ml-1 text-[11px]">0</span></button>
-      </div>
-    </div>
-  </div>
+<body>
+<div class="wrap">
+<div class="h-1.5 flex"><div class="flex-1 bg-[#ff8a2a]"></div><div class="flex-1 bg-[#2ac5a0]"></div><div class="flex-1 bg-[#4a86ff]"></div><div class="flex-1 bg-[#ffcc1a]"></div></div>
+<header class="bg-white border-b-2 border-black px-2 py-2 flex items-center gap-2 sticky top-0 z-40">
+<a href="student.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px]">← Home</a>
+<div class="flex-1"><p class="font-black text-[13px] leading-none">🛠️ SomaHub Admin</p><p class="text-[9px] font-bold text-gray-500 mt-0.5">Upload Once • Pupil Sees Original • AI Reads All</p></div>
+<span id="adminBadge" class="bg-[#4a86ff] text-white px-2 py-1 rounded-full text-[9px] border-2 border-black">Admin</span>
 </header>
-<div class="max-w-6xl mx-auto px-4 py-6">
-<div id="tab-resources">
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <div class="lg:col-span-7 space-y-5">
-      <div class="card">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-extrabold text-[16px]">📚 Add Resource</h2>
-          <span class="text-[11px] bg-[#e6f7f5] text-[#0f766e] px-3 py-1 rounded-full font-bold shrink-0">Auto-saves to AI Brain</span>
-        </div>
-        <p class="text-[12px] text-gray-500 mt-1">Upload a PDF once. It goes to the learner page + AI Brain automatically.</p>
-        <input type="hidden" id="rType" value="Notes">
-        <div class="mt-5">
-          <span class="label">1. Type</span>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <button onclick="setType('Notes')" id="tNotes" class="type-btn active">📘 Notes</button>
-            <button onclick="setType('Design')" id="tDesign" class="type-btn">🎨 Design</button>
-            <button onclick="setType('Exam')" id="tExam" class="type-btn">📝 Exam</button>
-            <button onclick="setType('Homework')" id="tHomework" class="type-btn">📝 Homework</button>
-            <button onclick="setType('Scheme')" id="tScheme" class="type-btn">🗂️ Scheme</button>
-            <button onclick="setType('LessonPlan')" id="tLessonPlan" class="type-btn">📋 Lesson Plan</button>
-          </div>
-        </div>
-        <div class="mt-4"><span class="label">2. Title (optional)</span><input id="rTitle" placeholder="Leave empty = Grade + Subject" class="input"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-          <div><span class="label">Grade</span><select id="rGrade" onchange="updateSubjects('rGrade','rSubject')" class="input"><option>Playgroup</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option selected>Grade 8</option><option>Grade 9</option><option>Grade 10</option></select></div>
-          <div><span class="label">Subject / Learning Area</span><select id="rSubject" class="input"></select></div>
-        </div>
-        <div class="mt-4">
-          <span class="label">3. PDF File</span>
-          <div class="bg-[#fffbe6] border-2 border-dashed border-[#ffcc1a] rounded-2xl p-4">
-            <p class="font-bold text-[13px]">📤 Upload PDF to Cloud</p>
-            <p class="text-[12px] text-gray-500 mt-1">The file is read for AI, then uploaded to Cloudinary. Wait for ✅ Saved.</p>
-            <label class="block text-center bg-black text-white py-3.5 rounded-2xl font-bold text-[13px] mt-3 cursor-pointer">📤 Choose PDF<input id="rFile" type="file" accept=".pdf,.docx,.txt" class="hidden" onchange="handleResourceFile(this)"></label>
-            <p id="rFileStatus" class="text-[12px] font-bold mt-3 break-words"></p>
-            <p id="rFilePreview" class="text-[11px] mt-1 text-gray-500 break-words"></p>
-          </div>
-          <input id="rUrl" placeholder="Cloud link appears here automatically" class="input mt-3">
-        </div>
-        <div class="mt-4"><span class="label">4. Description (optional)</span><textarea id="rDesc" placeholder="Short description for learners..." class="input h-[80px]"></textarea></div>
-        <p id="editBanner" class="hidden text-[12px] font-bold text-center bg-yellow-100 p-3 rounded-xl mt-4">✏️ Editing: <span id="editTitleShow"></span></p>
-        <button onclick="addResource()" id="addBtn" class="btn-primary mt-4">+ Save to <span id="showWhere">notes.html</span> + 🧠 AI Brain</button>
-        <button onclick="cancelEdit()" id="cancelEditBtn" class="hidden w-full bg-white border py-3 rounded-2xl font-bold text-[13px] mt-2">✕ Cancel Edit</button>
-        <p id="rMsg" class="text-[12px] text-center font-bold mt-2"></p>
-        <div id="viewBtnWrap" class="hidden mt-4"><a id="viewLink" href="/curriculum-designs.html" target="_blank" class="block text-center bg-[#ffcc1a] py-3.5 rounded-2xl font-bold text-[13px]">👀 VIEW AS LEARNER →</a><p id="viewHint" class="text-[11px] text-center text-gray-500 mt-2">Check how learners see it</p></div>
-      </div>
-      <div class="card"><h3 class="font-bold text-[14px]">👀 Preview by Type</h3><div class="flex flex-col sm:flex-row gap-2 mt-3"><select id="previewFilter" onchange="loadPreview()" class="input flex-1"><option value="Curriculum Design">🎨 Design Only</option><option value="Notes">📘 Notes</option><option value="Exam">📝 Exam</option><option value="Homework">📝 Homework</option><option value="Scheme">🗂️ Scheme</option><option value="LessonPlan">📋 Lesson Plan</option></select><button onclick="loadPreview()" class="bg-black text-white px-5 py-3 rounded-2xl text-[12px] font-bold shrink-0">🔄 Reload</button></div><div id="previewList" class="mt-4 space-y-2 max-h-[400px] overflow-y-auto"></div></div>
-      <div class="card"><h3 class="font-bold text-[14px]">Manage Resources</h3><p class="text-[12px] text-gray-500 mt-1">Edit or delete. Deleting a resource now also deletes its AI Brain copy + chunks — WhatsApp-style Delete for Everyone.</p><div id="rList" class="mt-4 space-y-2 max-h-[500px] overflow-y-auto"></div><button onclick="syncAllToBrain()" class="w-full bg-black text-white py-3 rounded-xl font-bold text-[12px] mt-4">🧠 Sync ALL to AI Brain</button><p id="syncStatus" class="text-[11px] text-center font-bold mt-2"></p><button onclick="fixBadTitles()" class="w-full bg-red-500 text-white py-3 rounded-xl font-bold text-[12px] mt-2">🧹 Fix Bad Titles</button></div>
-    </div>
-    <div class="lg:col-span-5 space-y-5">
-      <div class="grid grid-cols-2 gap-3"><div class="card !p-5"><p class="text-[11px] text-gray-400 font-bold">STUDENTS</p><p id="sCount" class="font-black text-[28px] mt-1">0</p></div><div class="card !p-5"><p class="text-[11px] text-gray-400 font-bold">TEACHERS</p><p id="tCount2" class="font-black text-[28px] mt-1">0</p></div></div>
-      <div class="card"><p class="font-bold text-[13px]">✅ How it works</p><ol class="text-[12px] text-gray-600 mt-2 space-y-2 leading-relaxed list-decimal list-inside"><li>Choose <b>Type</b>, <b>Grade</b> and <b>Subject</b></li><li>Choose PDF → wait for <b>✅ Saved to Cloud</b></li><li>Tap <b>+ Save</b> → it goes to learner page + AI Brain</li><li>Tap <b>👀 View as Learner</b> to check it</li></ol></div>
-      <div class="card bg-black !border-black"><p class="font-bold text-[13px] text-white">🤖 AI Key — In Vercel Only</p><p class="text-[12px] text-white/70 mt-2 leading-relaxed">Your Gemini key is stored in Vercel → Settings → Environment Variables → <b class="text-white">GEMINI_API_KEY</b>.<br><br>Do not paste it here.</p></div>
-    </div>
-  </div>
+<main class="p-2 space-y-2">
+
+<!-- TABS -->
+<div class="flex gap-1.5">
+<button id="tabRes" onclick="showTab('res')" class="tab active">📚 Resources<br><span style="font-size:9px;font-weight:700">Original as Posted</span></button>
+<button id="tabBrain" onclick="showTab('brain')" class="tab">🧠 Feed AI Brain<br><span style="font-size:9px;font-weight:700">AI Reads All Files</span></button>
+<button id="tabList" onclick="showTab('list')" class="tab">📋 All Files<br><span style="font-size:9px;font-weight:700">View / Delete</span></button>
 </div>
-<div id="tab-ai" class="hidden">
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <div class="lg:col-span-7"><div class="card"><h2 class="font-extrabold text-[16px]">🧠 Feed AI Brain</h2><p class="text-[12px] text-gray-500 mt-1">For a photo of a page, or text you paste. For full PDFs, use Resources → Upload PDF instead.</p>
-      <div class="mt-5 bg-[#f7f7f5] p-4 rounded-2xl border-2 border-dashed"><span class="label">Photo (optional)</span><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button onclick="openCamera()" class="bg-black text-white py-3 rounded-xl text-[12px] font-bold">📷 Open Camera</button><label class="bg-white border py-3 rounded-xl text-[12px] font-bold text-center cursor-pointer">🖼️ Choose Photo<input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFile(this)"></label></div><video id="video" autoplay playsinline class="hidden w-full mt-3 rounded-2xl bg-black h-[240px]"></video><canvas id="canvas" class="hidden"></canvas><div class="flex gap-2 mt-3 hidden" id="camBtns"><button onclick="takePhoto()" class="flex-1 bg-[#ffcc1a] py-2.5 rounded-xl font-bold text-[12px]">📸 Capture</button><button onclick="closeCamera()" class="flex-1 bg-white border py-2.5 rounded-xl font-bold text-[12px]">Close</button></div><img id="preview" class="hidden w-full mt-3 rounded-2xl border max-h-[300px] object-contain bg-white"><p id="photoStatus" class="text-[11px] mt-2 break-words"></p></div>
-      <div class="mt-5 space-y-4"><div><span class="label">Title</span><input id="aiTitle" placeholder="e.g. PP2 Listening - Greetings" class="input"></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><span class="label">Subject</span><select id="aiSubject" class="input"></select></div><div><span class="label">Grade</span><select id="aiGrade" onchange="updateSubjects('aiGrade','aiSubject')" class="input"><option>Playgroup</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option selected>Grade 8</option><option>Grade 9</option><option>Grade 10</option></select></div><div><span class="label">Use For</span><select id="aiUse" class="input"><option value="all">All — Exam + Homework</option><option value="exam">Exam only</option><option value="homework">Homework only</option></select></div></div><div><span class="label">Text</span><textarea id="aiText" placeholder="Paste text here..." class="input h-[120px]"></textarea></div><button onclick="addAiBrain()" class="btn-yellow">🧠 Feed to AI Brain</button><p id="aiMsg" class="text-[12px] text-center font-bold break-words"></p></div></div></div>
-    <div class="lg:col-span-5"><div class="card bg-black !border-black"><h3 class="font-bold text-[14px] text-white">🧠 AI Library</h3><p class="text-[11px] text-white/60 mt-1">Everything the AI can learn from. Delete here also deletes the Resource + chunks with same ID.</p><div id="aiList" class="mt-4 space-y-3 max-h-[700px] overflow-y-auto"></div></div></div>
-  </div>
+
+<!-- ============ RESOURCES TAB ============ -->
+<div id="panelRes" class="space-y-2">
+<div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
+<p class="font-black text-[12px]">📚 Upload Resource — Original as Posted</p>
+<p class="text-[10px] font-bold text-gray-600">Upload once. Pupil sees Original Book + Original PDF. AI automatically reads it for Notes / Schemes / Homework / Exam / Lesson Plan / Questions.</p>
+<div class="grid grid-cols-2 gap-1.5">
+<select id="resGrade" class="bg-[#e0f2ff] border-2 border-black rounded-full p-2 font-black text-[11px]"></select>
+<select id="resSubject" class="bg-[#fff7e0] border-2 border-black rounded-full p-2 font-black text-[11px]"></select>
 </div>
-<div id="tab-tuition" class="hidden"><div class="max-w-4xl mx-auto card"><div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3"><h2 class="font-extrabold text-[16px]">🏠 Homeschooling Requests</h2><button onclick="loadTuition()" class="bg-black text-white px-5 py-2.5 rounded-full text-[12px] font-bold shrink-0">🔄 Reload</button></div><p id="tStatus" class="text-[12px] mt-3 bg-[#f7f7f5] p-3 rounded-xl">Loading...</p><div id="tList" class="mt-5 space-y-4"></div></div></div>
+<select id="resType" class="w-full bg-[#dcfce7] border-2 border-black rounded-full p-2 font-black text-[11px]">
+<option value="Design">Design — KICD Curriculum Design</option>
+<option value="Notes">Notes — Original Notes</option>
+<option value="Scheme">Scheme of Work</option>
+<option value="Lesson Plan">Lesson Plan</option>
+<option value="Exam">Exam / Test</option>
+<option value="Homework">Homework</option>
+<option value="Textbook">Textbook / Book</option>
+<option value="Past Paper">Past Paper</option>
+<option value="Other">Other File</option>
+</select>
+<input id="resTitle" placeholder="Title e.g. Grade 3 English Design — or leave empty, auto from file" class="w-full border-2 border-black rounded-full p-2 text-[12px] font-bold">
+<textarea id="resDesc" placeholder="Optional: Paste text here, or leave empty — AI will read the file itself" rows="3" class="w-full border-2 border-black rounded-xl p-2 text-[12px] font-bold"></textarea>
+
+<!-- FILE / PHOTO / CAMERA -->
+<input type="file" id="resFileInput" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="onResFileChosen(this)">
+<input type="file" id="resCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onResFileChosen(this)">
+<input type="file" id="resPhotoInput" accept="image/*" style="display:none" onchange="onResFileChosen(this)">
+<div class="grid grid-cols-3 gap-1.5">
+<button type="button" onclick="document.getElementById('resCameraInput').click()" class="bg-black text-white border-2 border-black rounded-full py-2 font-black text-[11px]">📷 Camera</button>
+<button type="button" onclick="document.getElementById('resPhotoInput').click()" class="bg-white border-2 border-black rounded-full py-2 font-black text-[11px]">🖼️ Photo</button>
+<button type="button" onclick="document.getElementById('resFileInput').click()" class="bg-[#FFD93D] border-2 border-black rounded-full py-2 font-black text-[11px]">📎 File / Attach</button>
 </div>
+<p class="text-[10px] text-center text-gray-500 font-bold">PDF, Word, Text, Photo from Files / Downloads / WhatsApp / Camera</p>
+<p id="resFileName" class="text-[11px] font-bold text-center"></p>
+<div id="resPreview" class="hidden bg-[#FFFBEB] border-2 border-black rounded-xl p-2"><p class="font-black text-[11px]">👁️ Original Preview — As Pupil Will See It</p><div id="resPreviewText" class="text-[11px] whitespace-pre-wrap max-h-[180px] overflow-y-auto mt-1"></div><a id="resPreviewLink" href="#" target="_blank" class="hidden text-blue-600 underline text-[11px] font-black">📄 Open Original PDF →</a></div>
+<label class="flex gap-2 items-center bg-[#EFF6FF] border-2 border-black rounded-xl p-2"><input type="checkbox" id="resAlsoBrain" checked><span class="font-black text-[11px]">✅ Also feed to AI Brain — AI must read this file for Notes / Schemes / Homework / Exam / Lesson Plan / Questions</span></label>
+<button onclick="saveResource()" id="saveResBtn" class="w-full bg-black text-white border-2 border-black rounded-full py-3 font-black text-[13px]">💾 Save Resource + Feed AI Brain</button>
+<p id="resStatus" class="text-[11px] font-bold text-center text-gray-500"></p>
+</div>
+</div>
+
+<!-- ============ AI BRAIN TAB ============ -->
+<div id="panelBrain" class="space-y-2" style="display:none">
+<div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
+<p class="font-black text-[12px]">🧠 Feed AI Brain — Extra Knowledge</p>
+<p class="text-[10px] font-bold text-gray-600">Use this for extra files / text that are NOT a full Resource — e.g. a page, a marking scheme, a teacher note. AI will use it for ALL other files that need it.</p>
+<div class="grid grid-cols-2 gap-1.5">
+<select id="brainGrade" class="bg-[#e0f2ff] border-2 border-black rounded-full p-2 font-black text-[11px]"></select>
+<select id="brainSubject" class="bg-[#fff7e0] border-2 border-black rounded-full p-2 font-black text-[11px]"></select>
+</div>
+<input id="brainTitle" placeholder="Title e.g. PP2 Life Skills - Healthy Foods" class="w-full border-2 border-black rounded-full p-2 text-[12px] font-bold">
+<textarea id="brainText" placeholder="Paste or type text here... AI will use this to answer, generate notes, schemes, homework, exam, lesson plan" rows="5" class="w-full border-2 border-black rounded-xl p-2 text-[12px] font-bold"></textarea>
+<input type="file" id="aiBrainFileInput" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="onAiBrainFileChosen(this)">
+<input type="file" id="aiBrainCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onAiBrainFileChosen(this)">
+<input type="file" id="aiBrainPhotoInput" accept="image/*" style="display:none" onchange="onAiBrainFileChosen(this)">
+<div class="grid grid-cols-3 gap-1.5">
+<button type="button" onclick="document.getElementById('aiBrainCameraInput').click()" class="bg-black text-white border-2 border-black rounded-full py-2 font-black text-[11px]">📷 Camera</button>
+<button type="button" onclick="document.getElementById('aiBrainPhotoInput').click()" class="bg-white border-2 border-black rounded-full py-2 font-black text-[11px]">🖼️ Photo</button>
+<button type="button" onclick="document.getElementById('aiBrainFileInput').click()" class="bg-[#FFD93D] border-2 border-black rounded-full py-2 font-black text-[11px]">📎 File / Attach</button>
+</div>
+<p id="aiBrainFileName" class="text-[11px] font-bold text-center"></p>
+<button onclick="saveAiBrain()" id="saveBrainBtn" class="w-full bg-black text-white border-2 border-black rounded-full py-3 font-black text-[13px]">🧠 Save to AI Brain</button>
+<p id="brainStatus" class="text-[11px] font-bold text-center text-gray-500"></p>
+</div>
+<div class="bg-[#EFF6FF] border-2 border-black rounded-xl p-2"><p class="font-black text-[11px]">How AI uses ALL files:</p><p class="text-[11px] leading-relaxed mt-1">1. <b>Design first</b> — AI reads the Design for that Grade + Subject.<br>2. <b>Other SomaHub Files</b> — AI reads every other Resource + AI Brain file for same Grade + Subject.<br>3. <b>General CBC</b> — If still missing, AI uses general KICD knowledge, and says so.<br>AI never says “Not in Design” and stops. It always answers.</p></div>
+</div>
+
+<!-- ============ LIST TAB ============ -->
+<div id="panelList" class="space-y-2" style="display:none">
+<div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
+<div class="flex justify-between items-center"><p class="font-black text-[12px]">📋 All Files Posted</p><button onclick="loadAllFiles()" class="bg-black text-white px-3 py-1 rounded-full font-black text-[11px]">🔄 Refresh</button></div>
+<input id="listSearch" oninput="renderFileList()" placeholder="🔍 Search by Grade / Subject / Title" class="w-full border-2 border-black rounded-full p-2 text-[12px] font-bold">
+<div id="fileList" class="space-y-2"><p class="text-[11px] text-gray-500 text-center">⏳ Loading...</p></div>
+</div>
+</div>
+</main>
+</div>
+<div id="toast" class="hidden fixed left-1/2 bottom-5 -translate-x-1/2 bg-black text-white px-3 py-2 rounded-full text-[10px] font-black z-50"></div>
 <script>
-let currentType='Notes', allRes=[], photoBase64='', stream=null;
-let RESOURCE_FULLTEXT="", RESOURCE_FILE_NAME="", RESOURCE_PAGES=0;
-let EDITING_ID=null;
-const LEARNING_AREAS={"Playgroup":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Activities","Movement and Music","Health and Nutrition","Play"],"PP1":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education - CRE / IRE / HRE","Movement Activities","Music"],"PP2":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education - CRE / IRE / HRE","Movement Activities","Music"],"Grade 1":["English","Kiswahili","Mathematics","Religious Education - CRE / IRE / HRE","Environmental Activities","Creative Activities - Art, Craft, Music","Movement and Physical Activities","Indigenous Language"],"Grade 2":["English","Kiswahili","Mathematics","Religious Education - CRE / IRE / HRE","Environmental Activities","Creative Activities - Art, Craft, Music","Movement and Physical Activities","Indigenous Language"],"Grade 3":["English","Kiswahili","Mathematics","Religious Education - CRE / IRE / HRE","Environmental Activities","Creative Activities - Art, Craft, Music","Movement and Physical Activities","Indigenous Language"],"Grade 4":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Religious Education - CRE / IRE / HRE","Creative Arts","Physical Education and Sports","Agriculture","Home Science"],"Grade 5":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Religious Education - CRE / IRE / HRE","Creative Arts","Physical Education and Sports","Agriculture","Home Science"],"Grade 6":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Religious Education - CRE / IRE / HRE","Creative Arts","Physical Education and Sports","Agriculture","Home Science"],"Grade 7":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Religious Education - CRE / IRE / HRE","Pre-Technical Studies","Agriculture and Nutrition","Creative Arts and Sports","Health Education","Life Skills","Computer Science"],"Grade 8":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Religious Education - CRE / IRE / HRE","Pre-Technical Studies","Agriculture and Nutrition","Creative Arts and Sports","Health Education","Life Skills","Computer Science"],"Grade 9":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Religious Education - CRE / IRE / HRE","Pre-Technical Studies","Agriculture and Nutrition","Creative Arts and Sports","Health Education","Life Skills","Computer Science"],"Grade 10":["English","Kiswahili","Mathematics","Biology","Chemistry","Physics","General Science","Social Studies","Geography","CRE / IRE / HRE","Agriculture","Business Studies","Computer Science","Home Science"]};
-const ALL_AREAS=[...new Set(Object.values(LEARNING_AREAS).flat())];
-function updateSubjects(gradeId,subjId){let g=document.getElementById(gradeId).value;let list=LEARNING_AREAS[g]||ALL_AREAS;document.getElementById(subjId).innerHTML=list.map(s=>`<option>${s}</option>`).join('');}
-const TYPE_TO_FILE={Notes:'notes.html',Design:'curriculum-designs.html',Exam:'exam.html',Homework:'homework.html',Scheme:'schemes.html',LessonPlan:'lesson-plans.html'};
-const TYPE_TO_SAVE={Notes:'Notes',Design:'Curriculum Design',Exam:'Exam',Homework:'Homework',Scheme:'Scheme',LessonPlan:'LessonPlan'};
-const TYPE_TO_LABEL={Notes:'NOTES',Design:'CURRICULUM',Exam:'EXAM',Homework:'HOMEWORK',Scheme:'SCHEME',LessonPlan:'LESSON PLAN'};
-function showTab(t){['resources','ai','tuition'].forEach(x=>{document.getElementById('tab-'+x).classList.add('hidden');document.getElementById('btn-'+x).classList.remove('active');});document.getElementById('tab-'+t).classList.remove('hidden');document.getElementById('btn-'+t).classList.add('active');if(t=='resources'){loadRes();loadPreview();loadCounts();}if(t=='ai') loadAi();if(t=='tuition') loadTuition();}
-function setType(t){currentType=t;document.getElementById('rType').value=t;document.getElementById('showWhere').innerText=TYPE_TO_FILE[t]||'notes.html';document.getElementById('previewFilter').value=TYPE_TO_SAVE[t];loadPreview();document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));document.getElementById('t'+t).classList.add('active');updateViewButton();}
-function cleanTitle(t,grade,subject){t=(t||"").trim();if(!t||t.includes("uc?export")||t.includes("drive.google.com")||t.includes("http")||t.includes("id="))return (grade||"")+" "+(subject||"");return t;}
-function updateViewButton(){let wrap=document.getElementById("viewBtnWrap");let link=document.getElementById("viewLink");let file=TYPE_TO_FILE[currentType]||'notes.html';link.href="/"+file;wrap.classList.remove("hidden");}
-function cancelEdit(){EDITING_ID=null;document.getElementById("editBanner").classList.add("hidden");document.getElementById("cancelEditBtn").classList.add("hidden");document.getElementById("addBtn").innerHTML='+ Save to <span id="showWhere">'+(TYPE_TO_FILE[currentType]||'notes.html')+'</span> + 🧠 AI Brain';document.getElementById("rTitle").value="";document.getElementById("rDesc").value="";document.getElementById("rUrl").value="";RESOURCE_FULLTEXT="";}
-async function handleResourceFile(input){
-  let file=input.files[0]; if(!file) return;
-  let st=document.getElementById("rFileStatus"); let pv=document.getElementById("rFilePreview");
-  st.innerText="⏳ Reading PDF for AI... please wait";
-  RESOURCE_FULLTEXT=""; RESOURCE_FILE_NAME=file.name; RESOURCE_PAGES=0;
+const GRADES=["Playgroup","PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9","Grade 10"];
+const GRADE_SUBJECTS={"Playgroup":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education"],"PP1":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education","Movement Activities"],"PP2":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education","Movement Activities"],"Grade 1":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 2":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 3":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 4":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 5":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 6":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 7":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 8":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 9":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 10":["English","Kiswahili","Mathematics","Biology","Chemistry","Physics","General Science","History and Government","Geography","CRE","IRE","HRE","Business Studies","Agriculture","Computer Studies","Home Science","Art and Design","Music","Physical Education","Life Skills Education","Foreign Language"]};
+const CLOUD_NAME="dq5s9b2yq"; const UPLOAD_PRESET="somahub_unsigned";
+function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function toast(m){let t=document.getElementById("toast");t.innerText=m;t.classList.remove("hidden");setTimeout(()=>t.classList.add("hidden"),2200);}
+function showTab(t){["res","brain","list"].forEach(k=>{document.getElementById("panel"+k.charAt(0).toUpperCase()+k.slice(1)).style.display=k===t?"block":"none";document.getElementById("tab"+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle("active",k===t);});if(t==="list")loadAllFiles();}
+function buildSelects(){
+  let rg=document.getElementById("resGrade"), bg=document.getElementById("brainGrade");
+  rg.innerHTML=GRADES.map(g=>`<option ${g==="Grade 8"?"selected":""}>${g}</option>`).join("");
+  bg.innerHTML=GRADES.map(g=>`<option ${g==="Grade 8"?"selected":""}>${g}</option>`).join("");
+  fillSubjects("resGrade","resSubject"); fillSubjects("brainGrade","brainSubject");
+  rg.onchange=()=>fillSubjects("resGrade","resSubject"); bg.onchange=()=>fillSubjects("brainGrade","brainSubject");
+}
+function fillSubjects(gradeId, subjId){
+  let grade=document.getElementById(gradeId).value;
+  let list=GRADE_SUBJECTS[grade]||["English"];
+  document.getElementById(subjId).innerHTML=`<option value="ALL Learning Areas">📚 ALL Learning Areas (Big Book - All Subjects in 1 PDF)</option>`+list.map(s=>`<option>${esc(s)}</option>`).join("");
+}
+let RES_FILE=null, RES_FILE_URL="", RES_EXTRACTED_TEXT="";
+let BRAIN_FILE=null, BRAIN_FILE_URL="";
+async function extractPdfText(file){
   try{
+    if(window.pdfjsLib){ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }
     let buf=await file.arrayBuffer();
     let pdf=await pdfjsLib.getDocument({data:buf}).promise;
-    RESOURCE_PAGES=pdf.numPages;
-    let txt="";
-    for(let i=1;i<=Math.min(pdf.numPages,120);i++){
-      let page=await pdf.getPage(i);
-      let c=await page.getTextContent();
-      let rows={};
-      c.items.forEach(item=>{
-        let x=item.transform[4];
-        let y=Math.round(item.transform[5]/4)*4;
-        if(!rows[y]) rows[y]=[];
-        rows[y].push({x:x,str:item.str});
-      });
-      let sortedY=Object.keys(rows).map(Number).sort((a,b)=>b-a);
-      sortedY.forEach(y=>{
-        let items=rows[y].sort((a,b)=>a.x-b.x);
-        let line="", lastEnd=-9999;
-        items.forEach(it=>{
-          if(lastEnd!==-9999 && it.x-lastEnd>30) line+=" | ";
-          else if(lastEnd!==-9999 && it.x-lastEnd>4) line+=" ";
-          line+=it.str; lastEnd=it.x + it.str.length*5;
-        });
-        let clean=line.trim();
-        if(clean && !/^\d+$/.test(clean)) txt+=clean+"\n";
-      });
-      txt+="\n--- PAGE "+i+" ---\n";
-      if(txt.length>120000) break;
-    }
-    RESOURCE_FULLTEXT=txt.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").slice(0,120000);
-    st.innerText=`✅ AI read ${RESOURCE_FULLTEXT.length} chars, ${RESOURCE_PAGES} pages`;
-    pv.innerText=file.name;
-    let fd=new FormData(); fd.append("file",file); fd.append("upload_preset","somahub");
-    st.innerText+="\n⏳ Uploading to Cloudinary...";
-    let up=await fetch("https://api.cloudinary.com/v1_1/wzm2sx30/auto/upload",{method:"POST",body:fd});
-    let upJ=await up.json();
-    if(upJ.secure_url){ document.getElementById("rUrl").value=upJ.secure_url; st.innerText+=`\n✅ Saved to Cloud! ${upJ.secure_url}`; }
-    else st.innerText+=`\n⚠️ Cloudinary failed: ${upJ.error?.message||"unknown"}`;
-  }catch(e){ console.error(e); st.innerText="❌ Failed to read PDF: "+e.message; }
+    let out=[]; let max=Math.min(pdf.numPages, 80);
+    for(let i=1;i<=max;i++){ let p=await pdf.getPage(i); let c=await p.getTextContent(); let txt=c.items.map(x=>x.str).join(" "); out.push("--- PAGE "+i+" ---\n"+txt); }
+    return out.join("\n");
+  }catch(e){ console.warn("PDF extract failed",e); return ""; }
 }
-// CHUNKED BRAIN: split text into ~1200-char chunks, save to ai_brain_chunks. Old chunks deleted first so Edit never leaves stale chunks.
-function chunkText(text, size){
-  let out=[]; let t=(text||"").trim(); if(!t) return out;
-  for(let i=0;i<t.length;i+=size){ out.push(t.slice(i,i+size)); }
-  return out;
+async function uploadToCloudinary(file, folder){
+  let fd=new FormData(); fd.append("file",file); fd.append("upload_preset",UPLOAD_PRESET); fd.append("folder",folder);
+  let r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
+  let j=await r.json(); if(!j.secure_url) throw new Error(j.error?.message||"Cloudinary upload failed");
+  // Fix PDF: image -> raw so it opens as PDF, not 404
+  let url=j.secure_url; if(url.includes("/image/upload/") && file.name.toLowerCase().endsWith(".pdf")) url=url.replace("/image/upload/","/raw/upload/");
+  return url;
 }
-async function deleteBrainChunks(resourceId){
-  try{ let FB=window.FB; let s=await FB.getDocs(FB.query(FB.collection(FB.db,"ai_brain_chunks"), FB.where("resourceId","==",resourceId))); let jobs=[]; s.forEach(d=>jobs.push(FB.deleteDoc(FB.doc(FB.db,"ai_brain_chunks",d.id)))); await Promise.all(jobs); }catch(e){ console.log("delete chunks failed",e); }
-}
-async function saveToBrain(resourceId, data){
+async function onResFileChosen(input){
+  let f=input.files&&input.files[0]; if(!f) return;
+  RES_FILE=f; document.getElementById("resFileName").innerText="📎 Attached: "+f.name+" ("+Math.round(f.size/1024)+" KB) — ⏳ Reading file...";
+  document.getElementById("resPreview").classList.remove("hidden");
+  document.getElementById("resPreviewText").innerText="⏳ Reading file for preview...";
+  let title=document.getElementById("resTitle"); if(!title.value) title.value=f.name.replace(/\.[^.]+$/,"");
   try{
-    let FB=window.FB;
-    let fullText=data.fullText||data.text||"";
-    // 1. Keep ai_brain as summary / library entry, with merge:true so useFor / photo survive
-    await FB.setDoc(FB.doc(FB.db,"ai_brain",resourceId),{resourceId:resourceId,title:data.title,grade:data.grade,subject:data.subject,type:data.type,text:fullText.slice(0,3000),fileUrl:data.fileUrl||"",useFor:data.useFor||"all",chunkCount:chunkText(fullText,1200).length,createdAt:FB.serverTimestamp()},{merge:true});
-    // 2. Delete old chunks, then save new chunks
-    await deleteBrainChunks(resourceId);
-    let chunks=chunkText(fullText,1200);
-    for(let i=0;i<chunks.length;i++){
-      await FB.addDoc(FB.collection(FB.db,"ai_brain_chunks"),{resourceId:resourceId,title:data.title,grade:data.grade,subject:data.subject,type:data.type,useFor:data.useFor||"all",chunkIndex:i,chunkCount:chunks.length,text:chunks[i],createdAt:FB.serverTimestamp()});
-    }
-  }catch(e){ console.log("brain save failed",e); }
+    if(f.name.toLowerCase().endsWith(".txt")){ RES_EXTRACTED_TEXT=await f.text(); }
+    else if(f.name.toLowerCase().endsWith(".pdf")){ RES_EXTRACTED_TEXT=await extractPdfText(f); }
+    else if(f.type.startsWith("image/")){ RES_EXTRACTED_TEXT="[Photo: "+f.name+" — AI will read image via Cloudinary URL]"; }
+    else { RES_EXTRACTED_TEXT="[Word file: "+f.name+" — AI will read via Cloudinary URL]"; }
+    document.getElementById("resFileName").innerText="✅ Attached: "+f.name+" — Text read: "+RES_EXTRACTED_TEXT.length+" chars. Tap Save to upload.";
+    document.getElementById("resPreviewText").innerText=RES_EXTRACTED_TEXT.slice(0,2000)||"[File attached — preview after Save]";
+  }catch(e){ document.getElementById("resFileName").innerText="⚠️ Could not read text locally, will still upload file: "+e.message; }
 }
-async function addResource(){
-  let FB=window.FB;
-  let grade=document.getElementById("rGrade").value;
-  let subject=document.getElementById("rSubject").value;
-  let title=cleanTitle(document.getElementById("rTitle").value, grade, subject);
-  let fileUrl=document.getElementById("rUrl").value.trim();
-  let desc=document.getElementById("rDesc").value.trim();
-  let type=TYPE_TO_SAVE[currentType]||"Notes";
-  let msg=document.getElementById("rMsg");
-  if(!fileUrl && !RESOURCE_FULLTEXT){ msg.innerText="⚠️ Choose a PDF first"; return; }
-  if(!fileUrl && RESOURCE_FULLTEXT) fileUrl="";
-  let data={title:title,grade:grade,subject:subject,type:type,fileUrl:fileUrl,description:desc||title,fullText:RESOURCE_FULLTEXT||"",fileName:RESOURCE_FILE_NAME||"",pages:RESOURCE_PAGES||0,createdAt:FB.serverTimestamp()};
+async function onAiBrainFileChosen(input){
+  let f=input.files&&input.files[0]; if(!f) return;
+  BRAIN_FILE=f; document.getElementById("aiBrainFileName").innerText="📎 Attached: "+f.name+" ("+Math.round(f.size/1024)+" KB) — ⏳ Reading...";
+  let title=document.getElementById("brainTitle"); if(!title.value) title.value=f.name.replace(/\.[^.]+$/,"");
   try{
-    if(EDITING_ID){ await FB.updateDoc(FB.doc(FB.db,"resources",EDITING_ID),data); await saveToBrain(EDITING_ID,data); msg.innerText="✅ Updated!"; }
-    else { let ref=await FB.addDoc(FB.collection(FB.db,"resources"),data); await saveToBrain(ref.id,data); msg.innerText="✅ Saved to "+(TYPE_TO_FILE[currentType]||"notes.html")+" + 🧠 AI Brain"; }
-    cancelEdit(); loadRes(); loadPreview(); updateViewButton();
-  }catch(e){ msg.innerText="❌ Save failed: "+e.message; }
+    if(f.name.toLowerCase().endsWith(".txt")){ document.getElementById("brainText").value=await f.text(); document.getElementById("aiBrainFileName").innerText="✅ Text file read — ready to Save."; }
+    else if(f.name.toLowerCase().endsWith(".pdf")){ let txt=await extractPdfText(f); document.getElementById("brainText").value=txt.slice(0,20000); document.getElementById("aiBrainFileName").innerText="✅ PDF read: "+txt.length+" chars — ready to Save."; }
+    else { document.getElementById("aiBrainFileName").innerText="✅ Attached: "+f.name+" — will upload to Cloudinary on Save."; }
+  }catch(e){ document.getElementById("aiBrainFileName").innerText="⚠️ Could not read locally, will still upload: "+e.message; }
 }
-async function loadRes(){
-  try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"resources")); allRes=[]; s.forEach(d=>allRes.push({id:d.id,...d.data()}));
-    let box=document.getElementById("rList");
-    if(!allRes.length){ box.innerHTML='<p class="text-[12px] text-gray-500">No resources yet.</p>'; return; }
-    box.innerHTML=allRes.map(r=>`<div class="flex justify-between items-center bg-[#f7f7f5] p-3 rounded-xl gap-2"><div class="min-w-0"><p class="font-bold text-[13px] truncate">${cleanTitle(r.title,r.grade,r.subject)}</p><p class="text-[11px] text-gray-500">${r.grade||""} • ${r.subject||""} • ${r.type||""} • ${(r.fullText||"").length} chars</p></div><div class="flex gap-1 shrink-0"><button onclick="editRes('${r.id}')" class="bg-white border px-3 py-1.5 rounded-full text-[11px] font-bold">✏️</button><button onclick="delRes('${r.id}')" class="bg-red-500 text-white px-3 py-1.5 rounded-full text-[11px] font-bold">🗑️ Delete for Everyone</button></div></div>`).join("");
-  }catch(e){ console.log(e); }
-}
-async function loadPreview(){
-  let filter=document.getElementById("previewFilter").value;
-  try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"resources")); let list=[]; s.forEach(d=>{let r={id:d.id,...d.data()}; if(r.type===filter) list.push(r);});
-    let box=document.getElementById("previewList");
-    if(!list.length){ box.innerHTML='<p class="text-[12px] text-gray-500">No '+filter+' yet.</p>'; return; }
-    box.innerHTML=list.map(r=>`<div class="bg-[#f7f7f5] p-3 rounded-xl"><p class="font-bold text-[13px]">${cleanTitle(r.title,r.grade,r.subject)}</p><p class="text-[11px] text-gray-500">${r.grade} • ${r.subject} • ${(r.fullText||"").length} chars • ${r.fileUrl?'<a href="'+r.fileUrl+'" target="_blank" class="text-blue-600 underline">PDF ↗</a>':'No PDF'}</p></div>`).join("");
-  }catch(e){}
-}
-function editRes(id){ let r=allRes.find(x=>x.id===id); if(!r) return; EDITING_ID=id; document.getElementById("rTitle").value=r.title||""; document.getElementById("rGrade").value=r.grade||"Grade 8"; updateSubjects('rGrade','rSubject'); document.getElementById("rSubject").value=r.subject||""; document.getElementById("rDesc").value=r.description||""; document.getElementById("rUrl").value=r.fileUrl||""; RESOURCE_FULLTEXT=r.fullText||""; RESOURCE_FILE_NAME=r.fileName||""; let rev=Object.keys(TYPE_TO_SAVE).find(k=>TYPE_TO_SAVE[k]===r.type); if(rev) setType(rev); document.getElementById("editBanner").classList.remove("hidden"); document.getElementById("editTitleShow").innerText=r.title||""; document.getElementById("cancelEditBtn").classList.remove("hidden"); document.getElementById("addBtn").innerText="💾 Update Resource"; window.scrollTo(0,0); }
-async function delRes(id){
-  if(!confirm("Delete this resource for Everyone?\nIt will also be removed from AI Brain + chunks, so learners + AI will no longer see it.")) return;
-  try{ let FB=window.FB;
-    await FB.deleteDoc(FB.doc(FB.db,"resources",id));
-    try{ await FB.deleteDoc(FB.doc(FB.db,"ai_brain",id)); }catch(e){}
-    try{ let s=await FB.getDocs(FB.query(FB.collection(FB.db,"ai_brain"), FB.where("resourceId","==",id))); s.forEach(async d=>{ await FB.deleteDoc(FB.doc(FB.db,"ai_brain",d.id)); }); }catch(e){}
-    await deleteBrainChunks(id);
-    loadRes(); loadPreview(); loadAi();
-  }catch(e){ alert(e.message); }
-}
-async function syncAllToBrain(){ let st=document.getElementById("syncStatus"); st.innerText="⏳ Syncing..."; let n=0; for(let r of allRes){ await saveToBrain(r.id,r); n++; } st.innerText=`✅ Synced ${n} to AI Brain`; }
-async function fixBadTitles(){ let FB=window.FB; let n=0; for(let r of allRes){ let t=cleanTitle(r.title,r.grade,r.subject); if(t!==r.title){ await FB.updateDoc(FB.doc(FB.db,"resources",r.id),{title:t}); await FB.updateDoc(FB.doc(FB.db,"ai_brain",r.id),{title:t}).catch(()=>{}); n++; } } alert("Fixed "+n+" titles"); loadRes(); }
-async function loadCounts(){
-  try{ let FB=window.FB;
-    let students=0, teachers=0;
-    try{ let s=await FB.getDocs(FB.collection(FB.db,"students")); students=s.size; }catch(e){}
-    try{ let t=await FB.getDocs(FB.collection(FB.db,"teachers")); teachers=t.size; }catch(e){}
-    if(!students && !teachers){
-      try{ let u=await FB.getDocs(FB.collection(FB.db,"users")); u.forEach(d=>{ let v=d.data()||{}; let role=String(v.role||v.type||"").toLowerCase(); if(role.includes("teach")) teachers++; else students++; }); }catch(e){}
+function onAiBrainPhotoChosen(input){ return onAiBrainFileChosen(input); }
+async function saveResource(){
+  let FB=window.FB; let btn=document.getElementById("saveResBtn");
+  let grade=document.getElementById("resGrade").value, subject=document.getElementById("resSubject").value, type=document.getElementById("resType").value;
+  let title=document.getElementById("resTitle").value.trim()||((grade+" - "+subject+" - "+type)+(RES_FILE?" - "+RES_FILE.name:""));
+  let desc=document.getElementById("resDesc").value.trim();
+  if(!RES_FILE && !desc){ toast("⚠️ Attach a file OR paste text"); return; }
+  btn.innerText="⏳ Uploading + Feeding AI Brain..."; btn.disabled=true; document.getElementById("resStatus").innerText="⏳ Uploading Original file...";
+  try{
+    let fileUrl=RES_FILE_URL||"";
+    if(RES_FILE){ fileUrl=await uploadToCloudinary(RES_FILE,"somahub/resources"); }
+    let fullText=RES_EXTRACTED_TEXT||desc||"";
+    if(!fullText && fileUrl) fullText="[Original file: "+(RES_FILE?RES_FILE.name:title)+" — See fileUrl. AI: read Cloudinary file.]";
+    let data={grade,subject,type,title,description:desc,fullText,content:fullText,fileUrl,fileName:RES_FILE?RES_FILE.name:"",createdAt:new Date().toISOString(),uploadedBy:"admin",isOriginal:true};
+    let ref=await FB.addDoc(FB.collection(FB.db,"resources"),data);
+    // ✅ AI BRAIN: Same file, so AI can read it for ALL tasks
+    if(document.getElementById("resAlsoBrain").checked){
+      await FB.addDoc(FB.collection(FB.db,"ai_brain"),{resourceId:ref.id,grade,subject,title, type, text:fullText, description:desc, fileUrl, fileName:RES_FILE?RES_FILE.name:"", source:"resource-auto", createdAt:new Date().toISOString()});
     }
-    document.getElementById("sCount").innerText=students;
-    document.getElementById("tCount2").innerText=teachers;
-  }catch(e){}
+    document.getElementById("resStatus").innerHTML=`✅ Saved! Pupil can see Original now. AI Brain fed. <a href="${esc(fileUrl)}" target="_blank" class="text-blue-600 underline">📄 View Original →</a>`;
+    document.getElementById("resPreviewLink").href=fileUrl; document.getElementById("resPreviewLink").classList.remove("hidden");
+    toast("✅ Resource saved + AI Brain fed"); RES_FILE=null; RES_FILE_URL=""; RES_EXTRACTED_TEXT="";
+    document.getElementById("resFileName").innerText=""; document.getElementById("resTitle").value=""; document.getElementById("resDesc").value="";
+    loadAllFiles();
+  }catch(e){ document.getElementById("resStatus").innerText="❌ Failed: "+e.message; toast("❌ "+e.message); }
+  btn.innerText="💾 Save Resource + Feed AI Brain"; btn.disabled=false;
 }
-async function openCamera(){ try{ stream=await navigator.mediaDevices.getUserMedia({video:true}); let v=document.getElementById("video"); v.srcObject=stream; v.classList.remove("hidden"); document.getElementById("camBtns").classList.remove("hidden"); }catch(e){ alert("Camera failed: "+e.message); } }
-function closeCamera(){ if(stream) stream.getTracks().forEach(t=>t.stop()); document.getElementById("video").classList.add("hidden"); document.getElementById("camBtns").classList.add("hidden"); }
-function takePhoto(){ let v=document.getElementById("video"); let c=document.getElementById("canvas"); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext("2d").drawImage(v,0,0); photoBase64=c.toDataURL("image/jpeg",0.8); document.getElementById("preview").src=photoBase64; document.getElementById("preview").classList.remove("hidden"); document.getElementById("photoStatus").innerText="✅ Photo captured"; closeCamera(); }
-function handleFile(inp){ let f=inp.files[0]; if(!f) return; let rd=new FileReader(); rd.onload=e=>{ photoBase64=e.target.result; document.getElementById("preview").src=photoBase64; document.getElementById("preview").classList.remove("hidden"); document.getElementById("photoStatus").innerText="✅ Photo chosen: "+f.name; }; rd.readAsDataURL(f); }
-async function addAiBrain(){ let FB=window.FB; let title=document.getElementById("aiTitle").value.trim(); let grade=document.getElementById("aiGrade").value; let subject=document.getElementById("aiSubject").value; let text=document.getElementById("aiText").value.trim(); let use=document.getElementById("aiUse").value; if(!title||!text){ document.getElementById("aiMsg").innerText="⚠️ Title + Text required"; return; } try{ let ref=await FB.addDoc(FB.collection(FB.db,"ai_brain"),{title,grade,subject,text,useFor:use,photo:photoBase64||"",createdAt:FB.serverTimestamp()}); await saveToBrain(ref.id,{title,grade,subject,type:"Notes",fullText:text,text:text,useFor:use,fileUrl:""}); document.getElementById("aiMsg").innerText="✅ Fed to AI Brain"; document.getElementById("aiTitle").value=""; document.getElementById("aiText").value=""; photoBase64=""; loadAi(); }catch(e){ document.getElementById("aiMsg").innerText="❌ "+e.message; } }
-async function loadAi(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"ai_brain")); let list=[]; s.forEach(d=>list.push({id:d.id,...d.data()})); let box=document.getElementById("aiList"); if(!list.length){ box.innerHTML='<p class="text-[12px] text-white/60">No AI Brain entries yet.</p>'; return; } box.innerHTML=list.map(x=>`<div class="bg-white/10 p-3 rounded-xl"><p class="font-bold text-[13px] text-white">${(x.title||"").slice(0,80)}</p><p class="text-[11px] text-white/60">${x.grade||""} • ${x.subject||""} • ${(x.text||"").length} chars • Use: ${x.useFor||"all"}</p><button onclick="delAi('${x.id}')" class="mt-2 bg-red-500 text-white px-3 py-1 rounded-full text-[11px] font-bold">🗑 Delete for Everyone</button></div>`).join(""); }catch(e){} }
-async function delAi(id){
-  if(!confirm("Delete this AI Brain entry for Everyone?\nIf it came from a Resource, that Resource + chunks will also be deleted, otherwise Sync will bring it back.")) return;
-  try{ let FB=window.FB;
-    let snap=await FB.getDoc(FB.doc(FB.db,"ai_brain",id)); let v=snap.exists()?snap.data():{};
-    await FB.deleteDoc(FB.doc(FB.db,"ai_brain",id));
-    let resId=v.resourceId||id;
-    try{ await FB.deleteDoc(FB.doc(FB.db,"resources",resId)); }catch(e){}
-    await deleteBrainChunks(resId);
-    await deleteBrainChunks(id);
-    loadAi(); loadRes(); loadPreview();
-  }catch(e){}
+async function saveAiBrain(){
+  let FB=window.FB; let btn=document.getElementById("saveBrainBtn");
+  let grade=document.getElementById("brainGrade").value, subject=document.getElementById("brainSubject").value;
+  let title=document.getElementById("brainTitle").value.trim()||("AI Brain - "+grade+" "+subject);
+  let text=document.getElementById("brainText").value.trim();
+  if(!BRAIN_FILE && !text){ toast("⚠️ Attach a file OR paste text"); return; }
+  btn.innerText="⏳ Saving to AI Brain..."; btn.disabled=true;
+  try{
+    let fileUrl=BRAIN_FILE_URL||"";
+    if(BRAIN_FILE){ fileUrl=await uploadToCloudinary(BRAIN_FILE,"somahub/ai_brain"); }
+    if(!text && fileUrl) text="[AI Brain file: "+(BRAIN_FILE?BRAIN_FILE.name:title)+" — See fileUrl.]";
+    await FB.addDoc(FB.collection(FB.db,"ai_brain"),{grade,subject,title,text,description:text.slice(0,500),fileUrl,fileName:BRAIN_FILE?BRAIN_FILE.name:"",source:"ai_brain-manual",createdAt:new Date().toISOString()});
+    document.getElementById("brainStatus").innerText="✅ Saved to AI Brain. AI will now use this for Notes / Schemes / Homework / Exam / Lesson Plan / Questions.";
+    toast("✅ AI Brain fed"); BRAIN_FILE=null; document.getElementById("brainText").value=""; document.getElementById("brainTitle").value=""; document.getElementById("aiBrainFileName").innerText="";
+  }catch(e){ document.getElementById("brainStatus").innerText="❌ Failed: "+e.message; }
+  btn.innerText="🧠 Save to AI Brain"; btn.disabled=false;
 }
-async function loadTuition(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,"tuition")); let list=[]; s.forEach(d=>list.push({id:d.id,...d.data()})); document.getElementById("tuitionCountTop").innerText=list.length; document.getElementById("tStatus").innerText=list.length+" requests"; document.getElementById("tList").innerHTML=list.map(t=>`<div class="bg-[#f7f7f5] p-4 rounded-xl"><div class="flex justify-between gap-2"><div><p class="font-bold text-[13px]">${t.name||"Parent"} • ${t.phone||""}</p><p class="text-[12px] text-gray-600 mt-1">${t.grade||""} • ${t.subject||""} • ${t.location||""}</p><p class="text-[12px] mt-1">${t.message||""}</p></div><button onclick="delTuition('${t.id}')" class="bg-red-500 text-white px-3 py-2 rounded-full text-[11px] font-bold h-fit shrink-0">🗑 Delete</button></div></div>`).join("")||'<p class="text-[12px] text-gray-500">No requests yet.</p>'; }catch(e){ document.getElementById("tStatus").innerText="Failed to load tuition: "+e.message; } }
-async function delTuition(id){ if(!confirm("Delete this tuition request?")) return; try{ let FB=window.FB; await FB.deleteDoc(FB.doc(FB.db,"tuition",id)); loadTuition(); }catch(e){ alert(e.message); } }
-window.addEventListener("load",()=>{ updateSubjects('rGrade','rSubject'); updateSubjects('aiGrade','aiSubject'); updateViewButton(); loadRes(); loadPreview(); loadCounts(); });
+let ALL_FILES=[];
+async function loadAllFiles(){
+  let FB=window.FB; ALL_FILES=[];
+  try{ let s=await FB.getDocs(FB.collection(FB.db,"resources")); s.forEach(d=>ALL_FILES.push({id:d.id,_col:"resources",...d.data()})); }catch(e){}
+  try{ let s=await FB.getDocs(FB.collection(FB.db,"ai_brain")); s.forEach(d=>{ let data=d.data(); if(!data.resourceId) ALL_FILES.push({id:d.id,_col:"ai_brain",...data}); }); }catch(e){}
+  renderFileList();
+}
+function renderFileList(){
+  let q=(document.getElementById("listSearch").value||"").toLowerCase();
+  let list=ALL_FILES.filter(f=>(f.grade+" "+f.subject+" "+f.title+" "+(f.type||"")).toLowerCase().includes(q));
+  let box=document.getElementById("fileList");
+  if(!list.length){ box.innerHTML=`<p class="text-[11px] text-center text-gray-500">No files yet. Upload one above.</p>`; return; }
+  box.innerHTML=list.map((f,i)=>`<div class="card"><div class="flex justify-between gap-2"><p class="font-black text-[12px]">${esc(f.title||"Untitled")}</p><span class="text-[9px] font-black bg-[#FFD93D] px-2 py-0.5 rounded-full shrink-0">${esc(f._col==="resources"?"📚 Resource":"🧠 AI Brain")}</span></div><p class="text-[10px] font-bold text-gray-600">${esc(f.grade||"")} • ${esc(f.subject||"")} • ${esc(f.type||"")} • ${(f.fullText||f.text||"").length} chars • ${f.fileUrl?"📎 File attached":"📝 Text only"}</p><div class="flex flex-wrap gap-1.5 mt-2">${f.fileUrl?`<a href="${esc(f.fileUrl)}" target="_blank" class="bg-[#f3e8ff] px-3 py-1 rounded-full text-[9px] font-black border border-black">📄 View Original as Posted →</a>`:""}<button onclick="viewFileText(${i})" class="bg-black text-white px-3 py-1 rounded-full text-[9px] font-black">👁️ View Text AI Reads</button><button onclick="deleteFile('${f.id}','${f._col}')" class="bg-red-100 px-3 py-1 rounded-full text-[9px] font-black border border-black">🗑️ Delete</button></div><div id="fileText${i}" class="hidden mt-2 bg-[#FFFBEB] border border-black rounded-xl p-2 text-[11px] whitespace-pre-wrap max-h-[200px] overflow-y-auto">${esc((f.fullText||f.text||f.description||"No text — file only. AI will read via fileUrl.").slice(0,5000))}</div></div>`).join("");
+}
+function viewFileText(i){ let el=document.getElementById("fileText"+i); if(el) el.classList.toggle("hidden"); }
+async function deleteFile(id,col){ if(!confirm("Delete this file? Pupil will no longer see it, AI will no longer use it.")) return; let FB=window.FB; try{ await FB.deleteDoc(FB.doc(FB.db,col,id)); toast("🗑️ Deleted"); loadAllFiles(); }catch(e){ toast("❌ "+e.message); } }
+setTimeout(()=>{ buildSelects(); loadAllFiles(); if(window.FB) FB.onAuthStateChanged(FB.auth, u=>{ if(u) document.getElementById("adminBadge").innerText="Admin ✓"; }); },500);
 </script>
 </body>
 </html>
