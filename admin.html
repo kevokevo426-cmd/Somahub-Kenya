@@ -134,15 +134,17 @@ async function extractPdfText(file){
     return out.join("\n");
   }catch(e){ console.warn("PDF extract failed",e); return ""; }
 }
-// ✅ FIXED: Unsigned upload — NO api_key ever sent
+// ✅ FIXED 401: PDF as IMAGE, not RAW — RAW is private for Unsigned uploads
+// ✅ access_mode=public so anyone can open Original
 async function uploadToCloudinary(file, folder){
-  let isPdf=file.name.toLowerCase().endsWith(".pdf");
-  let resourceType=isPdf?"raw":"image";
   let fd=new FormData();
   fd.append("file",file);
   fd.append("upload_preset",UPLOAD_PRESET);
   fd.append("folder",folder);
-  let url=`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`;
+  fd.append("access_mode","public");
+  // Use IMAGE endpoint for EVERYTHING — PDF, Photo, Word
+  // Cloudinary stores PDF as image, browser still opens it as PDF
+  let url=`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
   let r=await fetch(url,{method:"POST",body:fd});
   let j=await r.json();
   if(!j.secure_url){ throw new Error("Cloudinary: "+(j.error?.message||"Upload failed")+" | cloud="+CLOUD_NAME+" preset="+UPLOAD_PRESET); }
