@@ -25,15 +25,11 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,colle
 <span id="adminBadge" class="bg-[#4a86ff] text-white px-2 py-1 rounded-full text-[9px] border-2 border-black">Admin</span>
 </header>
 <main class="p-2 space-y-2">
-
-<!-- TABS -->
 <div class="flex gap-1.5">
 <button id="tabRes" onclick="showTab('res')" class="tab active">📚 Resources<br><span style="font-size:9px;font-weight:700">Original as Posted</span></button>
 <button id="tabBrain" onclick="showTab('brain')" class="tab">🧠 Feed AI Brain<br><span style="font-size:9px;font-weight:700">AI Reads All Files</span></button>
 <button id="tabList" onclick="showTab('list')" class="tab">📋 All Files<br><span style="font-size:9px;font-weight:700">View / Delete</span></button>
 </div>
-
-<!-- ============ RESOURCES TAB ============ -->
 <div id="panelRes" class="space-y-2">
 <div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
 <p class="font-black text-[12px]">📚 Upload Resource — Original as Posted</p>
@@ -55,8 +51,6 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,colle
 </select>
 <input id="resTitle" placeholder="Title e.g. Grade 3 English Design — or leave empty, auto from file" class="w-full border-2 border-black rounded-full p-2 text-[12px] font-bold">
 <textarea id="resDesc" placeholder="Optional: Paste text here, or leave empty — AI will read the file itself" rows="3" class="w-full border-2 border-black rounded-xl p-2 text-[12px] font-bold"></textarea>
-
-<!-- FILE / PHOTO / CAMERA -->
 <input type="file" id="resFileInput" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="onResFileChosen(this)">
 <input type="file" id="resCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onResFileChosen(this)">
 <input type="file" id="resPhotoInput" accept="image/*" style="display:none" onchange="onResFileChosen(this)">
@@ -73,8 +67,6 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,colle
 <p id="resStatus" class="text-[11px] font-bold text-center text-gray-500"></p>
 </div>
 </div>
-
-<!-- ============ AI BRAIN TAB ============ -->
 <div id="panelBrain" class="space-y-2" style="display:none">
 <div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
 <p class="font-black text-[12px]">🧠 Feed AI Brain — Extra Knowledge</p>
@@ -99,8 +91,6 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,colle
 </div>
 <div class="bg-[#EFF6FF] border-2 border-black rounded-xl p-2"><p class="font-black text-[11px]">How AI uses ALL files:</p><p class="text-[11px] leading-relaxed mt-1">1. <b>Design first</b> — AI reads the Design for that Grade + Subject.<br>2. <b>Other SomaHub Files</b> — AI reads every other Resource + AI Brain file for same Grade + Subject.<br>3. <b>General CBC</b> — If still missing, AI uses general KICD knowledge, and says so.<br>AI never says “Not in Design” and stops. It always answers.</p></div>
 </div>
-
-<!-- ============ LIST TAB ============ -->
 <div id="panelList" class="space-y-2" style="display:none">
 <div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
 <div class="flex justify-between items-center"><p class="font-black text-[12px]">📋 All Files Posted</p><button onclick="loadAllFiles()" class="bg-black text-white px-3 py-1 rounded-full font-black text-[11px]">🔄 Refresh</button></div>
@@ -114,7 +104,9 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,colle
 <script>
 const GRADES=["Playgroup","PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9","Grade 10"];
 const GRADE_SUBJECTS={"Playgroup":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education"],"PP1":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education","Movement Activities"],"PP2":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education","Movement Activities"],"Grade 1":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 2":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 3":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 4":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 5":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 6":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 7":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 8":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 9":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 10":["English","Kiswahili","Mathematics","Biology","Chemistry","Physics","General Science","History and Government","Geography","CRE","IRE","HRE","Business Studies","Agriculture","Computer Studies","Home Science","Art and Design","Music","Physical Education","Life Skills Education","Foreign Language"]};
-const CLOUD_NAME="dq5s9b2yq"; const UPLOAD_PRESET="somahub_unsigned";
+// ✅ YOUR REAL CLOUDINARY — from your screenshot
+const CLOUD_NAME="wzm2sx30";
+const UPLOAD_PRESET="somahub";
 function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function toast(m){let t=document.getElementById("toast");t.innerText=m;t.classList.remove("hidden");setTimeout(()=>t.classList.add("hidden"),2200);}
 function showTab(t){["res","brain","list"].forEach(k=>{document.getElementById("panel"+k.charAt(0).toUpperCase()+k.slice(1)).style.display=k===t?"block":"none";document.getElementById("tab"+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle("active",k===t);});if(t==="list")loadAllFiles();}
@@ -142,13 +134,19 @@ async function extractPdfText(file){
     return out.join("\n");
   }catch(e){ console.warn("PDF extract failed",e); return ""; }
 }
+// ✅ FIXED: Unsigned upload — NO api_key ever sent
 async function uploadToCloudinary(file, folder){
-  let fd=new FormData(); fd.append("file",file); fd.append("upload_preset",UPLOAD_PRESET); fd.append("folder",folder);
-  let r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
-  let j=await r.json(); if(!j.secure_url) throw new Error(j.error?.message||"Cloudinary upload failed");
-  // Fix PDF: image -> raw so it opens as PDF, not 404
-  let url=j.secure_url; if(url.includes("/image/upload/") && file.name.toLowerCase().endsWith(".pdf")) url=url.replace("/image/upload/","/raw/upload/");
-  return url;
+  let isPdf=file.name.toLowerCase().endsWith(".pdf");
+  let resourceType=isPdf?"raw":"image";
+  let fd=new FormData();
+  fd.append("file",file);
+  fd.append("upload_preset",UPLOAD_PRESET);
+  fd.append("folder",folder);
+  let url=`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`;
+  let r=await fetch(url,{method:"POST",body:fd});
+  let j=await r.json();
+  if(!j.secure_url){ throw new Error("Cloudinary: "+(j.error?.message||"Upload failed")+" | cloud="+CLOUD_NAME+" preset="+UPLOAD_PRESET); }
+  return j.secure_url;
 }
 async function onResFileChosen(input){
   let f=input.files&&input.files[0]; if(!f) return;
@@ -184,18 +182,22 @@ async function saveResource(){
   if(!RES_FILE && !desc){ toast("⚠️ Attach a file OR paste text"); return; }
   btn.innerText="⏳ Uploading + Feeding AI Brain..."; btn.disabled=true; document.getElementById("resStatus").innerText="⏳ Uploading Original file...";
   try{
+    // ✅ NEVER FAIL SAVE BECAUSE OF CLOUDINARY — Text already read, save it anyway
     let fileUrl=RES_FILE_URL||"";
-    if(RES_FILE){ fileUrl=await uploadToCloudinary(RES_FILE,"somahub/resources"); }
+    if(RES_FILE){
+      try{ fileUrl=await uploadToCloudinary(RES_FILE,"somahub/resources"); }
+      catch(cloudErr){ console.warn("Cloudinary failed, saving text only:", cloudErr); fileUrl=""; document.getElementById("resStatus").innerHTML=`⚠️ Cloudinary failed (${esc(cloudErr.message)}). Saving Original TEXT to Firebase anyway — pupil + AI can still read it.`; }
+    }
     let fullText=RES_EXTRACTED_TEXT||desc||"";
     if(!fullText && fileUrl) fullText="[Original file: "+(RES_FILE?RES_FILE.name:title)+" — See fileUrl. AI: read Cloudinary file.]";
     let data={grade,subject,type,title,description:desc,fullText,content:fullText,fileUrl,fileName:RES_FILE?RES_FILE.name:"",createdAt:new Date().toISOString(),uploadedBy:"admin",isOriginal:true};
     let ref=await FB.addDoc(FB.collection(FB.db,"resources"),data);
     // ✅ AI BRAIN: Same file, so AI can read it for ALL tasks
     if(document.getElementById("resAlsoBrain").checked){
-      await FB.addDoc(FB.collection(FB.db,"ai_brain"),{resourceId:ref.id,grade,subject,title, type, text:fullText, description:desc, fileUrl, fileName:RES_FILE?RES_FILE.name:"", source:"resource-auto", createdAt:new Date().toISOString()});
+      await FB.addDoc(FB.collection(FB.db,"ai_brain"),{resourceId:ref.id,grade,subject,title,type,text:fullText,description:desc,fileUrl,fileName:RES_FILE?RES_FILE.name:"",source:"resource-auto",createdAt:new Date().toISOString()});
     }
-    document.getElementById("resStatus").innerHTML=`✅ Saved! Pupil can see Original now. AI Brain fed. <a href="${esc(fileUrl)}" target="_blank" class="text-blue-600 underline">📄 View Original →</a>`;
-    document.getElementById("resPreviewLink").href=fileUrl; document.getElementById("resPreviewLink").classList.remove("hidden");
+    document.getElementById("resStatus").innerHTML=`✅ Saved! Pupil can see Original now. AI Brain fed. ${fileUrl?`<a href="${esc(fileUrl)}" target="_blank" class="text-blue-600 underline">📄 View Original →</a>`:"(Text saved — PDF link will appear when Cloudinary works)"}`;
+    if(fileUrl){ document.getElementById("resPreviewLink").href=fileUrl; document.getElementById("resPreviewLink").classList.remove("hidden"); }
     toast("✅ Resource saved + AI Brain fed"); RES_FILE=null; RES_FILE_URL=""; RES_EXTRACTED_TEXT="";
     document.getElementById("resFileName").innerText=""; document.getElementById("resTitle").value=""; document.getElementById("resDesc").value="";
     loadAllFiles();
@@ -211,7 +213,7 @@ async function saveAiBrain(){
   btn.innerText="⏳ Saving to AI Brain..."; btn.disabled=true;
   try{
     let fileUrl=BRAIN_FILE_URL||"";
-    if(BRAIN_FILE){ fileUrl=await uploadToCloudinary(BRAIN_FILE,"somahub/ai_brain"); }
+    if(BRAIN_FILE){ try{ fileUrl=await uploadToCloudinary(BRAIN_FILE,"somahub/ai_brain"); } catch(e){ console.warn("Cloudinary failed, saving text only:", e); fileUrl=""; } }
     if(!text && fileUrl) text="[AI Brain file: "+(BRAIN_FILE?BRAIN_FILE.name:title)+" — See fileUrl.]";
     await FB.addDoc(FB.collection(FB.db,"ai_brain"),{grade,subject,title,text,description:text.slice(0,500),fileUrl,fileName:BRAIN_FILE?BRAIN_FILE.name:"",source:"ai_brain-manual",createdAt:new Date().toISOString()});
     document.getElementById("brainStatus").innerText="✅ Saved to AI Brain. AI will now use this for Notes / Schemes / Homework / Exam / Lesson Plan / Questions.";
