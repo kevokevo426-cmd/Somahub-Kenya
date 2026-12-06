@@ -46,7 +46,7 @@ async function callGemini({ key, prompt, photoB64, mime }) {
     const r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.5, maxOutputTokens: 800 } }),
+      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.5, maxOutputTokens: 2000 } }),
       signal: controller.signal
     });
     clearTimeout(timeout);
@@ -103,7 +103,9 @@ export default async function handler(req, res) {
     const local = localGreetingReply(question);
     if (local && !photoB64) return sendJSON(res, 200, { answer: local });
 
-    const prompt = buildPrompt({ grade, role: body.role, question: question || "Explain image", task, history });
+    const prompt = (body.prompt && String(body.prompt).trim().length > 50)
+      ? String(body.prompt).slice(0, 25000)
+      : buildPrompt({ grade, role: body.role, question: question || "Explain image", task, history });
     const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
     const orKey = (process.env.OPENROUTER_API_KEY || "").trim();
 
