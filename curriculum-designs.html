@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SomaHub Curriculum Designs - REAL AI + Notes + Video</title>
+<title>SomaHub Curriculum Designs - Original + AI Per Strand</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -15,8 +15,7 @@ const db = getFirestore(app);
 window.FB = { db, collection, getDocs };
 </script>
 <style>
-*{box-sizing:border-box}
-html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0}
+*{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9}
 .page{width:100%;max-width:480px;margin:0 auto;padding:10px;padding-bottom:100px;overflow-x:hidden}
 .hero{width:100%;max-width:100%;overflow:hidden;background:linear-gradient(135deg,#0f766e,#0d9488 45%,#000 100%);border-radius:20px;color:#fff;padding:18px 14px}
@@ -28,9 +27,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9}
 .card{background:#fff;border-radius:14px;padding:13px;border:1px solid #e2e8f0;width:100%;overflow-wrap:anywhere}
 .ai-box{background:#000;color:#fff;border-radius:12px;padding:13px;line-height:1.6;font-size:13.5px;overflow-wrap:anywhere;white-space:pre-wrap}
 .ai-box b{color:#5eead4}
-.ai-key{color:#f87171;font-weight:900}
-.ai-answer{color:#4ade80;font-weight:900}
-.ai-note{color:#fb923c;font-weight:900}
+.ai-key{color:#f87171;font-weight:900}.ai-answer{color:#4ade80;font-weight:900}.ai-note{color:#fb923c;font-weight:900}
 select,input{font-family:inherit;max-width:100%}
 .action-btn{border:0;border-radius:999px;padding:8px 13px;font-weight:800;font-size:12px;color:#fff;cursor:pointer;white-space:nowrap}
 #reader{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;overflow:hidden}
@@ -48,13 +45,14 @@ select,input{font-family:inherit;max-width:100%}
 .org-cover{text-align:center;background:#0f766e;color:#fff;border-radius:14px;padding:18px 14px;margin-bottom:16px;white-space:normal}
 .org-cover b{font-size:18px;line-height:1.4;display:block}
 .org-note{background:#fffbe6;border:1px solid #ffcc1a;border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:14px;white-space:normal}
+.strandHead{background:#000;color:#fff;border-radius:12px;padding:10px;margin-top:14px}
 </style>
 </head>
 <body>
 <div class="page">
 <div class="hero">
-  <h1>📘 CBC Curriculum Designs<br>PP1-G9 - REAL AI Explains + Video</h1>
-  <p>AI explains the KICD design for THIS grade + THIS Learning Area only. Organized, not invented.</p>
+  <h1>📘 CBC Curriculum Designs<br>PP1-G9 - Original + AI Per Strand</h1>
+  <p>Each Strand shows: 📖 Original File (as Admin posted) + 💎 AI Explained (simple, for learner).</p>
   <div class="search-box mt-3">
     <input id="searchInput" placeholder="Search word or strand...">
     <button class="btn-search" onclick="searchNotes()">Search<br>Notes</button>
@@ -84,89 +82,34 @@ select,input{font-family:inherit;max-width:100%}
 </div>
 <script>
 const PROXY = "/api/gemini";
-let ALL = [];
-let AI_BRAIN = [];
+let ALL = []; let AI_BRAIN = [];
 let currentGrade = "Grade 8";
-let CURRENT_FILE_TEXT = "";
-let CURRENT_TOPIC = "";
-let READER_TITLE = ""; let READER_META = "";
-let CURRENT_FILE_URL = "";
-function fixCloudinaryUrl(u){ if(!u) return ""; let s=String(u); if(s.includes("/image/upload/") && s.toLowerCase().includes(".pdf")){ return s.replace("/image/upload/","/raw/upload/"); } return s; }
-function safeTitle(r){ let t = (r.title||"").trim(); if(!t || t.includes("uc?export") || t.includes("drive.google.com") || t.includes("http") || t.includes("id=")) return (r.grade||"") + " " + (r.subject||""); return t; }
-function safeDesc(r){ let d = (r.description||""); if(d.includes("uc?export") || d.includes("drive.google.com") || d.startsWith("http")) return safeTitle(r) + " - Original Design"; return d; }
-function isJunkText(t){ if(!t) return true; t = t.trim(); if(t.length < 300) return true; if(t.includes("uc?export") || t.includes("drive.google.com") || t.includes("export=download")) return true; if(t.split("\n").length <= 4 && t.length < 800) return true; return false; }
-function fixSpacing(t){ if(!t) return ""; let s = String(t); s = s.replace(/Socie\s+ty/g,"Society").replace(/\bb\s+y\b/g,"by").replace(/Develop\s+ment/g,"Development").replace(/Curriculum\s+Develop\s+ment/g,"Curriculum Development").replace(/Environ\s+mental/g,"Environmental").replace(/Activi\s+ties/g,"Activities").replace(/Learn\s+ing/g,"Learning").replace(/Know\s+ledge/g,"Knowledge").replace(/Educa\s+tion/g,"Education").replace(/Insti\s+tute/g,"Institute").replace(/Prim\s+ary/g,"Primary").replace(/Natio\s+nal/g,"National"); s = s.replace(/\.[\s\.]{4,}/g," — "); s = s.replace(/[ \t]{3,}/g," "); return s; }
-function getBrainTextFor(r){ if(!r) return ""; if(r.fullText && !isJunkText(r.fullText)) return fixSpacing(r.fullText); if(AI_BRAIN.length){ let m = AI_BRAIN.find(x=>x.resourceId===r.id); if(m && m.text && !isJunkText(m.text)) return fixSpacing(m.text); let m2 = AI_BRAIN.find(x=>safeTitle(x)===safeTitle(r) && x.grade===r.grade && x.subject===r.subject); if(m2 && m2.text && !isJunkText(m2.text)) return fixSpacing(m2.text); } return ""; }
-async function loadResources(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,'resources')); ALL=[]; s.forEach(d=>ALL.push({id:d.id,...d.data()})); }catch(e){ ALL=[]; } try{ let FB=window.FB; let b=await FB.getDocs(FB.collection(FB.db,'ai_brain')); AI_BRAIN=[]; b.forEach(d=>AI_BRAIN.push({id:d.id,...d.data()})); ALL.forEach(r=>{ if(!r.fullText || isJunkText(r.fullText)){ let bt = getBrainTextFor(r); if(bt) r.fullText = bt; else r.fullText = ""; } else r.fullText = fixSpacing(r.fullText); }); }catch(e){ AI_BRAIN=[]; } loadDesigns(); }
-async function callAI(prompt, question){ let res = await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt, question: question||prompt, grade: currentGrade, task:"EN", history:[]})}); let data={}; try{data=await res.json();}catch(e){} let txt = data.answer || data.text || data.reply || ""; if(!txt) throw new Error(data.error||"AI busy"); return txt; }
-function formatAI(text){ let esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); esc = esc.replace(/\*\*(.*?)\*\*/g,"<b>$1</b>"); esc = esc.replace(/\*(.*?)\*/g,"<i>$1</i>"); esc = esc.replace(/^### (.*)$/gm,"<div style='color:#5eead4;font-weight:900;margin:10px 0 4px'>$1</div>"); esc = esc.replace(/^## (.*)$/gm,"<div style='color:#5eead4;font-weight:900;margin:10px 0 4px'>$1</div>"); let lines=esc.split("\n"); let out=""; let inList=false; lines.forEach(l=>{ let t=l.trim(); if(/^(Key Point|Important|Note|Answer|Final Answer|Solution)[:：]/i.test(t)){ if(inList){out+="</ul>";inList=false;} let cls=/^(Answer|Final Answer|Solution)/i.test(t)?"ai-answer":/^(Note|Important)/i.test(t)?"ai-note":"ai-key"; out+=`<p><span class="${cls}">${l}</span></p>`; } else if(/^\d+\.\s/.test(l)){ out+=`<p><b>${l}</b></p>`; } else if(/^[-*]\s/.test(l)){ if(!inList){out+="<ul>";inList=true;} out+=`<li>${l.replace(/^[-*]\s/,"")}</li>`;**Continuing `curriculum-designs.html` — from where it cut off:**
-
-```js
-    else { if(inList){out+="</ul>";inList=false;} if(t) out+=`<p>${l}</p>`; }
-  }); if(inList) out+="</ul>"; return out;
-}
-function getAdminFileContext(question){
-  if(!CURRENT_FILE_TEXT || isJunkText(CURRENT_FILE_TEXT)) return "";
-  let qWords=(question||"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);
-  let chunks=[]; for(let i=0;i<CURRENT_FILE_TEXT.length;i+=1200) chunks.push(CURRENT_FILE_TEXT.slice(i,i+1200));
-  let scored=chunks.map(c=>{let low=c.toLowerCase(); let s=0; qWords.forEach(w=>{if(low.includes(w)) s++;}); return {c,s};}).sort((a,b)=>b.s-a.s);
-  return `\n\nADMIN FILE (Original Design): ${CURRENT_TOPIC}\nMost relevant pages:\n${scored.slice(0,8).map(x=>x.c).join("\n---\n")}\n`;
-}
-function buildCBCPrompt(r, topicText){
-  return `You are SomaHub CBC Tutor Kenya. You MUST use ONLY the content from this KICD Curriculum Design below. Do NOT invent. Do NOT pull from other grades, other Learning Areas, or other books. If a section is not in THIS document, say "Not in this design" - do NOT invent.
-
-GRADE: ${r.grade}
-LEARNING AREA: ${r.subject}
-TOPIC / DESIGN: ${topicText}
-
-DOCUMENT (KICD Design - cleaned, up to 25000 chars):
-${CURRENT_FILE_TEXT.slice(0,25000)}
-
-Answer in this EXACT structure. Do NOT skip any section. Use **bold** for headings.
-
-SomaHub CBC Tutor Kenya
-Grade: ${r.grade}
-Learning Area: ${r.subject}
-Topic: ${topicText}
----
-
-PART 1 - TEACHER'S GUIDE (Full CBC - copy from document, do not invent):
-1. **Topic:**
-2. **Strand / Sub-Strand:** (exact from document)
-3. **General Learning Outcomes:**
-4. **Specific Learning Outcomes:** (bullet list - By end of sub-strand, learner should...)
-5. **Key Inquiry Questions:**
-6. **Core Competencies Developed:**
-7. **Values:**
-8. **Pertinent & Contemporary Issues (PCIs):**
-9. **Suggested Learning Experiences:**
-10. **Lesson Allocation / Strand Totals:** (from LESSON ALLOCATION table. If not in text, say "Not in this design")
-
-PART 2 - FOR LEARNER - CLARIFY & SIMPLIFY:
-Rules:
-- VERY simple words. 1 short sentence per idea. No long paragraphs.
-- If you must use a big word, say it then explain in brackets. Example: "Atmosphere (the air around us)"
-- Use Kenya examples: Ruiru, Nairobi, shamba, mama mboga, matatu, rain in April, sun in January, ugali, sukuma.
-- Use an analogy: "Weather is like clothes for the sky..."
-- Use emojis to make it fun.
-- Break into small steps: What is it? Why does it happen? What do we see? What do we do?
-- End with: "**In simple words:** ..." - one line a child can remember.
-
-PART 3 - SAMPLE LESSON:
-1. **Introduction (Engage):**
-2. **The Explanation (Core):**
-3. **Guided Practice:**
-4. **Independent Practice:**
-5. **Closing:**
-
-PART 4 - VOCABULARY / KEY WORDS:
-- Word (meaning in simple words) - 5-8 words from THIS strand only
-
-PART 5 - CHECK UNDERSTANDING:
-- **Quick Quiz:** 5 easy questions with answers at end.
-- **Remember This:** 3 bullet points to remember for exam.
-Tone: Warm, friendly, patient teacher, not a textbook.`;
-}
+let CURRENT_FILE_TEXT = ""; let CURRENT_TOPIC = "";
+let READER_TITLE = ""; let READER_META = ""; let CURRENT_FILE_URL = "";
+let CURRENT_DESIGN = null; let AI_CACHE = {}; let _STRANDS = [];
+// ✅ FIXED 401: NEVER image -> raw
+function fixCloudinaryUrl(u){ return u||""; }
+function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function safeTitle(r){ let t=(r.title||"").trim(); if(!t||t.includes("uc?export")||t.includes("drive.google.com")||t.includes("http")||t.includes("id=")) return (r.grade||"")+" "+(r.subject||""); return t; }
+function safeDesc(r){ let d=(r.description||""); if(d.includes("uc?export")||d.includes("drive.google.com")||d.startsWith("http")) return safeTitle(r)+" - Original Design"; return d; }
+function isJunkText(t){ if(!t) return true; t=t.trim(); if(t.length<300) return true; if(t.includes("uc?export")||t.includes("drive.google.com")||t.includes("export=download")) return true; if(t.split("\n").length<=4&&t.length<800) return true; return false; }
+function fixSpacing(t){ if(!t) return ""; let s=String(t); s=s.replace(/Socie\s+ty/g,"Society").replace(/\bb\s+y\b/g,"by").replace(/Develop\s+ment/g,"Development").replace(/Curriculum\s+Develop\s+ment/g,"Curriculum Development").replace(/Environ\s+mental/g,"Environmental").replace(/Activi\s+ties/g,"Activities").replace(/Learn\s+ing/g,"Learning").replace(/Know\s+ledge/g,"Knowledge").replace(/Educa\s+tion/g,"Education").replace(/Insti\s+tute/g,"Institute").replace(/Prim\s+ary/g,"Primary").replace(/Natio\s+nal/g,"National"); s=s.replace(/\.[\s\.]{4,}/g," — "); s=s.replace(/[ \t]{3,}/g," "); return s; }
+function normSubject(s){ s=String(s||"").toLowerCase().trim(); if(s.includes("agriculture")) return "agriculture"; if(s.includes("language activities")) return "language activities"; if(s.includes("mathematical")) return "mathematical activities"; if(s.includes("environmental")) return "environmental activities"; if(s.includes("creative")) return "creative"; if(s.includes("movement")) return "movement activities"; if(s.includes("religious")||s==="cre"||s==="ire"||s==="hre") return "religious"; if(s.includes("kiswahili")) return "kiswahili"; if(s.includes("english")) return "english"; if(s.includes("mathematics")) return "mathematics"; if(s.includes("integrated")) return "integrated science"; if(s.includes("social")) return "social"; if(s.includes("pre-technical")) return "pre-technical"; if(s.includes("science")) return "science"; return s; }
+function isWildcardGrade(g){ g=String(g||"").trim().toLowerCase(); return g===""||g==="all"||g==="all grades"||g==="all grade"; }
+function isWildcardSubject(s){ s=String(s||"").trim().toLowerCase(); return s===""||s==="all"||s==="all subjects"||s==="all subject"||s==="all learning areas"; }
+function gradeMatches(a,b){ return isWildcardGrade(a)||String(a||"").trim()===String(b||"").trim(); }
+function subjectMatches(a,b){ return isWildcardSubject(a)||isWildcardSubject(b)||normSubject(a)===normSubject(b); }
+function getBrainTextFor(r){ if(!r) return ""; if(r.fullText&&!isJunkText(r.fullText)) return fixSpacing(r.fullText); if(AI_BRAIN.length){ let m=AI_BRAIN.find(x=>x.resourceId===r.id); if(m&&m.text&&!isJunkText(m.text)) return fixSpacing(m.text); let m2=AI_BRAIN.find(x=>safeTitle(x)===safeTitle(r)&&x.grade===r.grade&&x.subject===r.subject); if(m2&&m2.text&&!isJunkText(m2.text)) return fixSpacing(m2.text); } return ""; }
+async function loadResources(){ try{ let FB=window.FB; let s=await FB.getDocs(FB.collection(FB.db,'resources')); ALL=[]; s.forEach(d=>ALL.push({id:d.id,...d.data()})); }catch(e){ ALL=[]; } try{ let FB=window.FB; let b=await FB.getDocs(FB.collection(FB.db,'ai_brain')); AI_BRAIN=[]; b.forEach(d=>AI_BRAIN.push({id:d.id,...d.data()})); ALL.forEach(r=>{ if(!r.fullText||isJunkText(r.fullText)){ let bt=getBrainTextFor(r); if(bt) r.fullText=bt; else r.fullText=""; } else r.fullText=fixSpacing(r.fullText); }); }catch(e){ AI_BRAIN=[]; } loadDesigns(); }
+async function callAI(prompt, question){ let res=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,question:question||prompt,grade:currentGrade,task:"EN",history:[]})}); let data={}; try{data=await res.json();}catch(e){} let txt=data.answer||data.text||data.reply||""; if(!txt) throw new Error(data.error||"AI busy"); return txt; }
+function formatAI(text){ let e=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); e=e.replace(/\*\*(.*?)\*\*/g,"<b>$1</b>"); e=e.replace(/\*(.*?)\*/g,"<i>$1</i>"); e=e.replace(/^### (.*)$/gm,"<div style='color:#5eead4;font-weight:900;margin:10px 0 4px'>$1</div>"); e=e.replace(/^## (.*)$/gm,"<div style='color:#5eead4;font-weight:900;margin:10px 0 4px'>$1</div>"); let lines=e.split("\n"); let out=""; let inList=false; lines.forEach(l=>{ let t=l.trim(); if(/^(Key Point|Important|Note|Answer|Final Answer|Solution)[:：]/i.test(t)){ if(inList){out+="</ul>";inList=false;} let cls=/^(Answer|Final Answer|Solution)/i.test(t)?"ai-answer":/^(Note|Important)/i.test(t)?"ai-note":"ai-key"; out+=`<p><span class="${cls}">${l}</span></p>`; } else if(/^\d+\.\s/.test(l)){ out+=`<p><b>${l}</b></p>`; } else if(/^[-*]\s/.test(l)){ if(!inList){out+="<ul>";inList=true;} out+=`<li>${l.replace(/^[-*]\s/,"")}</li>`; } else { if(inList){out+="</ul>";inList=false;} if(t) out+=`<p>${l}</p>`; } }); if(inList) out+="</ul>"; return out; }
+function getAdminFileContext(question){ if(!CURRENT_FILE_TEXT||isJunkText(CURRENT_FILE_TEXT)) return ""; let qWords=(question||"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3); let chunks=[]; for(let i=0;i<CURRENT_FILE_TEXT.length;i+=1200) chunks.push(CURRENT_FILE_TEXT.slice(i,i+1200)); let scored=chunks.map(c=>{let low=c.toLowerCase(); let s=0; qWords.forEach(w=>{if(low.includes(w)) s++;}); return {c,s};}).sort((a,b)=>b.s-a.s); return `\n\nADMIN FILE (Original Design): ${CURRENT_TOPIC}\nMost relevant pages:\n${scored.slice(0,8).map(x=>x.c).join("\n---\n")}\n`; }
+function buildCBCPrompt(r, topicText){ return `You are SomaHub CBC Tutor Kenya. You MUST use ONLY the content from this KICD Curriculum Design below. Do NOT invent. Do NOT pull from other grades, other Learning Areas, or other books. If a section is not in THIS document, say "Not in this design" - do NOT invent.\nGRADE: ${r.grade}\nLEARNING AREA: ${r.subject}\nTOPIC / DESIGN: ${topicText}\nDOCUMENT (KICD Design - cleaned, up to 25000 chars):\n${CURRENT_FILE_TEXT.slice(0,25000)}\nAnswer in this EXACT structure. Do NOT skip any section. Use **bold** for headings.\nSomaHub CBC Tutor Kenya\nGrade: ${r.grade}\nLearning Area: ${r.subject}\nTopic: ${topicText}\n---\nPART 1 - TEACHER'S GUIDE (Full CBC - copy from document, do not invent):\n1. **Topic:**\n2. **Strand / Sub-Strand:** (exact from document)\n3. **General Learning Outcomes:**\n4. **Specific Learning Outcomes:** (bullet list - By end of sub-strand, learner should...)\n5. **Key Inquiry Questions:**\n6. **Core Competencies Developed:**\n7. **Values:**\n8. **Pertinent & Contemporary Issues (PCIs):**\n9. **Suggested Learning Experiences:**\n10. **Lesson Allocation / Strand Totals:** (from LESSON ALLOCATION table. If not in text, say "Not in this design")\nPART 2 - FOR LEARNER - CLARIFY & SIMPLIFY:\nRules:\n- VERY simple words. 1 short sentence per idea. No long paragraphs.\n- If you must use a big word, say it then explain in brackets. Example: "Atmosphere (the air around us)"\n- Use Kenya examples: Ruiru, Nairobi, shamba, mama mboga, matatu, rain in April, sun in January, ugali, sukuma.\n- Use an analogy: "Weather is like clothes for the sky..."\n- Use emojis to make it fun.\n- Break into small steps: What is it? Why does it happen? What do we see? What do we do?\n- End with: "**In simple words:** ..." - one line a child can remember.\nPART 3 - SAMPLE LESSON:\n1. **Introduction (Engage):**\n2. **The Explanation (Core):**\n3. **Guided Practice:**\n4. **Independent Practice:**\n5. **Closing:**\nPART 4 - VOCABULARY / KEY WORDS:\n- Word (meaning in simple words) - 5-8 words from THIS strand only\nPART 5 - CHECK UNDERSTANDING:\n- **Quick Quiz:** 5 easy questions with answers at end.\n- **Remember This:** 3 bullet points to remember for exam.\nTone: Warm, friendly, patient teacher, not a textbook.`; }
+// --- STRANDS STRICT FROM DESIGN ---
+function cleanLine2(s){ return String(s||"").replace(/^#{1,6}\s*/g,"").replace(/\*\*/g,"").replace(/<[^>]+>/g,"").trim(); }
+function parseStrands(fullText){ if(!fullText) return []; let t=fullText.replace(/\|/g," "); let out=[], seen=new Set(); let re=/STRAND\s+(\d+)\.0\s+([A-Z][A-Za-z &]{2,38})/g, m; while((m=re.exec(t))!==null){ let name=cleanLine2(m[2]).replace(/\s{2,}/g," ").trim(); if(name.length<3||name.length>40) continue; if(/learner|by the end|specific|key inquiry|suggested|outcome/i.test(name)) continue; let key=name.toLowerCase(); if(seen.has(key)) continue; seen.add(key); out.push({num:parseInt(m[1],10), name: name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}); if(out.length>=10) break; } out.sort((a,b)=>a.num-b.num); return out.map(o=>o.name); }
+function extractStrandSection(fullText, strandName){ if(!fullText) return ""; let up=fullText.toUpperCase(), needle=strandName.toUpperCase(), idx=up.indexOf(needle); if(idx===-1) return fullText.slice(0,8000); let end=fullText.length; parseStrands(fullText).forEach(n=>{ if(n.toUpperCase()===needle) return; let j=up.indexOf(n.toUpperCase(), idx+500); if(j>-1&&j<end) end=j; }); return fullText.slice(idx, Math.min(end, idx+12000)); }
+// --- YOUR organizeOriginalHTML - KEPT AS YOU WROTE IT ---
 function organizeOriginalHTML(raw){
   if(!raw) return "<p>No original text saved.</p>";
   let t = fixSpacing(String(raw));
@@ -231,7 +174,7 @@ function openPdfReader(title, meta, pdfUrl, fallbackText){
     page.innerHTML = `
       <div style="padding:10px;display:flex;gap:8px;flex-wrap:wrap;background:#f1f5f9;">
         <a href="${pdfUrl}" target="_blank" style="background:#0f766e;color:#fff;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;text-decoration:none;">⬇ Open PDF in new tab</a>
-        <button onclick="openReader(READER_TITLE, READER_META, CURRENT_FILE_TEXT)" style="background:#fff;border:1px solid #ddd;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;">📄 Show extracted text (AI version)</button>
+        <button onclick="openReader(READER_TITLE, READER_META, CURRENT_FILE_TEXT)" style="background:#fff;border:1px solid #ddd;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;">📄 Show extracted text (Original)</button>
       </div>
       <iframe src="${pdfUrl}" style="width:100%;height:calc(100% - 50px);min-height:70vh;border:0;"></iframe>`;
   } else {
@@ -249,49 +192,76 @@ function downloadOriginal(){
   let r = ALL.find(x=>safeTitle(x)===READER_TITLE);
   if(r && r.fileUrl) window.open(fixCloudinaryUrl(r.fileUrl), "_blank");
 }
+// ✅ loadDesigns - wildcard + exact both work
 function loadDesigns(){
   currentGrade = document.getElementById("gradeSel").value;
   let subj = document.getElementById("subjectSel").value;
   let list = ALL.filter(r=>{
-    if(r.grade !== currentGrade) return false;
-    if(subj && r.subject !== subj && !String(r.subject||"").includes(subj) && !String(subj).includes(String(r.subject||""))) return false;
-    if(r.type && r.type !== "Curriculum Design" && r.type !== "Design") return false;
+    if(!gradeMatches(r.grade, currentGrade)) return false;
+    if(subj && !subjectMatches(r.subject, subj)) return false;
+    if(r.type && r.type !== "Curriculum Design" && r.type !== "Design" && !String(r.type).toLowerCase().includes("design") && !String(r.type).toLowerCase().includes("curriculum")) return false;
     return true;
   });
   let box = document.getElementById("designsList");
-  if(!list.length){ box.innerHTML = `<div class="card text-center text-gray-500 text-[13px]">No design for ${currentGrade} ${subj||"All Subjects"} yet.<br>Upload it in Admin → Resources → Type: Design.</div>`; return; }
+  if(!list.length){ box.innerHTML = `<div class="card text-center text-gray-500 text-[13px]">No design for ${currentGrade} ${subj||"All Subjects"} yet.<br>Upload it in Admin → Resources → Type: Design.</div>`; document.getElementById("detailBox").innerHTML=""; return; }
   box.innerHTML = list.map(r=>`
     <div class="card">
-      <b class="text-[15px] leading-snug block">${safeTitle(r)}</b>
-      <p class="text-[12px] text-gray-500 mt-1">${r.grade||""} • ${r.subject||""} • Curriculum Design • Brain: ${(r.fullText||"").length} chars</p>
+      <b class="text-[15px] leading-snug block">${esc(safeTitle(r))}</b>
+      <p class="text-[12px] text-gray-500 mt-1">${esc(r.grade||"")} • ${esc(r.subject||"")} • Curriculum Design • Brain: ${(r.fullText||"").length} chars</p>
       <div class="flex gap-2 mt-3 flex-wrap">
         <button class="action-btn bg-[#263b99]" onclick="openReaderFor('${r.id}')">📖 Read Original</button>
-        <button class="action-btn bg-[#0d9488]" onclick="openDesign('${r.id}')">🤖 AI Explains</button>
+        <button class="action-btn bg-[#0d9488]" onclick="openDesign('${r.id}')">🤖 AI Explains Per Strand</button>
       </div>
     </div>`).join("");
 }
 function openReaderFor(id){
   let r = ALL.find(x=>x.id===id); if(!r) return;
-  CURRENT_FILE_TEXT = getBrainTextFor(r) || r.fullText || "";
+  CURRENT_DESIGN=r; CURRENT_FILE_TEXT = getBrainTextFor(r) || r.fullText || "";
   CURRENT_FILE_URL = fixCloudinaryUrl(r.fileUrl || "");
   CURRENT_TOPIC = safeTitle(r);
   openPdfReader(safeTitle(r), `${r.grade} • ${r.subject}`, CURRENT_FILE_URL, CURRENT_FILE_TEXT);
 }
+// ✅ openDesign - NOW PER STRAND: Original + AI Explained
 async function openDesign(id){
   let r = ALL.find(x=>x.id===id); if(!r) return;
-  currentGrade = r.grade; CURRENT_TOPIC = safeTitle(r);
+  currentGrade = r.grade; CURRENT_DESIGN=r; CURRENT_TOPIC = safeTitle(r);
   CURRENT_FILE_TEXT = getBrainTextFor(r) || r.fullText || "";
   CURRENT_FILE_URL = fixCloudinaryUrl(r.fileUrl || "");
+  let strands = parseStrands(CURRENT_FILE_TEXT);
+  if(!strands.length) strands=["Full Design"];
+  _STRANDS=strands;
   let box = document.getElementById("detailBox");
-  box.innerHTML = `<div class="card"><b>${safeTitle(r)}</b><p class="text-[12px] text-gray-500 mt-1">${r.grade} • ${r.subject}</p><div class="flex gap-2 mt-3 flex-wrap"><button class="action-btn bg-[#263b99]" onclick="openReaderFor('${r.id}')">📖 Read Original</button><a target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.grade+" "+r.subject+" KICD explained")}" class="action-btn bg-[#dc2626]" style="text-decoration:none;">▶️ Watch on YouTube</a></div><div class="ai-box mt-3" id="aiBox">⏳ AI is explaining from YOUR Design...</div></div>`;
-  try{
-    let prompt = buildCBCPrompt(r, CURRENT_TOPIC);
-    let answer = await callAI(prompt, "Explain this design");
-    document.getElementById("aiBox").innerHTML = formatAI(answer);
-  }catch(e){
-    document.getElementById("aiBox").innerHTML = "⚠️ AI is busy. Try again. "+e.message;
-  }
+  let html=`<div class="card"><b>${esc(safeTitle(r))}</b><p class="text-[12px] text-gray-500 mt-1">${esc(r.grade)} • ${esc(r.subject)} • ${strands.length} Strand(s) from YOUR Design</p><div class="flex gap-2 mt-3 flex-wrap"><button class="action-btn bg-[#263b99]" onclick="openReaderFor('${r.id}')">📖 Read Original Full PDF</button><a target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.grade+" "+r.subject+" KICD explained")}" class="action-btn bg-[#dc2626]" style="text-decoration:none;">▶️ Watch on YouTube</a></div></div>`;
+  strands.forEach((s,idx)=>{
+    let sec=extractStrandSection(CURRENT_FILE_TEXT, s);
+    html+=`<div class="strandHead"><p style="font-weight:900">Strand ${idx+1}: ${esc(s)}</p><p style="font-size:11px;opacity:.8">${sec.length} chars • Original Design</p></div>
+    <div class="card">
+      <b>📖 Original — As Admin Posted</b>
+      <p style="font-size:12px;color:#555">Same wording as PDF, organized. Not rewritten by AI.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="action-btn bg-[#263b99]" onclick="openReaderStrand(${idx})">📖 Read Original This Strand</button>
+        <button class="action-btn bg-[#7C5CFF]" onclick="explainStrand(${idx})">💎 AI Explain This Strand</button>
+      </div>
+      <div id="ai-${idx}" style="margin-top:10px"></div>
+    </div>`;
+  });
+  box.innerHTML=html;
   box.scrollIntoView({behavior:"smooth"});
+}
+function openReaderStrand(idx){
+  let s=_STRANDS[idx]||"Full Design";
+  let sec=extractStrandSection(CURRENT_FILE_TEXT, s);
+  openReader(CURRENT_TOPIC+" — "+s, `${CURRENT_DESIGN.grade} • ${CURRENT_DESIGN.subject} • Original`, sec);
+}
+async function explainStrand(idx){
+  let s=_STRANDS[idx]||"Full Design";
+  let box=document.getElementById("ai-"+idx);
+  if(AI_CACHE[s]){ box.innerHTML=`<div class="ai-box">${formatAI(AI_CACHE[s])}</div>`; return; }
+  box.innerHTML=`<div class="ai-box">⏳ AI explaining ${esc(s)} from YOUR Design only...</div>`;
+  let sec=extractStrandSection(CURRENT_FILE_TEXT, s);
+  let prompt=`You are SomaHub CBC Tutor Kenya. Use ONLY this Strand section from THIS KICD Design. Do NOT invent, do NOT use other Strands.\nGRADE: ${CURRENT_DESIGN.grade} LEARNING AREA: ${CURRENT_DESIGN.subject} STRAND: ${s}\nSTRAND SECTION (Original):\n${sec.slice(0,8000)}\nAnswer in EXACT structure, simple child language, Kenya examples (Ruiru, shamba, mama mboga, matatu):\n**What is it?** - 2 short sentences\n**Why does it happen / Why it matters?**\n**What KICD says - Specific Learning Outcomes:** copy By the end... a) b) c) if in text\n**Key Inquiry:** copy exact question if in text\n**Learn:** 3 small steps\n**Do:** 1 Suggested Learning Experience from Design\n**In simple words:** one line to remember\n**Key Words:** 5 words (word = simple meaning)\n**Quick Quiz:** 3 questions + answers at end`;
+  try{ let txt=await callAI(prompt, prompt); AI_CACHE[s]=txt; box.innerHTML=`<div class="ai-box"><b>💎 AI Explained — ${esc(s)}</b>\n\n${formatAI(txt)}</div>`; }
+  catch(e){ box.innerHTML=`<div class="ai-box">⚠️ AI busy. Try again. Original is above — you can still read it.</div>`; }
 }
 async function searchNotes(){
   let q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -305,8 +275,8 @@ async function searchNotes(){
       hits.push({r, snippet: (r.fullText||"").slice(Math.max(0,i-120), i+250)});
     }
   });
-  if(!hits.length){ box.innerHTML = `No match for "<b>${q}</b>" in loaded designs.`; box.classList.remove("hidden"); return; }
-  box.innerHTML = hits.slice(0,5).map(h=>`<div style="margin-bottom:10px;"><b>${safeTitle(h.r)}</b><p style="font-size:12.5px;line-height:1.6;">...${h.snippet.replace(/</g,"&lt;")}...</p><button class="action-btn bg-[#263b99]" onclick="openReaderFor('${h.r.id}')">📖 Open</button></div>`).join("");
+  if(!hits.length){ box.innerHTML = `No match for "<b>${esc(q)}</b>" in loaded designs.`; box.classList.remove("hidden"); return; }
+  box.innerHTML = hits.slice(0,5).map(h=>`<div style="margin-bottom:10px;"><b>${esc(safeTitle(h.r))}</b><p style="font-size:12.5px;line-height:1.6;">...${esc(h.snippet)}...</p><button class="action-btn bg-[#263b99]" onclick="openReaderFor('${h.r.id}')">📖 Open</button></div>`).join("");
   box.classList.remove("hidden");
 }
 window.addEventListener("load", loadResources);
