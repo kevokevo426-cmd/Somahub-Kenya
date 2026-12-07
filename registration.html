@@ -26,7 +26,8 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 </div>
 <p class="font-black text-[18px]">SomaHub</p><span class="ml-auto text-[10px] bg-white border px-2 py-1 rounded-full font-bold">CBC • CBE</span></div>
 <h1 id="mainTitle" class="text-[30px] font-[900] mt-6 leading-none">Create account</h1>
-<p id="mainSub" class="text-[13px] text-gray-700 mt-2 leading-snug font-bold">From Playgroup to Grade 9 — Preprimary, Lower, Upper & Junior School. One App, Every Class, Every Child. 🌟</p>
+<p id="mainSub" class="text-[13px] text-gray-700 mt-2 leading-snug font-bold">From Playgroup to Grade 10 — Preprimary, Lower, Upper, Junior & Senior School. One App, Every Class, Every Child. 🌟</p>
+<p class="text-[11px] font-bold mt-2">💳 After sign-up: Wallet <b>0718422377</b> • <b>1000 KES / 3 Months</b> • Admin approves</p>
 
 <div id="roleBtns" class="flex gap-2 mt-5">
 <button type="button" id="bS" class="flex-1 bg-black text-white rounded-full py-3.5 text-[13px] font-black border-2 border-black">🎒 Student</button>
@@ -50,22 +51,31 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <div id="step2" class="hidden bg-white rounded-[2rem] p-5 mt-4 border-2 border-black shadow-[4px_4px_0px_0px_#000]">
 <h2 class="font-black">Additional information</h2><p id="roleLabel" class="text-[11px] text-gray-500 mb-3"></p>
 <div id="fs" class="space-y-2">
-<select id="sGrade" class="w-full bg-[#fef3c7] border-2 border-black rounded-2xl p-3.5 text-sm"><option>Playgroup</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option selected>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select>
+<select id="sGrade" class="w-full bg-[#fef3c7] border-2 border-black rounded-2xl p-3.5 text-sm"><option>Playgroup</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option selected>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option></select>
 <input id="sCountry" value="Kenya" placeholder="Country *" class="w-full bg-[#f6f3ff] border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="sCounty" placeholder="County *" class="w-full bg-[#e8f8ff] border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="sFirstName" placeholder="First Name *" class="w-full bg-[#e8fff4] border-2 border-black rounded-2xl p-3.5 text-sm font-black">
+<!-- ✅ GENDER - STUDENT - Admin counts Boys / Girls -->
+<select id="sGender" class="w-full bg-[#ffe0f0] border-2 border-black rounded-2xl p-3.5 text-sm font-black"><option value="">Select Gender *</option><option value="Male">👦 Male / Boy</option><option value="Female">👧 Female / Girl</option></select>
+<input id="sPhone" placeholder="Phone e.g 0718422377 (Optional)" class="w-full bg-white border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="sSchool" placeholder="School (Optional)" class="w-full bg-white border-2 border-black rounded-2xl p-3.5 text-sm">
 </div>
 <div id="ft" class="hidden space-y-2">
 <input id="tCountry" value="Kenya" placeholder="Country *" class="w-full bg-[#f6f3ff] border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="tCounty" placeholder="County *" class="w-full bg-[#e8f8ff] border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="tFirstName" placeholder="First Name *" class="w-full bg-[#e8fff4] border-2 border-black rounded-2xl p-3.5 text-sm font-black">
+<!-- ✅ GENDER - TEACHER - Admin counts Male / Female -->
+<select id="tGender" class="w-full bg-[#ffe0f0] border-2 border-black rounded-2xl p-3.5 text-sm font-black"><option value="">Select Gender *</option><option value="Male">👨 Male</option><option value="Female">👩 Female</option></select>
+<input id="tPhone" placeholder="Phone e.g 0718422377 (Optional)" class="w-full bg-white border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="tSchool" placeholder="School *" class="w-full bg-white border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="tTSC" placeholder="TSC Number (Optional)" class="w-full bg-[#fff7e0] border-2 border-black rounded-2xl p-3.5 text-sm">
-<select id="tLevel" class="w-full bg-[#fef3c7] border-2 border-black rounded-2xl p-3.5 text-sm"><option>Preprimary</option><option>Lower Primary</option><option>Upper Primary</option><option>Junior Secondary</option></select>
+<select id="tLevel" class="w-full bg-[#fef3c7] border-2 border-black rounded-2xl p-3.5 text-sm"><option>Preprimary</option><option>Lower Primary</option><option>Upper Primary</option><option>Junior Secondary</option><option>Senior Secondary</option></select>
 </div>
 <div id="fp" class="hidden space-y-2">
 <input id="pFirstName" placeholder="Your First Name *" class="w-full bg-[#e8fff4] border-2 border-black rounded-2xl p-3.5 text-sm font-black">
+<!-- ✅ GENDER - PARENT -->
+<select id="pGender" class="w-full bg-[#ffe0f0] border-2 border-black rounded-2xl p-3.5 text-sm font-black"><option value="">Select Gender *</option><option value="Male">👨 Male</option><option value="Female">👩 Female</option></select>
+<input id="pPhone" placeholder="Phone e.g 0718422377 (Optional)" class="w-full bg-white border-2 border-black rounded-2xl p-3.5 text-sm">
 <input id="pIndex" placeholder="STUDENT INDEX e.g SHKE00500 *" class="w-full bg-[#fff7e0] border-2 border-black rounded-2xl p-3.5 text-sm uppercase font-black">
 </div>
 <button id="btn2" type="button" onclick="finalReg()" class="w-full bg-[#4a86ff] border-2 border-black text-white py-4 rounded-full font-black text-[15px] mt-2 shadow-[3px_3px_0px_0px_#000]">Finish registration 🚀</button>
@@ -86,7 +96,7 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <p>👉 <b>AI can make mistakes.</b> Teachers verify all marking.</p>
 <p>👉 <b>Complete your assignments.</b> Mon-Fri 10 marks daily, Weekly Sun-Sun 100 marks.</p>
 <p>👉 <b>Parents will check your work.</b></p>
-<p>👉 <b>No direct contact in the app,</b> concerns to human assistant only (Admin).</p>
+<p>👉 <b>No direct contact in the app,</b> concerns to human assistant only (Admin 0718422377).</p>
 </div>
 <button onclick="closeTerms()" class="w-full bg-black text-white py-3.5 rounded-full font-black mt-6">I Understand ✓</button>
 </div>
@@ -121,10 +131,12 @@ async function doLogin(){
   try{
     const cred=await FB.signInWithEmailAndPassword(FB.auth,email,pass);
     const snap=await FB.getDoc(FB.doc(FB.db,"users",cred.user.uid));
-    let r='learner'; let idx=''; let grade='Grade 6';
-    if(snap.exists()){ r=snap.data().role||'learner'; idx=snap.data().indexNumber||''; grade=snap.data().grade||snap.data().level||'Grade 6'; }
+    let r='student'; let idx=''; let grade='Grade 6';
+    if(snap.exists()){ r=snap.data().role||'student'; idx=snap.data().indexNumber||''; grade=snap.data().grade||snap.data().level||'Grade 6'; }
+    // ✅ Block banned users
+    if(snap.exists() && (snap.data().status==="banned"||snap.data().banned===true)){ loginMsg.innerText="🚫 This account is banned. Contact Admin 0718422377"; loginBtn.innerText="Log In ✓"; loginBtn.disabled=false; return; }
     localStorage.setItem('sh_uid',cred.user.uid); localStorage.setItem('sh_role',r); localStorage.setItem('sh_index',idx); localStorage.setItem('sh_grade',grade); localStorage.setItem('sh_loggedIn','true'); localStorage.setItem('sh_username',email.split('@')[0]);
-    let redirect='/student.html'; if(r==='teacher'||r==='Teacher') redirect='/teachers.html'; if(r==='parent'||r==='Parent') redirect='/parent.html'; if(r==='learner'||r==='student'||r==='Student') redirect='/student.html';
+    let redirect='/student.html'; if(r==='teacher') redirect='/teachers.html'; if(r==='parent') redirect='/parent.html'; if(r==='student'||r==='learner') redirect='/student.html';
     window.location.href=redirect;
   }catch(e){ loginMsg.innerText=e.message; loginBtn.innerText="Log In ✓"; loginBtn.disabled=false; }
 }
@@ -138,15 +150,30 @@ async function step1Go(){
 
 async function finalReg(){
  const FB=window.FB; let ex={referral:tmpReferral}, pre="SHKE", ctr="students", col="student_index", from=500;
- if(role==='student'){ ex={...ex, country:sCountry.value.trim(), county:sCounty.value.trim(), firstName:sFirstName.value.trim(), school:sSchool.value.trim(), grade:sGrade.value}; if(!ex.country||!ex.county||!ex.firstName) return msg2.innerText="Country County First Name required"; }
- else if(role==='teacher'){ ex={...ex, country:tCountry.value.trim(), county:tCounty.value.trim(), firstName:tFirstName.value.trim(), school:tSchool.value.trim(), tsc:tTSC.value.trim(), level:tLevel.value}; if(!ex.country||!ex.county||!ex.firstName||!ex.school) return msg2.innerText="All fields required"; pre="SHKET"; ctr="teachers"; col="teacher_index"; from=100; }
- else{ const fn=pFirstName.value.trim(); const idx=pIndex.value.trim().toUpperCase(); if(!fn||!idx) return msg2.innerText="First Name + Index required"; ex={...ex, childIndex:idx, firstName:fn}; pre="SHKEP"; ctr="parents"; col="parent_index"; from=100; }
+ if(role==='student'){
+   ex={...ex, country:sCountry.value.trim(), county:sCounty.value.trim(), firstName:sFirstName.value.trim(), school:sSchool.value.trim(), grade:sGrade.value, gender:sGender.value, sex:sGender.value, phone:sPhone.value.trim()};
+   if(!ex.country||!ex.county||!ex.firstName) return msg2.innerText="Country County First Name required";
+   if(!ex.gender) return msg2.innerText="Select Gender *";
+ }
+ else if(role==='teacher'){
+   ex={...ex, country:tCountry.value.trim(), county:tCounty.value.trim(), firstName:tFirstName.value.trim(), school:tSchool.value.trim(), tsc:tTSC.value.trim(), level:tLevel.value, gender:tGender.value, sex:tGender.value, phone:tPhone.value.trim()};
+   if(!ex.country||!ex.county||!ex.firstName||!ex.school) return msg2.innerText="All fields required";
+   if(!ex.gender) return msg2.innerText="Select Gender *";
+   pre="SHKET"; ctr="teachers"; col="teacher_index"; from=100;
+ }
+ else{
+   const fn=pFirstName.value.trim(); const idx=pIndex.value.trim().toUpperCase();
+   if(!fn||!idx) return msg2.innerText="First Name + Index required";
+   if(!pGender.value) return msg2.innerText="Select Gender *";
+   ex={...ex, childIndex:idx, firstName:fn, gender:pGender.value, sex:pGender.value, phone:pPhone.value.trim()};
+   pre="SHKEP"; ctr="parents"; col="parent_index"; from=100;
+ }
  btn2.innerText="Finishing..."; btn2.disabled=true;
- try{ let finalId=pre+String(from).padStart(5,'0'); await FB.runTransaction(FB.db, async(t)=>{ const r=FB.doc(FB.db,"counters",ctr); const s=await t.get(r); let n=from; if(s.exists()) n=s.data().count||from; finalId=pre+String(n).padStart(5,'0'); t.set(r,{count:n+1},{merge:true}); t.set(FB.doc(FB.db,"users",tmpUser.uid),{uid:tmpUser.uid,email:tmpEmail,role:role==='student'?'learner':role,indexNumber:finalId,points:0,kesBalance:0,referralsCount:0,...ex,createdAt:FB.serverTimestamp()}); t.set(FB.doc(FB.db,col,finalId),{indexNumber:finalId,userId:tmpUser.uid,email:tmpEmail,...ex,createdAt:FB.serverTimestamp()}); });
+ try{ let finalId=pre+String(from).padStart(5,'0'); await FB.runTransaction(FB.db, async(t)=>{ const r=FB.doc(FB.db,"counters",ctr); const s=await t.get(r); let n=from; if(s.exists()) n=s.data().count||from; finalId=pre+String(n).padStart(5,'0'); t.set(r,{count:n+1},{merge:true}); t.set(FB.doc(FB.db,"users",tmpUser.uid),{uid:tmpUser.uid,email:tmpEmail,role:role,status:"free",isPremium:false,banned:false,adminPhone:"0718422377",indexNumber:finalId,points:0,kesBalance:0,referralsCount:0,...ex,createdAt:FB.serverTimestamp()}); t.set(FB.doc(FB.db,col,finalId),{indexNumber:finalId,userId:tmpUser.uid,email:tmpEmail,role:role,...ex,createdAt:FB.serverTimestamp()}); });
  if(tmpReferral){ try{ for(let colName of ["student_index","teacher_index","parent_index"]){ let snap = await FB.getDoc(FB.doc(FB.db, colName, tmpReferral)); if(snap.exists()){ let refUid = snap.data().userId; await FB.updateDoc(FB.doc(FB.db, "users", refUid), {points: FB.increment(100), referralsCount: FB.increment(1)}); break; } } }catch(e){} }
  try{ localStorage.setItem('sh_username', tmpEmail.split('@')[0]); localStorage.setItem('sh_role', role); localStorage.setItem('sh_index', finalId); localStorage.setItem('sh_grade', ex.grade||ex.level||'Grade 6'); localStorage.setItem('sh_points','0'); localStorage.setItem('sh_loggedIn','true'); localStorage.setItem('sh_uid', tmpUser.uid); }catch(e){}
  let redirectUrl = '/student.html'; if(role==='teacher') redirectUrl = '/teachers.html'; if(role==='parent') redirectUrl = '/parent.html';
- document.body.innerHTML=`<div class="min-h-screen flex justify-center items-center p-6 bg-[#fef9f0]"><div class="bg-white border-2 border-black rounded-[2rem] p-8 max-w-[360px] w-full text-center shadow-[6px_6px_0px_0px_#000]"><p class="text-[50px]">🎉</p><h1 class="font-black text-[22px]">Welcome ${ex.firstName}!</h1><p class="font-black text-[14px] bg-[#ffcc1a] border-2 border-black rounded-full inline-block px-3 py-1 mt-2">${finalId}</p><p class="text-[12px] mt-3 font-bold">Redirecting...</p></div></div>`;
+ document.body.innerHTML=`<div class="min-h-screen flex justify-center items-center p-6 bg-[#fef9f0]"><div class="bg-white border-2 border-black rounded-[2rem] p-8 max-w-[360px] w-full text-center shadow-[6px_6px_0px_0px_#000]"><p class="text-[50px]">🎉</p><h1 class="font-black text-[22px]">Welcome ${ex.firstName}!</h1><p class="font-black text-[14px] bg-[#ffcc1a] border-2 border-black rounded-full inline-block px-3 py-1 mt-2">${finalId}</p><p class="text-[12px] mt-3 font-bold">Gender: ${ex.gender} • Role: ${role} • Playgroup to Grade 10</p><p class="text-[11px] mt-2">Next: Pay 1000 KES to Till 0718422377 in Wallet</p><p class="text-[12px] mt-3 font-bold">Redirecting...</p></div></div>`;
  setTimeout(()=>window.location.href=redirectUrl,1200);
  }catch(e){ msg2.innerText=e.message; btn2.innerText="Finish registration 🚀"; btn2.disabled=false; }
 }
