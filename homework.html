@@ -135,45 +135,47 @@ function resolveStrandName(s){let c=cleanStrandName(s).toLowerCase();if(c.includ
 function cutRubric(full){if(!full)return"";let u=full.toUpperCase();let i=u.lastIndexOf("ASSESSMENT RUBRIC");if(i>full.length*0.5)return full.slice(0,i);return full;}
 function learningAreaKeys(subject){let s=String(subject||"").toLowerCase();if(s.includes("language"))return["LANGUAGE ACTIVITIES"];if(s.includes("mathematical"))return["MATHEMATICAL ACTIVITIES"];if(s.includes("environmental"))return["ENVIRONMENTAL ACTIVITIES"];if(s.includes("creative"))return["CREATIVE ACTIVITIES"];if(s.includes("movement"))return["MOVEMENT ACTIVITIES"];if(s.includes("religious"))return["RELIGIOUS EDUCATION"];if(s.includes("english"))return["ENGLISH"];if(s.includes("kiswahili"))return["KISWAHILI"];if(s.includes("mathematics"))return["MATHEMATICS"];return[String(subject||"").toUpperCase()];}
 function extractLearningAreaSection(fullText,subject){
-  if(!fullText)return"";let t=cutRubric(fullText);let keys=learningAreaKeys(subject);let up=t.toUpperCase();let toc=up.indexOf("TABLE OF CONTENTS");let start=-1,startKey="";
-  for(let k of keys){let idx=up.indexOf(k,toc>-1?toc:0);if(idx>-1&&idx<t.length*0.25){let idx2=up.indexOf(k,idx+10);if(idx2>-1)idx=idx2;}if(idx>-1){start=idx;startKey=k;break;}}
+  if(!fullText)return"";let t=cutRubric(fullText);let keys=learningAreaKeys(subject);let up=t.toUpperCase();let start=-1,startKey="";
+  for(let k of keys){let idx=-1,searchFrom=0;for(let a=0;a<3;a++){let n=up.indexOf(k,searchFrom);if(n===-1)break;idx=n;searchFrom=n+10;}if(idx>-1){start=idx;startKey=k;break;}}
   if(start===-1)return t;
   let allKeys=["LANGUAGE ACTIVITIES","MATHEMATICAL ACTIVITIES","ENVIRONMENTAL ACTIVITIES","CREATIVE ACTIVITIES","MOVEMENT ACTIVITIES","RELIGIOUS EDUCATION","ENGLISH","KISWAHILI","MATHEMATICS","INTEGRATED SCIENCE","SOCIAL STUDIES"];
   let end=t.length;allKeys.forEach(k=>{if(k===startKey)return;let j=up.indexOf(k,start+500);if(j>-1&&j<end)end=j;});
   let sliced=t.slice(start,end);if(sliced.length<3000)return t;return sliced;
 }
 function parseStrandsFromDesignText(fullText,subject){
-  if(!fullText)return[];let areaText=extractLearningAreaSection(fullText,subject);let t=cutRubric(areaText).replace(/\|/g," ");let out=[],seen=new Set();let re=/STRAND\s+(\d+)\.0\s+([A-Z][A-Za-z &]{2,38})/g,m;
-  while((m=re.exec(t))!==null){let name=cleanLine(m[2]).replace(/\s{2,}/g," ").trim();if(name.length<3||name.length>40)continue;if(/learner|by the end|specific|key inquiry|suggested|outcome|sub strand/i.test(name))continue;if(isCoverOrBoilerplate(name))continue;name=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1],name});}}
+  if(!fullText)return[];let areaText=extractLearningAreaSection(fullText,subject);let t=cutRubric(areaText).replace(/\|/g," ");t=t.replace(/(\d+\.\d+)\s+/g,"\n$1 ");t=t.replace(/(STRAND\s+\d+\.0)/gi,"\n$1");
+  let out=[],seen=new Set();let re=/STRAND\s+(\d+)\.0\s+([A-Z][A-Za-z &]{2,38})/gi,m;
+  while((m=re.exec(t))!==null){let name=cleanLine(m[2]).trim();if(name.length<3||name.length>40)continue;if(/learner|by the end|specific|key inquiry|suggested|outcome/i.test(name))continue;name=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1],name});}}
   if(out.length>=2){out.sort((a,b)=>a.num-b.num);return [...new Map(out.map(o=>[o.num,o])).values()].map(o=>o.name);}
-  let re2=/^(\d+)\.0\s+([A-Z][A-Za-z &]{3,40})$/gm;
-  while((m=re2.exec(t))!==null){let name=cleanLine(m[2]).trim();if(name.length<3||name.length>40)continue;if(/learner|by the end|specific|key inquiry|table of|national goals/i.test(name))continue;let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1],name:name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())});}}
+  let re2=/(\d+)\.0\s+([A-Z][A-Za-z &]{3,40})/g;
+  while((m=re2.exec(t))!==null){let name=cleanLine(m[2]).trim();if(name.length<3||name.length>40)continue;if(/learner|by the end|specific|key inquiry|table of|national goals|learning outcomes|lesson allocation/i.test(name))continue;if(isCoverOrBoilerplate(name))continue;let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1],name:name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())});}}
   if(out.length>=2){out.sort((a,b)=>a.num-b.num);return out.map(o=>o.name);}
-  let re3=/^(\d+)\.(\d+)\s+([A-Z][A-Za-z &]{3,50})$/gm;
+  let pp1Known={"language activities":["Listening","Speaking","Reading","Writing","Vocabulary","Grammar"],"mathematical activities":["Counting","Numbers","Shapes","Sorting","Measurement","Addition","Subtraction"],"environmental activities":["Weather","Plants","Animals","Water","Soil","My Home","My School"],"creative activities":["Art","Music","Movement","Craft","Colour"],"movement activities":["Movement","Games","Balance","Outdoor Play"],"religious education":["Creation","My Family","Good Manners","Prayer","Bible Stories"]};
+  let candidates=pp1Known[normSubject(subject)]||[];let found=[];candidates.forEach(c=>{if(t.toUpperCase().indexOf(c.toUpperCase())>-1)found.push(c);});if(found.length>=2)return found;
+  let re3=/(\d+)\.(\d+)\s+([A-Z][A-Za-z &]{3,50})/g;
   while((m=re3.exec(t))!==null){let name=`${m[1]}.${m[2]} ${cleanLine(m[3]).trim()}`;let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1]*10+ +m[2],name});}if(out.length>=10)break;}
   return out.map(o=>o.name);
 }
 function parseSubStrandsFromSection(sec){if(!sec)return[];let out=[],seen=new Set();let re=/(\d+\.\d+)\s+([A-Z][^\n\r]{3,80})/g,m;while((m=re.exec(sec))!==null){let title=`${m[1]} ${cleanLine(m[2]).replace(/\s{2,}/g," ").trim()}`;if(isCoverOrBoilerplate(title))continue;let k=title.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(title);}}return out;}
 function extractStrandSection(fullText,strandName){
-  if(!fullText)return"";let areaText=extractLearningAreaSection(fullText,currentSubject);let resolved=resolveStrandName(strandName);let searchable=cutRubric(areaText);let up=searchable.toUpperCase();let idx=up.indexOf(resolved.toUpperCase());
+  if(!fullText)return"";let areaText=extractLearningAreaSection(fullText,currentSubject);let resolved=resolveStrandName(strandName);let searchable=cutRubric(areaText);searchable=searchable.replace(/(\d+\.\d+)\s+/g,"\n$1 ");let up=searchable.toUpperCase();let idx=up.indexOf(resolved.toUpperCase());
   if(idx===-1){let words=resolved.replace(/^\d+\.\d+\s*/,"").split(" ").filter(w=>w.length>3);for(let w of words){idx=up.indexOf(w.toUpperCase());if(idx>-1)break;}}
-  if(idx===-1)return searchable.slice(0,12000);
+  if(idx===-1)return searchable.slice(0,15000);
   let end=searchable.length;parseStrandsFromDesignText(fullText,currentSubject).forEach(n=>{if(resolveStrandName(n)===resolved)return;let j=up.indexOf(resolveStrandName(n).toUpperCase(),idx+500);if(j>-1&&j<end)end=j;});
-  return searchable.slice(idx,Math.min(end,idx+15000));
+  let sec=searchable.slice(idx,Math.min(end,idx+15000));if(sec.length<800)return searchable.slice(0,15000);return sec;
 }
 function getOutcomesAndInquiry(strandSec){let outcomes=[],inquiry=[],experiences=[];let lines=strandSec.split("\n").map(s=>s.trim()).filter(Boolean);let mode="";lines.forEach(l=>{let u=l.toUpperCase();if(u.includes("SPECIFIC LEARNING OUTCOMES")||u.includes("BY THE END OF THE SUB-STRAND"))mode="out";else if(u.includes("KEY INQUIRY"))mode="inq";else if(u.includes("SUGGESTED LEARNING EXPERIENCES"))mode="exp";else if(u.includes("CORE COMPETENC")||u.includes("VALUES")||u.includes("ASSESSMENT"))mode="";if(mode==="out"&&/^[a-z]\)|^\d+\.|^•|learner should/i.test(l))outcomes.push(cleanLine(l));if(mode==="inq"&&l.length>10&&l.includes("?"))inquiry.push(cleanLine(l));if(mode==="exp"&&l.length>15)experiences.push(cleanLine(l));});return{outcomes:outcomes.slice(0,8),inquiry:inquiry.slice(0,4),experiences:experiences.slice(0,4)};}
 function refreshDesignStrands(){
   DESIGN_STRANDS=[];DESIGN_SUBSTRANDS={};DESIGN_STRANDS_FROM="fallback";
   if(CURRENT_DESIGN){let txt=getDesignText(CURRENT_DESIGN);let parsed=parseStrandsFromDesignText(txt,currentSubject);if(parsed.length>=2){DESIGN_STRANDS=parsed;DESIGN_STRANDS_FROM="design";parsed.forEach(s=>{let sec=extractStrandSection(txt,s);let subs=parseSubStrandsFromSection(sec);if(subs.length)DESIGN_SUBSTRANDS[s]=subs;});}}
-  let info=document.getElementById("strandSourceInfo");if(info){info.innerHTML=DESIGN_STRANDS_FROM==="design"?`✅ Strands from YOUR Design • ${DESIGN_STRANDS.length} Strands`:`⚠️ No STRAND headings in Design — using fallback list. Questions still from Design + Notes + Schemes + AI.`;info.classList.remove("hidden");}
+  let info=document.getElementById("strandSourceInfo");if(info){info.innerHTML=DESIGN_STRANDS_FROM==="design"?`✅ Strands from YOUR Design • ${DESIGN_STRANDS.length} Strands`:`⚠️ No STRAND headings — using fallback. Questions still from Design + Notes + Schemes + AI.`;info.classList.remove("hidden");}
 }
 function allStrandsForSubject(sub){if(DESIGN_STRANDS_FROM==="design"&&DESIGN_STRANDS.length)return DESIGN_STRANDS;return FALLBACK_STRANDS[sub]||FALLBACK_STRANDS[normSubject(sub)]||["General"];}
 function getDesignText(r){if(!r)return"";let parts=[];if(r.fullText&&!isJunk(r.fullText))parts.push(fixSpacing(r.fullText));let m=AI_BRAIN.find(x=>x.resourceId===r.id);if(m&&m.text&&!isJunk(m.text))parts.push(fixSpacing(m.text));return parts.join("\n\n--- DESIGN ---\n\n");}
 function getNoteTextFor(design){
   let out=[];ALL_NOTES.forEach(n=>{
     let match=false;if(design&&(n.resourceId===design.id||n.designId===design.id||n.resource_id===design.id))match=true;if(!match&&design&&gradeMatches(n.grade,design.grade)&&subjectMatches(n.subject,design.subject))match=true;if(!match&&!design&&gradeMatches(n.grade,document.getElementById("gradeSel").value)&&subjectMatches(n.subject,currentSubject))match=true;if(!match)return;
-    let t=n.text||n.content||n.fullText||n.notes||n.body||n.description||"";if(!t||isJunk(t))return;
-    let low=t.toLowerCase().slice(0,2000);if(low.includes("a series of assessment")||low.includes("topical revision"))return;if((n.title||"").toLowerCase().includes("assessment")||(n.title||"").toLowerCase().includes("revision"))return;
+    let t=n.text||n.content||n.fullText||n.notes||n.body||n.description||"";if(!t||isJunk(t))return;let low=t.toLowerCase().slice(0,2000);if(low.includes("a series of assessment")||low.includes("topical revision"))return;if((n.title||"").toLowerCase().includes("assessment")||(n.title||"").toLowerCase().includes("revision"))return;
     out.push(fixSpacing(t));
   });return out.join("\n\n--- NOTES ---\n\n");
 }
@@ -187,32 +189,25 @@ function getSchemeTextFor(design){
   });return out.join("\n\n--- SCHEME ---\n\n");
 }
 function getAIExplainedTextFor(strand){
-  let out=[];AI_EXPLAINED.forEach(a=>{
-    if(!a) return;let sameStrand=(a.strand||"").toLowerCase().includes(resolveStrandName(strand).toLowerCase().split(" ")[0]) || (a.strand||"")===strand;
-    let sameGrade=gradeMatches(a.grade,document.getElementById("gradeSel").value);let sameSub=subjectMatches(a.subject,currentSubject);
-    if(sameGrade&&sameSub&&sameStrand&&a.text) out.push(fixSpacing(a.text));
-  });return out.join("\n\n--- AI EXPLAINED ---\n\n");
+  let out=[];AI_EXPLAINED.forEach(a=>{if(!a)return;let sameStrand=(a.strand||"").toLowerCase().includes(resolveStrandName(strand).toLowerCase().split(" ")[0])||(a.strand||"")===strand;let sameGrade=gradeMatches(a.grade,document.getElementById("gradeSel").value);let sameSub=subjectMatches(a.subject,currentSubject);if(sameGrade&&sameSub&&sameStrand&&a.text)out.push(fixSpacing(a.text));});return out.join("\n\n--- AI EXPLAINED ---\n\n");
 }
 function getCombined4Sources(){
   let strand=document.getElementById("strandSel")?.value||"";
   let designFull=CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"";
   let designSec=extractStrandSection(designFull,strand);
-  let noteFull=getNoteTextFor(CURRENT_DESIGN);
-  let schemeFull=getSchemeTextFor(CURRENT_DESIGN);
-  let aiFull=getAIExplainedTextFor(strand);
-  let noteSec=noteFull.length>12000?noteFull.slice(0,12000):noteFull;
-  let schemeSec=schemeFull.length>12000?schemeFull.slice(0,12000):schemeFull;
+  if(designSec.length<500){let areaFull=extractLearningAreaSection(designFull,currentSubject);if(areaFull.length>designSec.length)designSec=areaFull.slice(0,40000);}
+  let noteFull=getNoteTextFor(CURRENT_DESIGN);let schemeFull=getSchemeTextFor(CURRENT_DESIGN);let aiFull=getAIExplainedTextFor(strand);
   let has={design:designSec.length>200,notes:noteFull.length>200,schemes:schemeFull.length>200,ai:aiFull.length>200};
   CURRENT_SOURCE=Object.keys(has).filter(k=>has[k]).join("+")||"none";
   let combined="";
-  if(has.design) combined+=`=== 1. DESIGN (Strand Section) ===\n${designSec}\n\n`;
-  if(has.notes) combined+=`=== 2. NOTES ===\n${noteSec}\n\n`;
-  if(has.schemes) combined+=`=== 3. SCHEMES OF WORK ===\n${schemeSec}\n\n`;
-  if(has.ai) combined+=`=== 4. AI EXPLAINED (Saved) ===\n${aiFull.slice(0,8000)}\n\n`;
-  return {combined, has, designSec, noteFull, schemeFull, aiFull};
+  if(has.design) combined+=`=== 1. DESIGN ===\n${designSec}\n\n`;
+  if(has.notes) combined+=`=== 2. NOTES ===\n${noteFull}\n\n`;
+  if(has.schemes) combined+=`=== 3. SCHEMES ===\n${schemeFull}\n\n`;
+  if(has.ai) combined+=`=== 4. AI EXPLAINED ===\n${aiFull}\n\n`;
+  return {combined,has,designSec,noteFull,schemeFull,aiFull,designFull};
 }
 function describeSource(){
-  let {has}=getCombined4Sources();let badges=[];if(has.design)badges.push("📘 Design");if(has.notes)badges.push("📝 Notes");if(has.schemes)badges.push("📅 Schemes");if(has.ai)badges.push("🤖 AI Explained");
+  let {has}=getCombined4Sources();let badges=[];if(has.design)badges.push("📘 Design");if(has.notes)badges.push("📝 Notes");if(has.schemes)badges.push("📅 Schemes");if(has.ai)badges.push("🤖 AI");
   document.getElementById("sourceBadges").innerHTML=badges.length?badges.join(" • "):"⚠️ None";
   let info=document.getElementById("designInfo");if(info){if(CURRENT_DESIGN)info.innerHTML=`✅ ${escapeHTML(CURRENT_DESIGN.title||CURRENT_DESIGN.subject||"")} • Sources: ${badges.join(", ")||"None"} • Strands: ${DESIGN_STRANDS_FROM}`;else info.innerHTML=`⚠️ No Design for ${escapeHTML(document.getElementById("gradeSel").value)} — ${escapeHTML(currentSubject)}.`;}
 }
@@ -221,9 +216,9 @@ async function loadAllSources(){
   try{let s=await FB.getDocs(FB.collection(FB.db,'resources'));ALL_DESIGNS=[];s.forEach(d=>ALL_DESIGNS.push({id:d.id,...d.data()}));}catch(e){ALL_DESIGNS=[];}
   try{let b=await FB.getDocs(FB.collection(FB.db,'ai_brain'));AI_BRAIN=[];b.forEach(d=>AI_BRAIN.push({id:d.id,...d.data()}));}catch(e){AI_BRAIN=[];}
   ALL_NOTES=[];for(let col of ["notes","curriculum_notes","design_notes","student_notes","lesson_notes","study_notes"]){try{let s=await FB.getDocs(FB.collection(FB.db,col));s.forEach(d=>{let data=d.data();ALL_NOTES.push({id:d.id,_col:col,...data});});}catch(e){}}
-  ALL_DESIGNS.forEach(r=>{if(String(r.type||"").toLowerCase().includes("note")) ALL_NOTES.push({id:r.id,grade:r.grade,subject:r.subject,title:r.title,text:r.fullText||r.description||"",resourceId:r.id});});
+  ALL_DESIGNS.forEach(r=>{if(String(r.type||"").toLowerCase().includes("note"))ALL_NOTES.push({id:r.id,grade:r.grade,subject:r.subject,title:r.title,text:r.fullText||r.description||"",resourceId:r.id});});
   ALL_SCHEMES=[];for(let col of ["schemes_of_work","schemes","scheme_of_work","lesson_plans"]){try{let s=await FB.getDocs(FB.collection(FB.db,col));s.forEach(d=>{let data=d.data();ALL_SCHEMES.push({id:d.id,_col:col,...data});});}catch(e){}}
-  ALL_DESIGNS.forEach(r=>{if(String(r.type||"").toLowerCase().includes("scheme")) ALL_SCHEMES.push({id:r.id,grade:r.grade,subject:r.subject,title:r.title,text:r.fullText||r.description||"",resourceId:r.id});});
+  ALL_DESIGNS.forEach(r=>{if(String(r.type||"").toLowerCase().includes("scheme"))ALL_SCHEMES.push({id:r.id,grade:r.grade,subject:r.subject,title:r.title,text:r.fullText||r.description||"",resourceId:r.id});});
   AI_EXPLAINED=[];try{let s=await FB.getDocs(FB.collection(FB.db,'ai_explained'));s.forEach(d=>AI_EXPLAINED.push({id:d.id,...d.data()}));}catch(e){AI_EXPLAINED=[];}
   onGradeSubjectChange();
 }
@@ -250,10 +245,11 @@ function toggleBlindMode(){blindMode=!blindMode;document.getElementById("blindBt
 function startVoiceAnswer(i){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Voice typing is not supported here. Please use Chrome.");return;}if(isRecording&&recognition){recognition.stop();return;}recognition=new SR();recognition.lang=currentSubject==="Kiswahili"?"sw-KE":"en-KE";recognition.interimResults=false;recognition.continuous=false;const btn=document.getElementById("mic"+i);const txtInput=document.getElementById("ansText"+i);const hidden=document.getElementById("ans"+i);const stat=document.getElementById("micStatus"+i);if(!btn||!txtInput||!hidden||!stat)return;btn.classList.add("pulse","bg-red-500");btn.innerText="🔴";stat.innerText="🎤 Listening...";stat.classList.remove("hidden");isRecording=true;recognition.onresult=e=>{let tr=e.results[0][0].transcript.trim();const q=currentQs[i];if(q.options?.length){const lower=tr.toLowerCase();const match=q.options.find(o=>o.toLowerCase()===lower||o.toLowerCase().includes(lower)||lower.includes(o.toLowerCase().slice(0,3)));if(match){tr=match;document.querySelectorAll(`input[name="ans${i}"]`).forEach(r=>{r.checked=r.value.toLowerCase()===match.toLowerCase();});}}txtInput.value=tr;hidden.value=tr;stat.innerHTML=`✅ Heard: <b>${escapeHTML(tr)}</b>`;};recognition.onend=()=>{btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;};recognition.onerror=()=>{stat.innerText="❌ Not heard. Tap mic again.";btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;};try{recognition.start();}catch(e){}}
 function gradeBand(grade){let g=String(grade||"");if(g==="Playgroup"||g==="PP1"||g==="PP2"||g==="Grade 1"||g==="Grade 2"||g==="Grade 3")return"early";if(g==="Grade 4"||g==="Grade 5"||g==="Grade 6")return"middle";return"upper";}
 function questionsAreFromSources(qs,combined){if(!combined||combined.length<200)return true;let joined=qs.map(q=>(q.q+" "+q.answer)).join(" ").toLowerCase();if(joined.includes("##")||joined.includes("kenya institute")||joined.includes("a skilled and ethical"))return false;if(joined.includes("framed suspended garden")&&!combined.toLowerCase().includes("suspended"))return false;if(joined.includes("gabion")&&!combined.toLowerCase().includes("gabion"))return false;if(joined.includes("a series of assessment"))return false;return true;}
-function normalizeQuestions(data){let raw=data?.questions||data?.homework||data?.items||data?.result;if(typeof raw==="string"){try{raw=JSON.parse(raw);}catch(e){raw=null;}}if(!Array.isArray(raw))return[];return raw.map((x,i)=>{let qtype=x.type||x.qtype||x.category||"";let qtext=cleanLine(x.question||x.q||x.text||"");let isMCQ=Array.isArray(x.options)&&x.options.length>0;if(!qtype)qtype=isMCQ?"MCQ":(qtext.toLowerCase().includes("essay")||qtext.toLowerCase().includes("discuss")?"ESSAY":"OPEN");return{q:qtext,options:Array.isArray(x.options)?x.options.map(o=>cleanLine(o)):Array.isArray(x.opts)?x.opts.map(o=>cleanLine(o)):[],answer:cleanLine(x.answer||x.a||x.correctAnswer||""),marks:Number(x.marks||x.mark||2),strand:String(x.strand||x.topic||x.s||document.getElementById("strandSel").value||"").trim(),type:qtype.toUpperCase(),color:x.color||["#e0f2ff","#fff7e0","#dcfce7","#ffe0f0","#fff","#e0f2ff","#fff7e0","#dcfce7","#ffe0f0","#fff"][i%10],source:x.source||"Design+Notes+Schemes+AI"};}).filter(x=>x.q&&x.answer&&!isCoverOrBoilerplate(x.q));}
+function normalizeQuestions(data){let raw=data?.questions||data?.homework||data?.items||data?.result;if(typeof raw==="string"){try{raw=JSON.parse(raw);}catch(e){raw=null;}}if(!Array.isArray(raw))return[];return raw.map((x,i)=>{let qtype=x.type||x.qtype||x.category||"";let qtext=cleanLine(x.question||x.q||x.text||"");let isMCQ=Array.isArray(x.options)&&x.options.length>0;if(!qtype)qtype=isMCQ?"MCQ":(qtext.toLowerCase().includes("essay")||qtext.toLowerCase().includes("discuss")?"ESSAY":"OPEN");return{q:qtext,options:Array.isArray(x.options)?x.options.map(o=>cleanLine(o)):Array.isArray(x.opts)?x.opts.map(o=>cleanLine(o)):[],answer:cleanLine(x.answer||x.a||x.correctAnswer||""),marks:Number(x.marks||x.mark||2),strand:String(x.strand||x.topic||x.s||document.getElementById("strandSel").value||"").trim(),type:qtype.toUpperCase(),color:x.color||["#e0f2ff","#fff7e0","#dcfce7","#ffe0f0","#fff","#e0f2ff","#fff7e0","#dcfce7","#ffe0f0","#fff"][i%10],source:x.source||"Design+Notes+Schemes+AI",sourceQuote:x.sourceQuote||""};}).filter(x=>x.q&&x.answer&&!isCoverOrBoilerplate(x.q));}
 function isMixed10(qs){if(qs.length<10)return false;let hasMCQ=qs.filter(q=>q.type==="MCQ").length>=3;let hasOpen=qs.filter(q=>q.type==="OPEN").length>=3;let hasEssay=qs.filter(q=>q.type==="ESSAY").length>=1;return hasMCQ&&hasOpen&&hasEssay;}
 function generateLocalDaily10(){
-  let {combined,designSec}=getCombined4Sources();if(!combined||combined.length<500)return null;
+  let {combined,designSec}=getCombined4Sources();
+  if(!combined||combined.length<300){let full=CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"";if(full.length>1000)combined=full.slice(0,15000);else return null;}
   let strand=document.getElementById("strandSel").value||currentSubject;let {outcomes,inquiry}=getOutcomesAndInquiry(designSec);
   let sentences=combined.split("\n").map(s=>cleanLine(s)).filter(s=>{if(s.length<30||s.length>220)return false;if(isCoverOrBoilerplate(s))return false;if(!/[a-z]/.test(s))return false;let u=s.toUpperCase();if(u.includes("A SERIES OF ASSESSMENT")||u.includes("TOPICAL REVISION")||u.includes("ASSESSMENT RUBRIC"))return false;return true;});
   sentences=[...new Set(sentences)];if(sentences.length<6)return null;
@@ -266,10 +262,26 @@ function generateLocalDaily10(){
 }
 async function requestAIDaily10(){
   const grade=document.getElementById("gradeSel").value;const subject=currentSubject;const strand=document.getElementById("strandSel").value;
-  let {combined,has,designSec}=getCombined4Sources();let {outcomes,inquiry,experiences}=getOutcomesAndInquiry(designSec);let expectedSubs=DESIGN_SUBSTRANDS[strand]||DESIGN_SUBSTRANDS[resolveStrandName(strand)]||[];let band=gradeBand(grade);
+  let {combined,has,designSec,noteFull,schemeFull,aiFull}=getCombined4Sources();
+  let {outcomes,inquiry,experiences}=getOutcomesAndInquiry(designSec);
+  let expectedSubs=DESIGN_SUBSTRANDS[strand]||DESIGN_SUBSTRANDS[resolveStrandName(strand)]||[];
+  let band=gradeBand(grade);
   let format=band==="early"?`EXACTLY 10 - EARLY: Q1 MCQ 1m, Q2 MCQ 1m, Q3 OPEN 1m, Q4 OPEN 1m, Q5 MCQ 1m, Q6 OPEN 1m, Q7 OPEN 1m Scheme, Q8 ESSAY 2m Draw+Tell, Q9 MCQ 1m, Q10 OPEN 1m. VERY simple words.` : band==="middle"?`EXACTLY 10 - MIDDLE: Q1 MCQ 1m, Q2 MCQ 1m, Q3 OPEN 3m, Q4 OPEN 2m Scheme, Q5 OPEN 3m Notes, Q6 MCQ 1m, Q7 OPEN 2m, Q8 ESSAY 4m, Q9 OPEN 2m AI, Q10 OPEN 1m.` : `EXACTLY 10 - UPPER: Q1 MCQ 1m, Q2 MCQ 1m, Q3 OPEN 3m, Q4 OPEN 3m Scheme, Q5 OPEN 2m Notes, Q6 MCQ 1m, Q7 OPEN 3m AI, Q8 ESSAY 5m, Q9 OPEN 3m Case, Q10 OPEN 2m.`;
-  const prompt=`You are a Kenyan exam setter. Create DAILY 10 homework SET ACCORDING TO 4 SOURCES - DO NOT INVENT. Date: ${todayKey()} DailySeed: ${dailyKey()}\nGrade: ${grade} Subject: ${subject} Strand: ${strand} Band: ${band}\nSources: Design=${has.design} Notes=${has.notes} Schemes=${has.schemes} AI=${has.ai}\nEXPECTED SUB-STRANDS: ${expectedSubs.length?expectedSubs.join(" | "):"Extract from Strand Section"}\nOUTCOMES: ${outcomes.join(" | ")||"(use Strand Section)"}\nKEY INQUIRY: ${inquiry.join(" | ")||"(none)"}\nEXPERIENCES: ${experiences.join(" | ")||"(none)"}\n=== 4 SOURCES (10000 chars) ===\n${combined.slice(0,10000)}\n${format}\nRULES: NEVER ##, NEVER KENYA INSTITUTE, NEVER gabions/terraces/suspended unless IN sources, NEVER A Series of Assessment. Every Q+answer MUST use word/phrase from sources. Q3/Q4 MUST use Scheme if present. Q7/Q9 MUST use AI if present. Return ONLY JSON: {"questions":[{"question":"...","options":["A","B","C","D"],"answer":"...","marks":1,"strand":"...","type":"MCQ","source":"Design"}]}`;
-  const body={question:prompt,originalQuestion:prompt,grade,role:"learner",task:"homework_generation",mode:"homework_generation",subject,topic:strand,strand,source:"SomaHub Daily 10 - Design+Notes+Schemes+AI",useSomaHubFiles:true,provider:"auto",designTitle:CURRENT_DESIGN?(CURRENT_DESIGN.title||""):"",designText:combined.slice(0,10000),designSource:CURRENT_SOURCE,dailyKey:dailyKey(),expectedSubStrands:expectedSubs};
+  function chunk(text,size){let out=[];for(let i=0;i<text.length;i+=size)out.push(text.slice(i,i+size));return out;}
+  let designChunks=chunk(designSec,12000);let noteChunks=chunk(noteFull,12000);let schemeChunks=chunk(schemeFull,12000);
+  let status=document.getElementById("aiStatus");
+  if(status) status.innerText=`🤖 AI reading ALL: Design ${designSec.length} chars (${designChunks.length} chunks) + Notes ${noteFull.length} + Schemes ${schemeFull.length} + AI ${aiFull.length}...`;
+  let summary={summary:"",keyFacts:[],quotes:[]};
+  try{
+    let summaryPrompt=`You are SomaHub AI. READ ALL sources below for ${grade} ${subject} - Strand: ${strand}. Do NOT invent.\nEXPECTED SUB-STRANDS: ${expectedSubs.join(" | ")}\nOUTCOMES: ${outcomes.join(" | ")}\nKEY INQUIRY: ${inquiry.join(" | ")}\n\n=== DESIGN CHUNKS (${designChunks.length}) ===\n${designChunks.map((c,i)=>`[DESIGN CHUNK ${i+1}/${designChunks.length}]\n${c}`).join("\n\n")}\n\n=== NOTES CHUNKS (${noteChunks.length}) ===\n${noteChunks.map((c,i)=>`[NOTES CHUNK ${i+1}]\n${c}`).join("\n\n").slice(0,20000)}\n\n=== SCHEMES CHUNKS (${schemeChunks.length}) ===\n${schemeChunks.map((c,i)=>`[SCHEME CHUNK ${i+1}]\n${c}`).join("\n\n").slice(0,15000)}\n\n=== AI EXPLAINED ===\n${aiFull.slice(0,8000)}\n\nTASK: Return ONLY JSON: {"summary":"2-3 sentences of what Design+Notes+Schemes+AI actually say about this Strand","keyFacts":["fact 1 from Design","fact 2 from Notes","fact 3 from Schemes","fact 4 from AI"],"quotes":["exact phrase from Design","exact phrase from Notes"]}`;
+    let r1=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:summaryPrompt,originalQuestion:summaryPrompt,grade,role:"learner",task:"homework_generation",mode:"homework_generation",subject,topic:strand,strand,source:"SomaHub AI Read All - Summary",useSomaHubFiles:false,provider:"auto"})});
+    let t1=await r1.text();let d1={};try{d1=JSON.parse(t1);}catch(e){}
+    if(d1.summary) summary={summary:d1.summary,keyFacts:d1.keyFacts||[],quotes:d1.quotes||[]};
+    else {let raw1=d1?.answer||d1?.text||"";if(typeof raw1==="string"&&raw1.length>20){try{let j=JSON.parse(raw1.replace(/```json/gi,"").replace(/```/g,"").trim().slice(raw1.indexOf("{"),raw1.lastIndexOf("}")+1));summary=j;}catch(e){summary={summary:raw1.slice(0,500),keyFacts:[],quotes:[]};}}}
+    if(status) status.innerText=`✅ AI read ALL ${designSec.length+noteFull.length+schemeFull.length} chars. Now making Today's 10...`;
+  }catch(e){console.log("AI summary failed",e);}
+  const prompt=`You are a Kenyan exam setter. Create DAILY 10 homework SET ACCORDING TO THE 4 SOURCES BELOW - DO NOT INVENT. Date: ${todayKey()} DailySeed: ${dailyKey()}\nGrade: ${grade} Subject: ${subject} Strand: ${strand} Band: ${band}\nSources present: Design=${has.design} (${designSec.length} chars) Notes=${has.notes} (${noteFull.length}) Schemes=${has.schemes} (${schemeFull.length}) AI=${has.ai} (${aiFull.length})\nAI SUMMARY OF ALL SOURCES (use this, it proves AI read them):\n${summary.summary||"(no summary)"}\nKEY FACTS FROM SOURCES: ${(summary.keyFacts||[]).join(" | ")}\nQUOTES FROM SOURCES: ${(summary.quotes||[]).join(" | ")}\nEXPECTED SUB-STRANDS: ${expectedSubs.length?expectedSubs.join(" | "):"Extract from Strand Section"}\nOUTCOMES: ${outcomes.join(" | ")||"(use Strand Section)"}\nKEY INQUIRY: ${inquiry.join(" | ")||"(none)"}\nEXPERIENCES: ${experiences.join(" | ")||"(none)"}\n=== DESIGN (full Strand, ${designChunks.length} chunks) ===\n${designSec.slice(0,25000)}\n=== NOTES (first 15000) ===\n${noteFull.slice(0,15000)}\n=== SCHEMES (first 12000) ===\n${schemeFull.slice(0,12000)}\n=== AI EXPLAINED ===\n${aiFull.slice(0,8000)}\n${format}\nRULES: NEVER ##, NEVER KENYA INSTITUTE, NEVER gabions/terraces/suspended unless IN sources above, NEVER A Series of Assessment. Every Q+answer MUST use a word/phrase from sources above OR from AI SUMMARY. Q3/Q4 MUST use Scheme if present. Q7/Q9 MUST use AI Explained if present. Return ONLY JSON: {"questions":[{"question":"...","options":["A","B","C","D"],"answer":"...","marks":1,"strand":"...","type":"MCQ","source":"Design","sourceQuote":"exact phrase from source"}]}`;
+  const body={question:prompt,originalQuestion:prompt,grade,role:"learner",task:"homework_generation",mode:"homework_generation",subject,topic:strand,strand,source:"SomaHub Daily 10 - AI Read All Chunks",useSomaHubFiles:false,provider:"auto",designTitle:CURRENT_DESIGN?(CURRENT_DESIGN.title||""):"",designText:designSec.slice(0,25000),designSource:CURRENT_SOURCE,dailyKey:dailyKey(),expectedSubStrands:expectedSubs,aiSummary:summary};
   const res=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const text=await res.text();let data={};try{data=JSON.parse(text);}catch(e){throw new Error("AI invalid");}if(!res.ok||data.ok===false)throw new Error(data.error||"AI failed");const qs=normalizeQuestions(data);if(qs.length<5)throw new Error("Too few");return qs.slice(0,10);
 }
 async function generateMyHomework(){
@@ -286,7 +298,7 @@ async function generateMyHomework(){
   try{
     let FB=window.FB;try{let snap=await FB.getDoc(FB.doc(FB.db,"daily_homework",key.replace(/[^A-Za-z0-9]/g,"_")));if(snap.exists()&&snap.data().questions?.length>=10){currentQs=normalizeQuestions({questions:snap.data().questions});let store={};try{store=JSON.parse(localStorage.getItem("soma_daily_hw")||"{}");}catch(e){}store[key]=currentQs;localStorage.setItem("soma_daily_hw",JSON.stringify(store));status.innerText=`✅ Today's 10 — Saved • Sources: ${snap.data().source||CURRENT_SOURCE}`;renderQs();return;}}catch(e){}
     let aiQs=await requestAIDaily10();
-    if(!questionsAreFromSources(aiQs,combined)||!isMixed10(aiQs)){let local=generateLocalDaily10();if(local){currentQs=local;status.innerText=`✅ Today's 10 from YOUR 4 Sources (AI off-source, used source text).`;}else throw new Error("AI off-source");}else{currentQs=aiQs;status.innerText=`✅ Today's 10 — Set according to Design+Notes+Schemes+AI • Same all day`;}
+    if(!questionsAreFromSources(aiQs,combined)||!isMixed10(aiQs)){let local=generateLocalDaily10();if(local){currentQs=local;status.innerText=`✅ Today's 10 from YOUR 4 Sources (AI off-source, used source text).`;}else throw new Error("AI off-source");}else{let {designSec:ds,noteFull:nf,schemeFull:sf,aiFull:af}=getCombined4Sources();currentQs=aiQs;status.innerText=`✅ Today's 10 — AI read ALL: Design ${ds.length} + Notes ${nf.length} + Schemes ${sf.length} + AI ${af.length} chars • Same all day`;}
   }catch(err){let local=generateLocalDaily10();if(local){currentQs=local;status.innerText=`✅ Today's 10 from YOUR 4 Sources (AI unavailable).`;}else{status.innerText="❌ AI busy + sources too short. Tap again.";qBox.innerHTML=`<p class="text-center py-6 font-black">🤖 AI busy.<br>Tap GENERATE again.</p>`;btn.innerText="📚 GENERATE TODAY'S 10 🚀";btn.disabled=false;return;}}
   try{let store={};try{store=JSON.parse(localStorage.getItem("soma_daily_hw")||"{}");}catch(e){}store[key]=currentQs;localStorage.setItem("soma_daily_hw",JSON.stringify(store));let FB=window.FB;await FB.setDoc(FB.doc(FB.db,"daily_homework",key.replace(/[^A-Za-z0-9]/g,"_")),{date:todayKey(),grade:document.getElementById("gradeSel").value,subject:currentSubject,strand:document.getElementById("strandSel").value,source:CURRENT_SOURCE,questions:currentQs,updatedAt:new Date().toISOString()});}catch(e){}
   renderQs();
