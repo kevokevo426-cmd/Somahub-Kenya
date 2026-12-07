@@ -1,134 +1,276 @@
 <!DOCTYPE html>
 <html><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Teachers - SomaHub - Full File</title>
+<title>Student - SomaHub - Learner Dashboard</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 body{font-family:'Nunito',sans-serif;background:#f6f6f7}
-@keyframes m{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}.marquee{animation:m 22s linear infinite}
-.note-card{background:#fff;border:2.5px solid #000;border-radius:16px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;height:58px;box-shadow:2px 2px 0 0 #000;margin-bottom:6px}
-.bubble{padding:10px 12px;border-radius:14px;border:2.5px solid #000;margin:8px 0;font-size:11px;line-height:1.6}
+@keyframes m{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}.marquee{animation:m 25s linear infinite}
+.bubble{padding:10px 12px;border-radius:14px;border:2.5px solid #000;margin:8px 0;font-size:11.5px;line-height:1.7;white-space:normal}
 .card{border:3px solid #000;border-radius:16px;padding:12px;box-shadow:4px 4px 0 0 #000;background:#fff}
+.knec-green{background:#dcfce7;border-left:6px solid #22c55e}
+.knec-yellow{background:#fef08a;border-left:6px solid #ffcc1a}
+.knec-blue{background:#e0f2ff;border-left:6px solid #4a86ff}
+.knec-red{background:#fee2e2;border-left:6px solid #ef4444}
+.knec-teal{background:#ccfbf1;border-left:6px solid #2ac5a0}
+.knec-purple{background:#f3e8ff;border-left:6px solid #a855f7}
+.knec-gold{background:linear-gradient(135deg,#fff7e0,#ffcc1a);border:3px solid #000}
 </style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, increment, collection, getDocs, query, where, orderBy, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyA93BNes3AmFyxIEgjSbvbIWqLyorLsuj8",authDomain:"somahubkenya-9e458.firebaseapp.com",projectId:"somahubkenya-9e458",storageBucket:"somahubkenya-9e458.firebasestorage.app",messagingSenderId:"615579085715",appId:"1:615579085715:web:28fca37ba498324bb49666"};
+const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,updateDoc,increment,collection,getDocs,query,where,orderBy,onAuthStateChanged,signOut,setDoc};
+</script>
 </head>
-<body class="max-w-[420px] mx-auto bg-[#f6f6f7]">
+<body class="flex justify-center"><div class="w-full max-w-[460px] bg-[#f6f6f7] min-h-screen pb-12">
+<div class="h-2 flex"><div class="flex-1 bg-[#ff8a2a]"></div><div class="flex-1 bg-[#2ac5a0]"></div><div class="flex-1 bg-[#4a86ff]"></div><div class="flex-1 bg-[#ffcc1a]"></div></div>
 
-<!-- HEADER Welcome -->
-<div class="bg-white p-3 flex justify-between items-center border-b-2 border-black">
-  <div class="flex items-center gap-2">
-    <div class="w-10 h-10 rounded-full bg-white border-2 border-black flex items-center justify-center font-black text-green-600">SH</div>
-    <div>
-      <div class="font-black text-[16px] leading-none">Welcome, Mwalimu! 👩‍🏫</div>
-      <div class="text-[12px] font-bold text-gray-600">Alex mbugua • Grade 7,8,9</div>
-    </div>
-  </div>
-  <div class="bg-yellow-400 border-2 border-black rounded-full px-3 py-1 font-black text-[12px] shadow-[2px_2px_0_0_#000]">SHKET00103</div>
+<!-- STUDENT HEADER -->
+<div class="bg-white border-b-2 border-black sticky top-0 z-40">
+<div class="p-3 flex items-center gap-2">
+<a href="index.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px]">← Home</a>
+<div class="w-10 h-10 rounded-full border-2 border-black bg-[#4a86ff] flex items-center justify-center overflow-hidden"><img src="logo.png" class="w-full h-full object-cover" onerror="this.style.display='none'"></div>
+<div class="flex-1"><p class="font-black text-[14px] leading-none">Hi, <span id="firstName">Learner</span>! 🎒</p><p class="text-[10px] font-bold text-gray-600"><span id="gradeShow">Grade 6</span> • <span id="todayDate">Mon 28 Sept</span></p><p class="text-[8px] font-black opacity-60">Learner Dashboard • Composition Maker + Clean Version</p></div>
+<div class="bg-black text-white border-2 border-black px-3 py-1 rounded-full"><p id="indexShow" class="font-black text-[10px]">SHKE...</p></div>
+</div>
+<div class="bg-black text-white overflow-hidden whitespace-nowrap border-y-2 border-black h-8 flex items-center"><div class="marquee flex gap-8 text-[10px] font-black"><span>✨ NEW: Auto Clean Version - PP1 to Grade 9 - Full of Expressions!</span><span>📚 KNEC 20/20 Style</span><span>🎁 Refer & Earn • Mark Essay • Exam Marker •</span></div></div>
 </div>
 
-<div class="bg-black text-white text-[11px] py-1 overflow-hidden"><div class="marquee whitespace-nowrap">🚀 SomaHub CBC • Schemes • Lesson Plans • Exams • Marking Tools • Refer & Earn • Tuition Jobs Available • </div></div>
+<div class="p-3 space-y-3">
 
-<!-- Quick Access -->
-<div class="p-3">
-  <div class="font-black text-[18px] mb-3 flex items-center gap-2">🚀 Quick Access - Full Tools</div>
-  <div class="grid grid-cols-2 gap-3">
-    
-    <a href="/notes.html" class="card">
-      <div class="font-black text-[14px]">📚 Notes</div>
-      <div class="text-[11px] text-gray-500 font-bold">PP1-G9</div>
-    </a>
-    
-    <a href="/exam.html" class="card">
-      <div class="font-black text-[14px]">📝 Exams</div>
-      <div class="text-[11px] text-gray-500 font-bold">Weekly/Monthly</div>
-    </a>
-    
-    <a href="/homework.html" class="card">
-      <div class="font-black text-[14px]">📓 Homework</div>
-      <div class="text-[11px] text-gray-500 font-bold">Daily 10 Marks</div>
-    </a>
-
-    <!-- REPLACED TEACHER TOOLS WITH 2 NEW TOOLS -->
-    <a href="/mark.essay.html" class="card bg-pink-100">
-      <div class="font-black text-[14px]">📝 Mark Essay</div>
-      <div class="text-[11px] text-gray-500 font-bold">Insha • Composition • KNEC</div>
-    </a>
-
-    <a href="/exam.marker.html" class="card bg-blue-100">
-      <div class="font-black text-[14px]">📊 Exam Marker</div>
-      <div class="text-[11px] text-gray-500 font-bold">Auto • Photo OK • CBC</div>
-    </a>
-
-    <a href="/schemes.html" class="card bg-blue-50">
-      <div class="font-black text-[14px]">📘 Schemes</div>
-      <div class="text-[11px] text-gray-500 font-bold">KICD Aligned</div>
-    </a>
-
-    <a href="/lesson-plan.html" class="card bg-yellow-50">
-      <div class="font-black text-[14px]">📄 Lesson Plan</div>
-      <div class="text-[11px] text-gray-500 font-bold">CBC Ready</div>
-    </a>
-
-    <a href="/curriculum-designs.html" class="card bg-pink-100">
-      <div class="font-black text-[14px]">📖 Designs</div>
-      <div class="text-[11px] text-gray-500 font-bold">Curriculum</div>
-    </a>
-
-    <a href="/ai-assistant.html" class="card bg-green-100">
-      <div class="font-black text-[14px]">🤖 AI Assistant</div>
-      <div class="text-[11px] text-gray-500 font-bold">Ask Anything</div>
-    </a>
-
-  </div>
-
-  <!-- Grade 7 Notes -->
-  <div class="card mt-4 flex justify-between items-center">
-    <div>
-      <div class="font-black text-[13px]">Grade 7 Notes - Maths Fractions</div>
-      <div class="text-[11px] text-gray-500 font-bold">Grade 7 • notes</div>
-    </div>
-    <a href="/notes.html" class="bg-black text-white px-5 py-2 rounded-full font-black text-[12px]">Open</a>
-  </div>
-
-  <!-- Referrals -->
-  <div class="card mt-4">
-    <div class="flex justify-between items-center mb-3">
-      <div class="font-black text-[14px]">🎁 Referrals</div>
-      <div class="bg-black text-white px-3 py-1 rounded-full text-[11px] font-black">0 pts</div>
-    </div>
-    <div class="grid grid-cols-2 gap-3 mb-3">
-      <div class="border-2 border-black rounded-xl p-2 bg-yellow-50">
-        <div class="text-[10px] font-black">YOUR CODE</div>
-        <div class="font-black text-[14px]">SHKET00103</div>
-      </div>
-      <div class="border-2 border-black rounded-xl p-2 bg-blue-50">
-        <div class="text-[10px] font-black">BALANCE</div>
-        <div class="font-black text-[14px]">0 pts = 0 KES</div>
-      </div>
-    </div>
-    <div class="border-2 border-black rounded-full p-2 flex items-center gap-2 bg-white">
-      <div class="flex-1 text-[11px] font-bold truncate">https://somahub-kenya.vercel.app/registration.html?ref=SHKET00103</div>
-      <button onclick="navigator.clipboard.writeText('https://somahub-kenya.vercel.app/registration.html?ref=SHKET00103');alert('Copied!')" class="bg-black text-white px-3 py-1 rounded-full text-[11px] font-black">Copy</button>
-    </div>
-  </div>
-
-  <!-- Tuition & Bonus -->
-  <div class="grid grid-cols-2 gap-3 mt-4">
-    <a href="/dashboard.html" class="card bg-black text-white text-center">
-      <div class="font-black text-[13px]">📊 Dashboard / Wallet</div>
-      <div class="text-[10px] mt-1">View Earnings • Bonus</div>
-    </a>
-    <a href="/tuition.html" class="card bg-green-500 text-white text-center">
-      <div class="font-black text-[13px]">💰 Tuition Jobs</div>
-      <div class="text-[10px] mt-1">Apply Now • Paid</div>
-    </a>
-  </div>
-
-  <!-- Chat Button -->
-  <a href="/chat.html" class="fixed bottom-5 right-5 w-14 h-14 bg-green-500 border-3 border-black rounded-full flex items-center justify-center shadow-[3px_3px_0_0_#000]"><i class="fas fa-comment-dots text-white text-xl"></i></a>
-
-  <div class="text-center mt-8 text-[10px] font-bold text-gray-400 pb-20">SomaHub Kenya • Mwalimu Dashboard • SHKET00103</div>
+<!-- QUICK ACCESS -->
+<div class="font-black text-[16px]">🚀 Quick Access - Learner Tools</div>
+<div class="grid grid-cols-2 gap-3">
+  <a href="/notes.html" class="card"><div class="font-black text-[13px]">📚 Notes</div><div class="text-[10px] text-gray-500 font-bold">PP1-G9 • Read & Learn</div></a>
+  <a href="/exam.html" class="card"><div class="font-black text-[13px]">📝 Exams</div><div class="text-[10px] text-gray-500 font-bold">Practice Weekly</div></a>
+  <a href="/homework.html" class="card"><div class="font-black text-[13px]">📓 Homework</div><div class="text-[10px] text-gray-500 font-bold">Daily 10 Marks</div></a>
+  <a href="/mark.essay.html" class="card bg-pink-100"><div class="font-black text-[13px]">📝 Mark Essay</div><div class="text-[10px] text-gray-500 font-bold">Bold Mistake [Correction]</div></a>
+  <a href="/exam.marker.html" class="card bg-blue-100"><div class="font-black text-[13px]">📊 Exam Marker</div><div class="text-[10px] text-gray-500 font-bold">Check Your Answers</div></a>
+  <a href="#compMaker" class="card bg-purple-100"><div class="font-black text-[13px]">✍️ Composition Maker</div><div class="text-[10px] text-gray-500 font-bold">Clean Version 20/20</div></a>
+  <a href="/curriculum-designs.html" class="card bg-pink-100"><div class="font-black text-[13px]">📖 Designs</div><div class="text-[10px] text-gray-500 font-bold">Curriculum</div></a>
+  <a href="/ai.assistant.html" class="card bg-green-100"><div class="font-black text-[13px]">🤖 AI Assistant</div><div class="text-[10px] text-gray-500 font-bold">Ask Anything</div></a>
 </div>
 
+<!-- ✅ WALLET - UPDATED: 0718422377 / 1000 KES -->
+<div class="card !bg-[#fff7e0]">
+  <div class="flex justify-between items-center"><div class="font-black text-[14px]">💳 Wallet — Unlock SomaHub</div><span class="bg-black text-white px-2 py-1 rounded-full text-[10px] font-black">1000 KES / 3 Months</span></div>
+  <p class="text-[11px] font-bold mt-1">Till <b>0718422377</b> • <b>1000 KES / 3 Months</b> — Pay to unlock</p>
+  <div class="bg-white border-2 border-black rounded-xl p-2 mt-2 text-[11px] font-bold">
+    <p>Go to M-Pesa</p><p>Lipa na M-Pesa → Buy Goods</p>
+    <p class="font-black text-[15px]">0718422377</p><p>Amount: <b>1000 KES</b></p>
+    <button onclick="copyTill()" class="mt-1 bg-black text-white rounded-full px-3 py-1.5 font-black text-[11px]">📋 Copy Till</button>
+  </div>
+  <div class="grid grid-cols-2 gap-2 mt-2">
+    <a href="/wallet.html" class="bg-black text-white text-center rounded-full py-2.5 font-black text-[11px]">💳 Go to Wallet →</a>
+    <a href="https://wa.me/254718422377?text=Hi%20SomaHub%20Admin%2C%20I%20paid%201000%20KES" target="_blank" class="bg-[#2ac5a0] border-2 border-black text-center rounded-full py-2.5 font-black text-[11px]">💬 WhatsApp Admin</a>
+  </div>
+  <p class="text-[10px] font-bold mt-1 text-gray-600">Admin: 0718422377 • After paying, enter M-Pesa code in Wallet.</p>
+</div>
+
+<!-- ✅ MARKS + CALENDAR - ONLY HERE -->
+<div class="card !p-0 overflow-hidden">
+<div class="p-3 border-b-2 border-black flex justify-between items-center"><span class="font-black text-[13px]">📊 Marks • 📅 Calendar • 👨‍👩‍👧 Parent</span><span class="text-[10px] font-black bg-[#ffcc1a] border border-black rounded-full px-2 py-0.5">Parent Here</span></div>
+<div class="p-3 space-y-2">
+  <div class="flex gap-1.5">
+    <button onclick="setParentMode(false)" id="childModeBtn" class="flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]">🧒 Child</button>
+    <button onclick="openParentView()" id="parentModeBtn" class="flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]">👨‍👩‍👧 Parent View</button>
+  </div>
+  <div id="parentBox" class="hidden bg-[#fff7e0] border border-black rounded-lg p-2">
+    <p class="font-black text-[11px]">👨‍👩‍👧 Parent — Enter Child SHKE Code</p>
+    <div class="flex gap-1.5 mt-1"><input id="parentSHKE" placeholder="e.g. SHKE123" class="flex-1 border-2 border-black rounded-full px-3 py-1.5 font-black text-[12px]"><button onclick="loadParentChild()" class="bg-black text-white rounded-full px-3 py-1.5 font-black text-[11px]">View</button></div>
+    <p id="parentInfo" class="text-[10px] font-bold mt-1"></p>
+  </div>
+  <div class="bg-[#f1f5f9] border border-black rounded-lg p-2">
+    <p class="font-black text-[11px]">📊 Marks Per Learning Area — This Week</p>
+    <div id="areaMarks" class="mt-1 space-y-1 text-[11px] font-bold">⏳ Loading marks...</div>
+    <p class="text-[10px] font-bold mt-1">Total: <span id="weekTotal">-</span> • Done: <span id="weekDone">-</span> • Missed: <span id="weekMissed">-</span></p>
+  </div>
+  <div class="bg-white border border-black rounded-lg p-2">
+    <div class="flex justify-between items-center"><button onclick="changeCalMonth(-1)" class="bg-white border border-black rounded-full px-2 py-1 font-black text-[11px]">←</button><p id="calTitle" class="font-black text-[12px]"></p><button onclick="changeCalMonth(1)" class="bg-white border border-black rounded-full px-2 py-1 font-black text-[11px]">→</button></div>
+    <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-black mt-2"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div id="calGrid" class="grid grid-cols-7 gap-1 mt-1"></div>
+    <p class="text-[10px] font-bold mt-1">🟢 Done &nbsp; 🔴 Missed &nbsp; 🟡 Today &nbsp; ⚪ Future</p>
+    <div id="calDetail" class="mt-2 text-[11px] font-bold"></div>
+  </div>
+</div>
+</div>
+
+<!-- COMPOSITION MAKER PRO - STUDENT -->
+<div id="compMaker" class="bg-[#fffc8a] border-[2.5px] border-black rounded-[1.5rem] p-4 shadow-[4px_4px_0_0_#000]">
+<div class="flex justify-between items-center">
+<p class="font-black text-[14px]">✍️ Composition & Insha - Maker PRO</p>
+<span id="levelBadge" class="bg-black text-white px-2 py-1 rounded-full text-[7px] font-black">AUTO 3-LEVELS</span>
+</div>
+<p class="text-[9px] font-bold mt-2">Write → Get <span class="bg-white border border-black px-1 rounded">Marks</span> + <span class="bg-[#a855f7] text-white px-1 rounded">Clean Descriptive Version</span> + Teacher Comment</p>
+<div class="mt-3 bg-white border-2 border-black rounded-xl p-2 space-y-2">
+<div class="grid grid-cols-2 gap-2">
+<select id="compType" class="border-2 border-black rounded-full px-3 py-2 font-black text-[11px] bg-[#e0f2ff]">
+<option>Story Composition</option><option>Letter / Barua</option><option>Insha - Kiswahili</option><option>Diary</option><option>Descriptive - My Family / My Mother / My School</option><option>The Day I Will Never Forget</option>
+</select>
+<select id="compGrade" class="border-2 border-black rounded-full px-3 py-2 font-black text-[11px] bg-[#ffcc1a]">
+<option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option selected>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+</select>
+</div>
+<textarea id="compInput" placeholder="✍️ Andika hapa... Example: My mother is kind... / Siku ya shule... PP1: 5 lines, Grade 6: 150 words, Grade 9: 200 words" class="w-full border-2 border-black rounded-xl p-3 text-[12px] font-bold min-h-[130px]"></textarea>
+<div class="grid grid-cols-2 gap-2">
+<button onclick="document.getElementById('compPhoto').click()" class="bg-white border-2 border-black rounded-full py-3 font-black text-[10px] shadow-[2px_2px_0_0_#000]">📸 Photo</button>
+<button onclick="markComposition()" id="compBtn" class="bg-black text-white border-2 border-black rounded-full py-3 font-black text-[11px] shadow-[2px_2px_0_0_#000]">✨ Mark + Clean Version</button>
+</div>
+<input type="file" id="compPhoto" hidden accept="image/*" onchange="handleCompPhoto(this)">
+<div id="compPreview" class="hidden mt-2"><img id="compImg" class="rounded-lg max-h-[170px] mx-auto border-2 border-black"></div>
+<div id="compResult" class="hidden mt-3 bg-[#fffde7] border-2 border-black rounded-xl p-2"></div>
+<div id="compActions" class="hidden mt-2 grid grid-cols-2 gap-2">
+<button onclick="copyComp()" class="bg-white border-2 border-black rounded-full py-3 font-black text-[10px]">📋 COPY CLEAN</button>
+<button onclick="clearComp()" class="bg-black text-white border-2 border-black rounded-full py-3 font-black text-[10px]">✅ DONE</button>
+</div>
+</div>
+</div>
+
+<!-- EXAMPLES QUICK -->
+<div class="bg-white border-2 border-black rounded-xl p-3">
+<p class="font-black text-[11px]">📚 Example Clean Versions (Tap to Use):</p>
+<div class="grid grid-cols-3 gap-1.5 mt-2">
+<button onclick="loadExample('pp1')" class="bg-[#ff8a2a] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">PP1 Simple</button>
+<button onclick="loadExample('g6')" class="bg-[#2ac5a0] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">Grade 6 Medium</button>
+<button onclick="loadExample('g9')" class="bg-[#4a86ff] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">Grade 9 Advanced</button>
+</div>
+</div>
+
+<!-- STUDENT REFERRALS + WALLET -->
+<div class="card">
+  <div class="flex justify-between items-center mb-3"><div class="font-black text-[14px]">🎁 Referrals - Learner</div><div class="bg-black text-white px-3 py-1 rounded-full text-[11px] font-black">0 pts</div></div>
+  <div class="grid grid-cols-2 gap-3 mb-3">
+    <div class="border-2 border-black rounded-xl p-2 bg-yellow-50"><div class="text-[10px] font-black">YOUR CODE</div><div class="font-black text-[14px]" id="refCode">SHKE...</div></div>
+    <div class="border-2 border-black rounded-xl p-2 bg-blue-50"><div class="text-[10px] font-black">BALANCE</div><div class="font-black text-[14px]">0 pts = 0 KES</div></div>
+  </div>
+  <div class="border-2 border-black rounded-full p-2 flex items-center gap-2 bg-white">
+    <div class="flex-1 text-[11px] font-bold truncate" id="refLink">https://somahub-kenya.vercel.app/registration.html?ref=SHKE</div>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('refLink').innerText);alert('Copied!')" class="bg-black text-white px-3 py-1 rounded-full text-[11px] font-black">Copy</button>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 gap-3">
+  <a href="/wallet.html" class="card bg-black text-white text-center"><div class="font-black text-[13px]">📊 My Dashboard / Wallet</div><div class="text-[10px] mt-1">1000 KES / 3 Months • Till 0718422377</div></a>
+  <a href="/care-chat.html" class="card bg-green-500 text-white text-center"><div class="font-black text-[13px]">💬 Chat</div><div class="text-[10px] mt-1">Ask Teacher • Help • Admin 0718422377</div></a>
+</div>
+
+<div class="grid grid-cols-2 gap-3">
+  <a href="index.html" class="card bg-[#ffcc1a] text-center"><div class="font-black text-[13px]">🏠 Home</div><div class="text-[10px] mt-1">Back to Home Page</div></a>
+  <a href="/homework.html" class="card text-center"><div class="font-black text-[13px]">📓 Today's 10</div><div class="text-[10px] mt-1">All 10 at once</div></a>
+</div>
+
+</div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-black text-white px-6 py-3 rounded-full border-2 border-black font-black text-[12px] z-[9999] shadow-[4px_4px_0_0_#000]">✅ Done</div>
+
+<script>
+const ADMIN_PHONE = "0718422377";
+const TILL_NUMBER = "0718422377";
+const PRICE_KES = 1000;
+const PRICE_LABEL = "1000 KES / 3 Months";
+let CURRENT_USER_ID="guest", currentSHKE="SHKE", PARENT_MODE=false, PARENT_CHILD_SHKE="", ALL_SCORES=[], CAL_VIEW=new Date(); CAL_VIEW.setDate(1);
+function copyTill(){navigator.clipboard.writeText(TILL_NUMBER).then(()=>alert("Till copied: "+TILL_NUMBER+" • Amount: "+PRICE_LABEL));}
+function showToast(m){ let t=document.getElementById('toast'); t.innerText=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2600); }
+function calcMissedDays(){let missed=[];let today=new Date();today.setHours(0,0,0,0);for(let i=1;i<=30;i++){let d=new Date(today);d.setDate(d.getDate()-i);if(d.getDay()===0||d.getDay()===6)continue;let key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;let has=ALL_SCORES.some(s=>s.dateKey===key);if(!has)missed.push(key);}return missed;}
+function renderAreaMarks(){let box=document.getElementById("areaMarks");if(!box)return;let by={};ALL_SCORES.forEach(s=>{if(!by[s.subject])by[s.subject]={done:0,score:0,total:0};by[s.subject].done++;by[s.subject].score+=s.score;by[s.subject].total+=s.total;});if(!Object.keys(by).length){box.innerHTML=`<p>No marks yet. Do Today's 10.</p>`;document.getElementById("weekTotal").innerText="-";document.getElementById("weekDone").innerText="0";document.getElementById("weekMissed").innerText=calcMissedDays().length;return;}let weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);let week=ALL_SCORES.filter(s=>new Date(s.date)>=weekAgo);document.getElementById("weekTotal").innerText=`${week.reduce((a,s)=>a+s.score,0)}/${week.reduce((a,s)=>a+s.total,0)}`;document.getElementById("weekDone").innerText=week.length;document.getElementById("weekMissed").innerText=calcMissedDays().length;box.innerHTML=Object.keys(by).map(sub=>{let v=by[sub];let pct=v.total?Math.round(v.score/v.total*100):0;return `<div class="flex justify-between border border-black rounded-lg px-2 py-1.5"><span>${sub}</span><span>${v.done} days • ${v.score}/${v.total} • ${pct}%</span></div>`;}).join("");}
+function changeCalMonth(d){CAL_VIEW.setMonth(CAL_VIEW.getMonth()+d);renderCalendar();}
+function renderCalendar(){let title=document.getElementById("calTitle");let grid=document.getElementById("calGrid");if(!title||!grid)return;let y=CAL_VIEW.getFullYear(),m=CAL_VIEW.getMonth();title.innerText=new Date(y,m,1).toLocaleDateString('en-KE',{month:'long',year:'numeric'});let first=new Date(y,m,1);let startDay=first.getDay();let daysInMonth=new Date(y,m+1,0).getDate();let today=new Date();today.setHours(0,0,0,0);let html="";for(let i=0;i<startDay;i++)html+=`<div></div>`;for(let d=1;d<=daysInMonth;d++){let date=new Date(y,m,d);date.setHours(0,0,0,0);let key=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;let scores=ALL_SCORES.filter(s=>s.dateKey===key);let isToday=date.getTime()===today.getTime();let isFuture=date>today;let isWeekend=date.getDay()===0||date.getDay()===6;let bg="bg-white",emoji="",label="";if(scores.length){bg="bg-[#2ac5a0] text-white";emoji="✅";label=`${scores.reduce((a,s)=>a+s.score,0)}/${scores.reduce((a,s)=>a+s.total,0)}`;}else if(isToday){bg="bg-[#ffcc1a]";emoji="🟡";label="Today";}else if(isFuture){bg="bg-gray-100 text-gray-400";}else if(isWeekend){bg="bg-gray-100";label="Weekend";}else{bg="bg-red-500 text-white";emoji="❌";label="Missed";}html+=`<button onclick="showCalDay('${key}')" class="${bg} border border-black rounded-lg py-1.5 text-[10px] font-black">${d}<br><span class="text-[8px]">${emoji} ${label}</span></button>`;}grid.innerHTML=html;let missed=calcMissedDays();document.getElementById("calDetail").innerHTML=missed.length?`🔴 Missed last 30 days (Mon-Fri): <b>${missed.length} days</b> — ${missed.slice(0,5).join(", ")}`:`🎉 No missed homework!`;}
+function showCalDay(key){let scores=ALL_SCORES.filter(s=>s.dateKey===key);let box=document.getElementById("calDetail");if(!scores.length){box.innerHTML=`📅 ${key} — <b>No homework done.</b>`;return;}box.innerHTML=`📅 ${key} — Done:<br>`+scores.map(s=>`• ${s.subject} • ${s.strand} — <b>${s.score}/${s.total} (${s.pct}%)</b>`).join("<br>");}
+async function loadAllScores(){let local=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");ALL_SCORES=local.filter(s=>s.shke===currentSHKE||s.userId===CURRENT_USER_ID);try{let FB=window.FB;let snap=await FB.getDocs(FB.collection(FB.db,'homework_scores'));let remote=[];snap.forEach(d=>{let data=d.data();if(data.userId===CURRENT_USER_ID||data.shke===currentSHKE||data.shke===PARENT_CHILD_SHKE)remote.push(data);});if(remote.length)ALL_SCORES=remote;}catch(e){}renderAreaMarks();renderCalendar();}
+function openParentView(){document.getElementById("parentBox").classList.remove("hidden");document.getElementById("parentBox").scrollIntoView({behavior:"smooth"});}
+async function loadParentChild(){let code=(document.getElementById("parentSHKE").value||"").trim().toUpperCase();if(!code){document.getElementById("parentInfo").innerText="Enter SHKE code.";return;}PARENT_CHILD_SHKE=code;PARENT_MODE=true;setParentMode(true);document.getElementById("parentInfo").innerText=`👀 Viewing ${code} — Read-only.`;try{let FB=window.FB;let snap=await FB.getDocs(FB.collection(FB.db,'users'));snap.forEach(d=>{if((d.data().indexNumber||"").toUpperCase()===code)CURRENT_USER_ID=d.id;});}catch(e){}await loadAllScores();}
+function setParentMode(isParent){PARENT_MODE=isParent;document.getElementById("childModeBtn").className=isParent?"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";document.getElementById("parentModeBtn").className=isParent?"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";if(!isParent){PARENT_CHILD_SHKE="";loadAllScores();}else{document.getElementById("parentBox").classList.remove("hidden");}}
+history.pushState(null,"",location.href);
+window.addEventListener("popstate",()=>{ location.href="index.html"; });
+let compPhotoData='';
+function handleCompPhoto(input){
+  let f=input.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=e=>{ compPhotoData=e.target.result; document.getElementById('compImg').src=compPhotoData; document.getElementById('compPreview').classList.remove('hidden'); showToast("📸 Loaded"); }; r.readAsDataURL(f);
+}
+function loadExample(level){
+  if(level==='pp1'){ document.getElementById('compGrade').value='PP1'; document.getElementById('compType').value='Descriptive - My Family / My Mother / My School'; document.getElementById('compInput').value='My mother is kind. She cooks nice food. She loves me. She is good. I love my mother.'; }
+  if(level==='g6'){ document.getElementById('compGrade').value='Grade 6'; document.getElementById('compType').value='Descriptive - My Family / My Mother / My School'; document.getElementById('compInput').value='My mother is very important to me. She wakes up early and cooks for us. She helps me with homework. When I am sick she takes care of me. I love my mother very much.'; }
+  if(level==='g9'){ document.getElementById('compGrade').value='Grade 9'; document.getElementById('compType').value='The Day I Will Never Forget'; document.getElementById('compInput').value='Last year we went to Mombasa. It was a nice trip. We saw the beach. We had fun. It was the best day of my life and I will never forget it.'; }
+  showToast("📝 Example loaded - Tap Mark");
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderCompColored(text){
+  text=text.replace(/###+/g,"").replace(/```[\s\S]*?```/g,"");
+  let html=text
+ .replace(/\*\*Title[^\n]*\*\*/gi,m=>`<div class="bubble knec-blue font-black">${m.replace(/\*\*/g,'')}</div>`)
+ .replace(/\*\*⭐ Score[^\n]*\*\*/gi,m=>`<div class="bubble bg-black text-white font-black">${m.replace(/\*\*/g,'')}</div>`)
+ .replace(/\*\*✅ Strengths[^\n]*\*\*[\s\S]*?(?=\n\*\*|$)/gi,m=>`<div class="bubble knec-green font-bold">${m.replace(/\*\*/g,'')}</div>`)
+ .replace(/\*\*📝 Grammar[^\n]*\*\*[\s\S]*?(?=\n\*\*|$)/gi,m=>`<div class="bubble knec-yellow font-bold">${m.replace(/\*\*/g,'')}</div>`)
+ .replace(/\*\*⚠️ Corrections[^\n]*\*\*[\s\S]*?(?=\n\*\*|$)/gi,m=>`<div class="bubble knec-red font-bold">${m.replace(/\*\*/g,'')}</div>`)
+ .replace(/\*\*✨ CLEAN VERSION[\s\S]*?(?=\n\*\*💡|\n\*\*👨|$)/gi,m=>{
+     let clean=m.replace(/\*\*✨ CLEAN VERSION[^:]*:\*\*/gi,'').replace(/\*\*/g,'').trim();
+     return `<div class="bubble knec-purple font-bold" style="background:#f9f5ff"><p class="font-black text-[12px] mb-2 text-[#a855f7]">✨ CLEAN VERSION - Full of Description & Expressions (20/20 KNEC):</p>${clean.replace(/\n/g,'<br>')}</div>`;
+  })
+ .replace(/\*\*💡 Teacher Comment[\s\S]*?(?=\n\*\*👨|$)/gi,m=>`<div class="bubble knec-teal font-black" style="border-width:3px">${m.replace(/\*\*/g,'')}</div>`)
+ .replace(/\*\*👨‍🏫 Suggestions[\s\S]*/gi,m=>`<div class="bubble knec-gold font-black">${m.replace(/\*\*/g,'')}</div>`)
+ .replace(/\n/g,'<br>');
+  html=html.replace(/\*\*(.*?)\*\*/g,'<b style="background:#ffcc1a;padding:1px 4px;border:1px solid #000;border-radius:4px;">$1</b>');
+  return html;
+}
+async function markComposition(){
+  let txt=document.getElementById('compInput').value.trim();
+  let type=document.getElementById('compType').value;
+  let grade=document.getElementById('compGrade').value;
+  if(!txt &&!compPhotoData){ showToast("✍️ Write first"); return; }
+  let btn=document.getElementById('compBtn'), res=document.getElementById('compResult'), act=document.getElementById('compActions');
+  let isPP = grade.includes('PP')||['Grade 1','Grade 2','Grade 3'].includes(grade);
+  let isG9 = ['Grade 7','Grade 8','Grade 9'].includes(grade);
+  let levelGuide = isPP?
+  "PP1-PP2-Grade3 SIMPLE: Use very simple short sentences, big emojis, colors, 80-100 words, 3 paragraphs, words like big, happy, nice, good, love, fun, mention colors, mother cooking, father playing. Add 🌟 ❤️ 😊" :
+  isG9?
+  "Grade 7-9 ADVANCED: 220-250 words, 4-5 paragraphs, advanced vocabulary: exquisite, resilient, compassionate, nostalgic, myriad, Use metaphors, similes, personification, idioms: heart of gold, apple of my eye, light at end of tunnel, show don't tell, sensory details, emotional depth, KNEC 20/20, mature conclusion" :
+  "Grade 4-6 MEDIUM: 150-180 words, 4 paragraphs, good adjectives: kind-hearted, sparkling, delicious, brave, similes: as busy as bee, as bright as sun, as gentle as dove, simple idioms, 5 senses: I saw, heard, smelled, felt, tasted, clear flow";
+  btn.innerText="⏳ Marking..."; btn.disabled=true;
+  res.classList.remove('hidden'); res.innerHTML="<div class='p-4 text-center font-black'>⏳ Generating Clean Descriptive Version...<br><span class='text-[9px]'>"+levelGuide.slice(0,80)+"...</span></div>";
+  try{
+    let payload={
+      question: `You are SomaHub KNEC Composition Marker & Rewriter. Grade: ${grade} Type: ${type} LevelGuide: ${levelGuide}
+      Mark the learner work and MUST provide CLEAN DESCRIPTIVE VERSION.
+      OUTPUT TEMPLATE - DO NOT SKIP ANY SECTION - USE BOLD HEADINGS:
+      **Title: [Create beautiful title]**
+      **⭐ Score: [Give /20 based on original but mention Clean Version is 20/20]**
+      **✅ Strengths:** List 3 strengths from original
+      **📝 Grammar & Vocabulary:** Show 2-3 grammar fixes
+      **⚠️ Corrections:** List errors
+      **✨ CLEAN VERSION - Full of Description & Expressions (Copy this for learning):**
+      Write full clean version here following LevelGuide strictly:
+      ${isPP? "PP1 example style: My Mother is nice. ❤️ She has a smile like sunshine ☀️. She cooks yummy chapati. I love her. She is my hero 🌟" : ""}
+      ${!isPP &&!isG9? "Grade6 example: My Mother, My Heroine. My mother is kind-hearted... as bright as morning sun... busy as bee... sweet aroma... heart of gold... etc 150 words" : ""}
+      ${isG9? "Grade9 example: The Day Etched in My Memory. Life is tapestry... exquisite... nostalgic... The azure waves of Indian Ocean whispered... resilient spirit... etc 230 words" : ""}
+      **💡 Teacher Comment (Well Explained):** Explain how Clean Version improves original with descriptive words, expressions, senses - 4 sentences, very encouraging, mention specific improvement
+      **👨‍🏫 Suggestions to Improve:** 4 practical steps with examples: e.g., Replace 'big' with 'enormous/huge', Use simile 'as brave as lion', Add senses, Read story books
+      Original learner text: ${txt||"See photo"}`,
+      grade: grade, mode:"mark" };
+    if(compPhotoData) payload.photo=compPhotoData.split(',')[1];
+    let r=await fetch("/api/gemini",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    let d=await r.json();
+    let ans=d.answer||d.error||"No result";
+    res.innerHTML=renderCompColored(ans);
+    act.classList.remove('hidden');
+    res.scrollIntoView({behavior:'smooth'});
+    showToast("✅ Clean Version Ready!");
+  }catch(e){ res.innerHTML="❌ "+e.message; }
+  btn.innerText="✨ Mark + Clean Version"; btn.disabled=false;
+}
+function copyComp(){ let t=document.getElementById('compResult').innerText; if(!t){showToast("No result"); return;} navigator.clipboard.writeText(t).then(()=>showToast("✅ CLEAN COPIED!")); }
+function clearComp(){ document.getElementById('compResult').classList.add('hidden'); document.getElementById('compActions').classList.add('hidden'); document.getElementById('compPreview').classList.add('hidden'); document.getElementById('compInput').value=''; compPhotoData=''; showToast("🔄 Cleared"); }
+setTimeout(()=>{ const FB=window.FB; FB.onAuthStateChanged(FB.auth, async(u)=>{ if(!u) return location.href='registration.html'; let s=await FB.getDoc(FB.doc(FB.db,"users",u.uid)); if(s.exists()){ let d=s.data(); CURRENT_USER_ID=u.uid; currentSHKE=d.indexNumber||d.shke||"SHKE"; firstName.innerText=d.firstName||"Learner"; gradeShow.innerText=d.grade||"Grade 6"; compGrade.value=d.grade||"Grade 6"; indexShow.innerText=currentSHKE; document.getElementById('refCode').innerText=currentSHKE; document.getElementById('refLink').innerText='https://somahub-kenya.vercel.app/registration.html?ref='+currentSHKE;
+  let isPP=(d.grade||'').includes('PP')||['Grade 1','Grade 2','Grade 3'].includes(d.grade||'');
+  let isG9=['Grade 7','Grade 8','Grade 9'].includes(d.grade||'');
+  document.getElementById('levelBadge').innerText= isPP? "PP1-G3 • SIMPLE 🌈" : isG9? "G7-G9 • ADVANCED 📚" : "G4-G6 • MEDIUM ✨";
+  await loadAllScores();
+} }); document.getElementById('todayDate').innerText=new Date().toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'});
+let p=new URLSearchParams(location.search).get("parent"); if(p){ if(p!=="1") document.getElementById("parentSHKE").value=p.toUpperCase(); openParentView(); if(p!=="1") loadParentChild(); }
+},600);
+</script>
 </body></html>
