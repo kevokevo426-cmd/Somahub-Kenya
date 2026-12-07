@@ -2,67 +2,94 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SomaHub - AI Homework</title>
+<title>SomaHub - Daily Homework 10</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0}
+*{box-sizing:border-box}html,body{width:100%;overflow-x:hidden;margin:0;padding:0}
 body{font-family:'Nunito',sans-serif;background:#f6f6f7;font-size:13px}
 .wrap{width:100%;max-width:480px;margin:0 auto;padding:0 0 20px}
-.pulse{animation:pulse 1s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-button:disabled{opacity:.55}select,input,textarea{max-width:100%;font-family:inherit}
-.opt{transition:.12s}.opt.sel{background:#ffcc1a!important;border-color:#000!important}
+.opt.sel{background:#ffcc1a!important;border-color:#000!important}
 .dot{width:22px;height:6px;border-radius:99px;background:#ddd;border:1px solid #000}.dot.on{background:#000}
 details summary{list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}
 </style>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,getDocs,setDoc} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyA93BNes3AmFyxIEgjSbvbIWqLyorLsuj8",authDomain:"somahubkenya-9e458.firebaseapp.com",projectId:"somahubkenya-9e458",storageBucket:"somahubkenya-9e458.firebasestorage.app",messagingSenderId:"615579085715",appId:"1:615579085715:web:28fca37ba498324bb49666"};
-const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,collection,getDocs,onAuthStateChanged};
+const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,collection,getDocs,setDoc,onAuthStateChanged};
 </script>
 </head>
 <body>
 <div class="wrap">
 <div class="h-1.5 flex"><div class="flex-1 bg-[#ff8a2a]"></div><div class="flex-1 bg-[#2ac5a0]"></div><div class="flex-1 bg-[#4a86ff]"></div><div class="flex-1 bg-[#ffcc1a]"></div></div>
 <header class="bg-white border-b-2 border-black px-2 py-2 flex items-center gap-2 sticky top-0 z-40">
-<a href="student.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px] shrink-0">←</a>
-<div class="flex-1 min-w-0"><p class="font-black text-[13px] leading-none truncate">📚 Homework <span id="headerTitle2" class="font-bold text-gray-500"></span></p><p id="dayInfo" class="text-[9px] font-bold text-gray-500 truncate mt-0.5"></p></div>
-<button onclick="toggleBlindMode()" id="blindBtn" class="bg-white border-2 border-black rounded-full px-2 py-1 text-[10px] font-black shrink-0">♿ BIG</button>
-<span id="indexB" class="bg-[#4a86ff] text-white px-2 py-1 rounded-full text-[9px] border-2 border-black shrink-0">SHKE</span>
+<a href="student.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px]">←</a>
+<div class="flex-1 min-w-0"><p class="font-black text-[13px] truncate">📚 Daily Homework 10 <span id="headerTitle2" class="text-gray-500"></span></p><p id="dayInfo" class="text-[9px] font-bold text-gray-500 truncate"></p></div>
+<button onclick="toggleBlindMode()" id="blindBtn" class="bg-white border-2 border-black rounded-full px-2 py-1 text-[10px] font-black">♿ BIG</button>
+<span id="indexB" class="bg-[#4a86ff] text-white px-2 py-1 rounded-full text-[9px] border-2 border-black">SHKE</span>
 </header>
 <main class="p-2 space-y-2">
 <details open class="bg-white rounded-xl border-2 border-black overflow-hidden">
-<summary class="p-2 flex justify-between items-center gap-2"><span class="font-black text-[12px] truncate" id="setupSummary">Grade 8 • Agriculture • Conserving...</span><span class="text-[10px] font-black bg-[#ffcc1a] border border-black rounded-full px-2 py-0.5 shrink-0">▼ Change</span></summary>
+<summary class="p-2 flex justify-between"><span class="font-black text-[12px] truncate" id="setupSummary">Grade 8 • Agriculture • ...</span><span class="text-[10px] font-black bg-[#ffcc1a] border border-black rounded-full px-2 py-0.5">▼ Change</span></summary>
 <div class="p-2 pt-0 space-y-2">
 <div class="grid grid-cols-3 gap-1.5">
 <select id="gradeSel" onchange="onGradeChange()" class="bg-[#e0f2ff] border-2 border-black rounded-full p-2 font-black text-[11px]"></select>
 <select id="subSel" onchange="updateSub()" class="bg-[#fff7e0] border-2 border-black rounded-full p-2 font-black text-[11px]"></select>
 <select id="strandSel" class="bg-[#dcfce7] border-2 border-black rounded-full p-2 font-black text-[10px]"></select>
 </div>
-<p id="designInfo" class="bg-[#e0f2ff] border border-black rounded-lg p-2 text-[10px] font-bold break-words">⏳ Loading Designs + Notes...</p>
-<p id="sourceInfo" class="bg-[#fff7e0] border border-black rounded-lg p-2 text-[10px] font-bold break-words hidden"></p>
-<p id="strandSourceInfo" class="bg-[#ecfdf5] border border-black rounded-lg p-2 text-[10px] font-bold break-words hidden"></p>
-<button id="myHwBtn" onclick="generateMyHomework()" class="w-full bg-black text-white rounded-full py-2.5 font-black text-[13px]">📚 GENERATE HOMEWORK 🚀</button>
-<p id="aiStatus" class="text-[9px] text-center font-black text-gray-500 break-words"></p>
+<div class="grid grid-cols-2 gap-1.5">
+<div class="bg-white border border-black rounded-lg p-2 text-[10px] font-bold">📅 <span id="dailyDateLabel"></span><br><span id="dailySeedLabel" class="text-gray-500"></span></div>
+<div class="bg-white border border-black rounded-lg p-2 text-[10px] font-bold">📚 Sources:<br><span id="sourceBadges"></span></div>
+</div>
+<p id="designInfo" class="bg-[#e0f2ff] border border-black rounded-lg p-2 text-[10px] font-bold break-words">⏳ Loading Design + Notes + Schemes + AI...</p>
+<p id="strandSourceInfo" class="bg-[#ecfdf5] border border-black rounded-lg p-2 text-[10px] font-bold hidden"></p>
+<button id="myHwBtn" onclick="generateMyHomework()" class="w-full bg-black text-white rounded-full py-2.5 font-black text-[13px]">📚 GENERATE TODAY'S 10 🚀</button>
+<p id="aiStatus" class="text-[9px] text-center font-black text-gray-500"></p>
+</div>
+</details>
+<details open class="bg-white rounded-xl border-2 border-black overflow-hidden">
+<summary class="p-2 flex justify-between"><span class="font-black text-[12px]">📊 Marks • 📅 Calendar • 👨‍👩‍👧 Parent</span><span>▼</span></summary>
+<div class="p-2 pt-0 space-y-2">
+<div class="flex gap-1.5">
+<button onclick="setParentMode(false)" id="childModeBtn" class="flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]">🧒 Child</button>
+<button onclick="openParentView()" id="parentModeBtn" class="flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]">👨‍👩‍👧 Parent View</button>
+</div>
+<div id="parentBox" class="hidden bg-[#fff7e0] border border-black rounded-lg p-2">
+<p class="font-black text-[11px]">👨‍👩‍👧 Parent — Enter Child SHKE Code</p>
+<div class="flex gap-1.5 mt-1"><input id="parentSHKE" placeholder="e.g. SHKE123" class="flex-1 border-2 border-black rounded-full px-3 py-1.5 font-black text-[12px]"><button onclick="loadParentChild()" class="bg-black text-white rounded-full px-3 py-1.5 font-black text-[11px]">View</button></div>
+<p id="parentInfo" class="text-[10px] font-bold mt-1"></p>
+</div>
+<div class="bg-[#f1f5f9] border border-black rounded-lg p-2">
+<p class="font-black text-[11px]">📊 Marks Per Learning Area — This Week</p>
+<div id="areaMarks" class="mt-1 space-y-1 text-[11px] font-bold">⏳ Loading marks...</div>
+<p class="text-[10px] font-bold mt-1">Total: <span id="weekTotal">-</span> • Done: <span id="weekDone">-</span> • Missed: <span id="weekMissed">-</span></p>
+</div>
+<div class="bg-white border border-black rounded-lg p-2">
+<div class="flex justify-between items-center"><button onclick="changeCalMonth(-1)" class="bg-white border border-black rounded-full px-2 py-1 font-black text-[11px]">←</button><p id="calTitle" class="font-black text-[12px]"></p><button onclick="changeCalMonth(1)" class="bg-white border border-black rounded-full px-2 py-1 font-black text-[11px]">→</button></div>
+<div class="grid grid-cols-7 gap-1 text-center text-[9px] font-black mt-2"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+<div id="calGrid" class="grid grid-cols-7 gap-1 mt-1"></div>
+<p class="text-[10px] font-bold mt-1">🟢 Done &nbsp; 🔴 Missed &nbsp; 🟡 Today &nbsp; ⚪ Future</p>
+<div id="calDetail" class="mt-2 text-[11px] font-bold"></div>
+</div>
 </div>
 </details>
 <details class="bg-white rounded-xl border-2 border-black overflow-hidden">
-<summary class="p-2 flex justify-between"><span class="font-black text-[12px]">📅 Past Work</span><span class="text-[10px] font-black">▼</span></summary>
+<summary class="p-2 flex justify-between"><span class="font-black text-[12px]">📅 Past Work</span><span>▼</span></summary>
 <div class="p-2 pt-0"><div class="grid grid-cols-3 gap-1.5"><button onclick="showHistory('yesterday')" class="bg-[#ffcc1a] border border-black rounded-full py-1.5 font-black text-[10px]">Yesterday</button><button onclick="showHistory('week')" class="bg-[#4a86ff] text-white border border-black rounded-full py-1.5 font-black text-[10px]">Week</button><button onclick="showHistory('all')" class="bg-black text-white border border-black rounded-full py-1.5 font-black text-[10px]">All</button></div><div id="historyList" class="mt-2 space-y-1.5 hidden"></div></div>
 </details>
 <section id="workArea" class="hidden bg-white rounded-xl border-2 border-black overflow-hidden">
-<div class="p-2 flex justify-between items-center gap-2 border-b border-gray-200"><p id="workTitle" class="font-black text-[12px] truncate">Homework</p><span id="scoreBadge" class="bg-black text-white px-2 py-0.5 rounded-full text-[10px] shrink-0">0/10</span></div>
-<div class="p-2 flex items-center gap-2"><span id="qProgress" class="font-black text-[11px] shrink-0">Q1 of 5</span><div id="dots" class="flex gap-1 flex-1"></div><button onclick="speakQuestion(curIdx)" class="bg-[#4a86ff] text-white border border-black rounded-full px-2 py-1 text-[10px] font-black shrink-0">🔊 Hear</button></div>
+<div class="p-2 flex justify-between items-center border-b"><p id="workTitle" class="font-black text-[12px] truncate">Homework</p><span id="scoreBadge" class="bg-black text-white px-2 py-0.5 rounded-full text-[10px]">0/10</span></div>
+<div class="p-2 flex items-center gap-2"><span id="qProgress" class="font-black text-[11px]">Q1 of 10</span><div id="dots" class="flex gap-1 flex-1 flex-wrap"></div><button onclick="speakQuestion(curIdx)" class="bg-[#4a86ff] text-white border border-black rounded-full px-2 py-1 text-[10px] font-black">🔊 Hear</button></div>
 <div id="questions" class="px-2 pb-2"></div>
 <div class="px-2 pb-2 flex gap-1.5"><button onclick="prevQ()" id="prevBtn" class="flex-1 bg-white border-2 border-black rounded-full py-2 font-black text-[12px]">← Prev</button><button onclick="nextQ()" id="nextBtn2" class="flex-1 bg-[#ffcc1a] border-2 border-black rounded-full py-2 font-black text-[12px]">Next →</button></div>
 <div class="px-2 pb-2 grid grid-cols-2 gap-1.5"><button onclick="document.getElementById('photoInput').click()" class="bg-[#f1f5f9] border border-black rounded-full py-1.5 font-black text-[10px]">📷 Photo</button><button onclick="printPDF()" class="bg-[#f1f5f9] border border-black rounded-full py-1.5 font-black text-[10px]">🖨️ PDF</button></div>
 <input type="file" id="photoInput" accept="image/*" hidden><img id="photoPreview" class="hidden mx-2 mb-2 w-[calc(100%-16px)] max-h-40 object-contain rounded-lg border border-black">
 <button onclick="checkAnswers()" class="mx-2 mb-2 w-[calc(100%-16px)] bg-[#2ac5a0] border-2 border-black rounded-full py-2.5 font-black text-[13px]">✅ Check Now!</button>
-<div id="result" class="hidden mx-2 mb-2 p-2 border-2 border-black rounded-xl bg-white text-[11px] break-words"></div>
+<div id="result" class="hidden mx-2 mb-2 p-2 border-2 border-black rounded-xl bg-white text-[11px]"></div>
 <button id="corrBtn" onclick="showCorrection()" class="hidden mx-2 mb-2 w-[calc(100%-16px)] bg-[#4a86ff] text-white border-2 border-black rounded-full py-2 font-black text-[11px]">👁️ Correction</button>
 <button id="nextBtn" onclick="nextHomework()" class="hidden mx-2 mb-2 w-[calc(100%-16px)] bg-[#ffcc1a] border-2 border-black rounded-full py-2 font-black text-[12px]">NEXT → 🚀</button>
 </section>
@@ -71,11 +98,13 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 </div>
 <script>
 const PROXY="/api/gemini";
-let currentSHKE="SHKE"; let currentQs=[]; let blindMode=false; let recognition=null; let isRecording=false; let curIdx=0;
+let currentSHKE="SHKE", currentQs=[], blindMode=false, recognition=null, isRecording=false, curIdx=0;
 let todayName=new Date().toLocaleDateString('en-KE',{weekday:'long'});
 let currentSubject="English";
-let ALL_DESIGNS=[]; let AI_BRAIN=[]; let ALL_NOTES=[]; let CURRENT_DESIGN=null; let CURRENT_SOURCE="none";
-let DESIGN_STRANDS=[], DESIGN_STRANDS_FROM="fallback", DESIGN_SUBSTRANDS={};
+let ALL_DESIGNS=[], AI_BRAIN=[], ALL_NOTES=[], ALL_SCHEMES=[], AI_EXPLAINED=[];
+let CURRENT_DESIGN=null, CURRENT_SOURCE="none", DESIGN_STRANDS=[], DESIGN_STRANDS_FROM="fallback", DESIGN_SUBSTRANDS={};
+let CAL_VIEW=new Date(); CAL_VIEW.setDate(1);
+let PARENT_MODE=false, PARENT_CHILD_SHKE="", ALL_SCORES=[], CURRENT_USER_ID="guest";
 const GRADES=["Playgroup","PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9","Grade 10"];
 const GRADE_SUBJECTS={
 "Playgroup":["Language Activities","Mathematical Activities","Environmental Activities","Psychomotor and Creative Activities","Religious Education"],
@@ -91,17 +120,8 @@ const GRADE_SUBJECTS={
 "Grade 8":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],
 "Grade 9":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],
 "Grade 10":["English","Kiswahili","Mathematics","Biology","Chemistry","Physics","General Science","History and Government","Geography","CRE","IRE","HRE","Business Studies","Agriculture","Computer Studies","Home Science","Art and Design","Music","Physical Education","Life Skills Education","Foreign Language"]};
-// Fallback ONLY if Design has no STRAND headings - never used for questions, only for dropdown
-const FALLBACK_STRANDS={
-"Language Activities":["Listening & Speaking","Reading","Writing","Vocabulary"],
-"Mathematical Activities":["Counting","Numbers 1-10","Shapes","Sorting & Matching","Measurement"],
-"Environmental Activities":["Weather","Plants","Animals","Water","Soil","My Home"],
-"English":["Grammar - Tenses","Comprehension","Vocabulary","Punctuation","Nouns & Verbs"],
-"Kiswahili":["Sarufi - Nomino","Wingi & Umoja","Sentensi","Kinyume","Methali"],
-"Mathematics":["Fractions","Percentages","Geometry - Area","Algebra","Number Patterns"],
-"Agriculture and Nutrition":["Conserving Agricultural Environment","Food Production Processes","Animal Production","Agricultural Innovations","Food and Nutrition","Food Preservation","Consumer Education","Clothing and Textiles"],
-"Agriculture":["Conserving Agricultural Environment","Food Production Processes","Animal Production","Agricultural Innovations","Food and Nutrition","Food Preservation","Consumer Education","Clothing and Textiles"]};
-function fixSpacing(t){if(!t)return"";let s=String(t);s=s.replace(/Socie\s+ty/g,"Society").replace(/\bb\s+y\b/g,"by").replace(/Develop\s+ment/g,"Development").replace(/Activi\s+ties/g,"Activities").replace(/Learn\s+ing/g,"Learning");return s;}
+const FALLBACK_STRANDS={"Language Activities":["Listening","Reading","Writing","Vocabulary"],"Mathematical Activities":["Counting","Numbers 1-10","Shapes","Sorting","Measurement"],"Environmental Activities":["Weather","Plants","Animals","Water","Soil","My Home"],"English":["Grammar - Tenses","Comprehension","Vocabulary","Punctuation","Nouns & Verbs"],"Kiswahili":["Sarufi - Nomino","Wingi & Umoja","Sentensi","Kinyume","Methali"],"Mathematics":["Fractions","Percentages","Geometry - Area","Algebra","Number Patterns"],"Agriculture and Nutrition":["Conserving Agricultural Environment","Food Production Processes","Animal Production","Agricultural Innovations","Food and Nutrition","Food Preservation","Consumer Education","Clothing and Textiles"],"Agriculture":["Conserving Agricultural Environment","Food Production Processes","Animal Production","Agricultural Innovations","Food and Nutrition","Food Preservation","Consumer Education","Clothing and Textiles"]};
+function fixSpacing(t){if(!t)return"";return String(t).replace(/Socie\s+ty/g,"Society").replace(/\bb\s+y\b/g,"by").replace(/Develop\s+ment/g,"Development").replace(/Activi\s+ties/g,"Activities").replace(/Learn\s+ing/g,"Learning");}
 function isJunk(t){if(!t)return true;t=String(t).trim();if(t.length<300)return true;if(t.includes("uc?export")||t.includes("drive.google.com"))return true;return false;}
 function normSubject(s){s=String(s||"").toLowerCase().trim();if(s==="agriculture and nutrition"||s==="agriculture")return"agriculture";if(s.includes("language activities"))return"language activities";if(s.includes("mathematical"))return"mathematical activities";if(s.includes("environmental"))return"environmental activities";if(s.includes("psychomotor")||s.includes("creative"))return"creative";if(s.includes("movement"))return"movement activities";if(s.includes("religious")||s==="cre"||s==="ire"||s==="hre")return"religious";if(s.includes("kiswahili"))return"kiswahili";if(s.includes("english"))return"english";if(s.includes("mathematics"))return"mathematics";if(s.includes("integrated"))return"integrated science";if(s.includes("social"))return"social";if(s.includes("pre-technical"))return"pre-technical";if(s.includes("science"))return"science";return s;}
 function isWildG(g){g=String(g||"").trim().toLowerCase();return g===""||g==="all"||g==="all grades";}
@@ -109,188 +129,166 @@ function isWildS(s){s=String(s||"").trim().toLowerCase();return s===""||s==="all
 function gradeMatches(a,b){return isWildG(a)||String(a||"").trim()===String(b||"").trim();}
 function subjectMatches(a,b){return isWildS(a)||isWildS(b)||normSubject(a)===normSubject(b);}
 function cleanLine(s){return String(s||"").replace(/^#{1,6}\s*/g,"").replace(/#{1,6}\s*/g,"").replace(/\*\*/g,"").trim();}
-function isCoverOrBoilerplate(s){let u=cleanLine(s).toUpperCase();if(!u)return true;let bad=["KENYA INSTITUTE OF CURRICULUM","CURRICULUM DEVELOPMENT","KICD","A SKILLED AND ETHICAL SOCIETY","JUNIOR SCHOOL CURRICULUM DESIGN","PRIMARY SCHOOL CURRICULUM DESIGN","SENIOR SCHOOL CURRICULUM DESIGN","PRE-PRIMARY","NATIONAL GOALS OF EDUCATION","TABLE OF CONTENTS","FOREWORD","ACKNOWLEDGEMENT","ACKNOWLEDGMENTS","COPYRIGHT","ALL RIGHTS RESERVED","PUBLISHED BY","PRINTED BY","ISBN","KENYA NATIONAL","MINISTRY OF EDUCATION","REPUBLIC OF KENYA","VISION 2030","ESSENCE STATEMENT","GENERAL LEARNING OUTCOMES FOR","LEVEL LEARNING OUTCOMES"];if(bad.some(b=>u.includes(b)))return true;if(u.length<12)return true;if(u===u.toUpperCase()&&u.split(" ").length<=6&&!u.includes(".")&&!u.includes("?"))return true;return false;}
-function cleanStrandName(s){return String(s||"").replace(/[🌱🌾🐄💡🍎🥫🛒👕☀️💧🏔️🌸🧪🧍🌧️🗺️🌊🧭⛰️👨‍👩‍👧🔢🍕%📐🎯📝📚🌈✏️🎤↔️🎭🟠🎨🎵💃✂️🏠🙏📖🌍🧼🦺🔧🪵⚡💡🧬🔊🔌🇰🇪🏛️🎖️🌦️🌊📜✝️🕌🎉💰💻✏️🎸🥁🎧⚽🤸🏃]/gu,"").trim();}
+function isCoverOrBoilerplate(s){let u=cleanLine(s).toUpperCase();if(!u)return true;let bad=["KENYA INSTITUTE OF CURRICULUM","CURRICULUM DEVELOPMENT","KICD","A SKILLED AND ETHICAL SOCIETY","JUNIOR SCHOOL CURRICULUM DESIGN","PRIMARY SCHOOL CURRICULUM DESIGN","SENIOR SCHOOL CURRICULUM DESIGN","PRE-PRIMARY","NATIONAL GOALS OF EDUCATION","TABLE OF CONTENTS","FOREWORD","ACKNOWLEDGEMENT","COPYRIGHT","ALL RIGHTS RESERVED","PUBLISHED BY","PRINTED BY","ISBN","KENYA NATIONAL","MINISTRY OF EDUCATION","REPUBLIC OF KENYA","VISION 2030","ESSENCE STATEMENT","GENERAL LEARNING OUTCOMES FOR","LEVEL LEARNING OUTCOMES","A SERIES OF ASSESSMENT","TOPICAL REVISION","ASSESSMENT RUBRIC"];if(bad.some(b=>u.includes(b)))return true;if(u.length<12)return true;if(u===u.toUpperCase()&&u.split(" ").length<=6&&!u.includes(".")&&!u.includes("?"))return true;return false;}
+function cleanStrandName(s){return String(s||"").replace(/[🌱🌾🐄💡🍎🥫🛒👕☀️💧🏔️🌸🧪🧍🌧️🗺️🌊🧭⛰️👨‍👩‍👧🔢🍕%📐🎯📝📚🌈✏️🎤↔️🎭🟠🎨🎵💃✂️🏠🙏📖🌍🧼🦺🔧🪵⚡💡🧬🔊🔌🇰🇪🏛️🎖️🌦️🌊📜✝️🕌🎉💰💻🎸🥁🎧⚽🤸🏃]/gu,"").trim();}
 function resolveStrandName(s){let c=cleanStrandName(s).toLowerCase();if(c.includes("crop production"))return"Food Production Processes";if(c.includes("food production"))return"Food Production Processes";return cleanStrandName(s);}
-// ✅ SET ACCORDING TO DOCUMENT: parse Strands + Sub-Strands from Design text, NOT hard-coded
 function cutRubric(full){if(!full)return"";let u=full.toUpperCase();let i=u.lastIndexOf("ASSESSMENT RUBRIC");if(i>full.length*0.5)return full.slice(0,i);return full;}
+function learningAreaKeys(subject){let s=String(subject||"").toLowerCase();if(s.includes("language"))return["LANGUAGE ACTIVITIES"];if(s.includes("mathematical"))return["MATHEMATICAL ACTIVITIES"];if(s.includes("environmental"))return["ENVIRONMENTAL ACTIVITIES"];if(s.includes("creative"))return["CREATIVE ACTIVITIES"];if(s.includes("movement"))return["MOVEMENT ACTIVITIES"];if(s.includes("religious"))return["RELIGIOUS EDUCATION"];if(s.includes("english"))return["ENGLISH"];if(s.includes("kiswahili"))return["KISWAHILI"];if(s.includes("mathematics"))return["MATHEMATICS"];return[String(subject||"").toUpperCase()];}
+function extractLearningAreaSection(fullText,subject){
+  if(!fullText)return"";let t=cutRubric(fullText);let keys=learningAreaKeys(subject);let up=t.toUpperCase();let toc=up.indexOf("TABLE OF CONTENTS");let start=-1,startKey="";
+  for(let k of keys){let idx=up.indexOf(k,toc>-1?toc:0);if(idx>-1&&idx<t.length*0.25){let idx2=up.indexOf(k,idx+10);if(idx2>-1)idx=idx2;}if(idx>-1){start=idx;startKey=k;break;}}
+  if(start===-1)return t;
+  let allKeys=["LANGUAGE ACTIVITIES","MATHEMATICAL ACTIVITIES","ENVIRONMENTAL ACTIVITIES","CREATIVE ACTIVITIES","MOVEMENT ACTIVITIES","RELIGIOUS EDUCATION","ENGLISH","KISWAHILI","MATHEMATICS","INTEGRATED SCIENCE","SOCIAL STUDIES"];
+  let end=t.length;allKeys.forEach(k=>{if(k===startKey)return;let j=up.indexOf(k,start+500);if(j>-1&&j<end)end=j;});
+  let sliced=t.slice(start,end);if(sliced.length<3000)return t;return sliced;
+}
 function parseStrandsFromDesignText(fullText,subject){
-  if(!fullText)return[];
-  let t=cutRubric(fullText).replace(/\|/g," ");
-  let out=[],seen=new Set();let re=/STRAND\s+(\d+)\.0\s+([A-Z][A-Za-z &]{2,38})/g,m;
-  while((m=re.exec(t))!==null){
-    let name=cleanLine(m[2]).replace(/\s{2,}/g," ").trim();
-    if(name.length<3||name.length>40)continue;
-    if(/learner|by the end|specific|key inquiry|suggested|outcome|sub strand/i.test(name))continue;
-    if(isCoverOrBoilerplate(name))continue;
-    name=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-    let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1],name});}
-    if(out.length>=10)break;
-  }
-  if(out.length>=2){out.sort((a,b)=>a.num-b.num);let by={};out.forEach(o=>{if(!by[o.num])by[o.num]=o;});return Object.values(by).map(o=>o.name);}
-  // PP1 All Areas: Learning Area headings
-  let re2=/(LEARNING AREA[:\s]*)([A-Z][A-Za-z ]{3,40})/g;
-  while((m=re2.exec(t))!==null){let n=m[2].trim();let k=n.toLowerCase();if(!seen.has(k)&&n.length>3){seen.add(k);out.push({num:out.length+1,name:n});}}
-  if(out.length>=2)return out.map(o=>o.name);
-  return [];
+  if(!fullText)return[];let areaText=extractLearningAreaSection(fullText,subject);let t=cutRubric(areaText).replace(/\|/g," ");let out=[],seen=new Set();let re=/STRAND\s+(\d+)\.0\s+([A-Z][A-Za-z &]{2,38})/g,m;
+  while((m=re.exec(t))!==null){let name=cleanLine(m[2]).replace(/\s{2,}/g," ").trim();if(name.length<3||name.length>40)continue;if(/learner|by the end|specific|key inquiry|suggested|outcome|sub strand/i.test(name))continue;if(isCoverOrBoilerplate(name))continue;name=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1],name});}}
+  if(out.length>=2){out.sort((a,b)=>a.num-b.num);return [...new Map(out.map(o=>[o.num,o])).values()].map(o=>o.name);}
+  let re2=/^(\d+)\.0\s+([A-Z][A-Za-z &]{3,40})$/gm;
+  while((m=re2.exec(t))!==null){let name=cleanLine(m[2]).trim();if(name.length<3||name.length>40)continue;if(/learner|by the end|specific|key inquiry|table of|national goals/i.test(name))continue;let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1],name:name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())});}}
+  if(out.length>=2){out.sort((a,b)=>a.num-b.num);return out.map(o=>o.name);}
+  let re3=/^(\d+)\.(\d+)\s+([A-Z][A-Za-z &]{3,50})$/gm;
+  while((m=re3.exec(t))!==null){let name=`${m[1]}.${m[2]} ${cleanLine(m[3]).trim()}`;let k=name.toLowerCase();if(!seen.has(k)){seen.add(k);out.push({num:+m[1]*10+ +m[2],name});}if(out.length>=10)break;}
+  return out.map(o=>o.name);
 }
 function parseSubStrandsFromSection(sec){if(!sec)return[];let out=[],seen=new Set();let re=/(\d+\.\d+)\s+([A-Z][^\n\r]{3,80})/g,m;while((m=re.exec(sec))!==null){let title=`${m[1]} ${cleanLine(m[2]).replace(/\s{2,}/g," ").trim()}`;if(isCoverOrBoilerplate(title))continue;let k=title.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(title);}}return out;}
 function extractStrandSection(fullText,strandName){
-  if(!fullText)return"";let resolved=resolveStrandName(strandName);let searchable=cutRubric(fullText);let up=searchable.toUpperCase();let idx=up.indexOf(resolved.toUpperCase());
+  if(!fullText)return"";let areaText=extractLearningAreaSection(fullText,currentSubject);let resolved=resolveStrandName(strandName);let searchable=cutRubric(areaText);let up=searchable.toUpperCase();let idx=up.indexOf(resolved.toUpperCase());
+  if(idx===-1){let words=resolved.replace(/^\d+\.\d+\s*/,"").split(" ").filter(w=>w.length>3);for(let w of words){idx=up.indexOf(w.toUpperCase());if(idx>-1)break;}}
   if(idx===-1)return searchable.slice(0,12000);
-  let end=searchable.length;
-  parseStrandsFromDesignText(fullText,currentSubject).forEach(n=>{if(resolveStrandName(n)===resolved)return;let j=up.indexOf(resolveStrandName(n).toUpperCase(),idx+500);if(j>-1&&j<end)end=j;});
+  let end=searchable.length;parseStrandsFromDesignText(fullText,currentSubject).forEach(n=>{if(resolveStrandName(n)===resolved)return;let j=up.indexOf(resolveStrandName(n).toUpperCase(),idx+500);if(j>-1&&j<end)end=j;});
   return searchable.slice(idx,Math.min(end,idx+15000));
 }
-function getOutcomesAndInquiry(strandSec){
-  let outcomes=[],inquiry=[],experiences=[];
-  let lines=strandSec.split("\n").map(s=>s.trim()).filter(Boolean);
-  let mode="";
-  lines.forEach(l=>{
-    let u=l.toUpperCase();
-    if(u.includes("SPECIFIC LEARNING OUTCOMES")||u.includes("BY THE END OF THE SUB-STRAND"))mode="out";
-    else if(u.includes("KEY INQUIRY"))mode="inq";
-    else if(u.includes("SUGGESTED LEARNING EXPERIENCES"))mode="exp";
-    else if(u.includes("CORE COMPETENC")||u.includes("VALUES")||u.includes("ASSESSMENT"))mode="";
-    if(mode==="out"&&/^[a-z]\)|^\d+\.|^•|learner should/i.test(l))outcomes.push(cleanLine(l));
-    if(mode==="inq"&&l.length>10&&l.includes("?"))inquiry.push(cleanLine(l));
-    if(mode==="exp"&&l.length>15)experiences.push(cleanLine(l));
-  });
-  return{outcomes:outcomes.slice(0,8),inquiry:inquiry.slice(0,4),experiences:experiences.slice(0,4)};
-}
+function getOutcomesAndInquiry(strandSec){let outcomes=[],inquiry=[],experiences=[];let lines=strandSec.split("\n").map(s=>s.trim()).filter(Boolean);let mode="";lines.forEach(l=>{let u=l.toUpperCase();if(u.includes("SPECIFIC LEARNING OUTCOMES")||u.includes("BY THE END OF THE SUB-STRAND"))mode="out";else if(u.includes("KEY INQUIRY"))mode="inq";else if(u.includes("SUGGESTED LEARNING EXPERIENCES"))mode="exp";else if(u.includes("CORE COMPETENC")||u.includes("VALUES")||u.includes("ASSESSMENT"))mode="";if(mode==="out"&&/^[a-z]\)|^\d+\.|^•|learner should/i.test(l))outcomes.push(cleanLine(l));if(mode==="inq"&&l.length>10&&l.includes("?"))inquiry.push(cleanLine(l));if(mode==="exp"&&l.length>15)experiences.push(cleanLine(l));});return{outcomes:outcomes.slice(0,8),inquiry:inquiry.slice(0,4),experiences:experiences.slice(0,4)};}
 function refreshDesignStrands(){
   DESIGN_STRANDS=[];DESIGN_SUBSTRANDS={};DESIGN_STRANDS_FROM="fallback";
-  if(CURRENT_DESIGN){
-    let txt=getDesignText(CURRENT_DESIGN);
-    let parsed=parseStrandsFromDesignText(txt,currentSubject);
-    if(parsed.length>=2){DESIGN_STRANDS=parsed;DESIGN_STRANDS_FROM="design";parsed.forEach(s=>{let sec=extractStrandSection(txt,s);let subs=parseSubStrandsFromSection(sec);if(subs.length)DESIGN_SUBSTRANDS[s]=subs;});}
-  }
-  let info=document.getElementById("strandSourceInfo");
-  if(info){info.innerHTML=DESIGN_STRANDS_FROM==="design"?`✅ Strands from YOUR Design • ${DESIGN_STRANDS.length} Strands`:`⚠️ No STRAND headings in Design — using fallback list. Questions still from Design text.`;info.classList.remove("hidden");}
+  if(CURRENT_DESIGN){let txt=getDesignText(CURRENT_DESIGN);let parsed=parseStrandsFromDesignText(txt,currentSubject);if(parsed.length>=2){DESIGN_STRANDS=parsed;DESIGN_STRANDS_FROM="design";parsed.forEach(s=>{let sec=extractStrandSection(txt,s);let subs=parseSubStrandsFromSection(sec);if(subs.length)DESIGN_SUBSTRANDS[s]=subs;});}}
+  let info=document.getElementById("strandSourceInfo");if(info){info.innerHTML=DESIGN_STRANDS_FROM==="design"?`✅ Strands from YOUR Design • ${DESIGN_STRANDS.length} Strands`:`⚠️ No STRAND headings in Design — using fallback list. Questions still from Design + Notes + Schemes + AI.`;info.classList.remove("hidden");}
 }
 function allStrandsForSubject(sub){if(DESIGN_STRANDS_FROM==="design"&&DESIGN_STRANDS.length)return DESIGN_STRANDS;return FALLBACK_STRANDS[sub]||FALLBACK_STRANDS[normSubject(sub)]||["General"];}
-function getNoteTextFor(design){let out=[];ALL_NOTES.forEach(n=>{let match=false;if(design&&(n.resourceId===design.id||n.designId===design.id||n.resource_id===design.id))match=true;if(!match&&design&&gradeMatches(n.grade,design.grade)&&subjectMatches(n.subject,design.subject))match=true;if(!match&&!design&&gradeMatches(n.grade,document.getElementById("gradeSel").value)&&subjectMatches(n.subject,currentSubject))match=true;if(match){let t=n.text||n.content||n.fullText||n.notes||n.body||n.description||"";if(t&&!isJunk(t))out.push(fixSpacing(t));}});return out.join("\n\n--- NOTES ---\n\n");}
-function getDesignText(r){if(!r)return"";let parts=[];if(r.fullText&&!isJunk(r.fullText))parts.push(fixSpacing(r.fullText));let m=AI_BRAIN.find(x=>x.resourceId===r.id);if(m&&m.text&&!isJunk(m.text))parts.push(fixSpacing(m.text));let m2=AI_BRAIN.find(x=>gradeMatches(x.grade,r.grade)&&subjectMatches(x.subject,r.subject)&&x.title===r.title);if(m2&&m2.text&&!isJunk(m2.text)&&!parts.includes(fixSpacing(m2.text)))parts.push(fixSpacing(m2.text));return parts.join("\n\n--- DESIGN ---\n\n");}
-function getCombinedSourceText(){let designText=CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"";let noteText=getNoteTextFor(CURRENT_DESIGN);if(designText&&noteText)CURRENT_SOURCE="design+notes";else if(designText)CURRENT_SOURCE="design-only";else if(noteText)CURRENT_SOURCE="notes-only";else CURRENT_SOURCE="none";let combined="";if(designText)combined+=`=== DESIGN ===\n${designText}\n\n`;if(noteText)combined+=`=== NOTES ===\n${noteText}\n\n`;return combined;}
-function describeSource(){let info=document.getElementById("sourceInfo");if(!info)return;let designText=CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"";let noteText=getNoteTextFor(CURRENT_DESIGN);if(CURRENT_SOURCE==="design+notes")info.innerHTML=`📚 Design + Notes • ${designText.length}+${noteText.length} chars`;else if(CURRENT_SOURCE==="design-only")info.innerHTML=`📘 Design only • ${designText.length} chars`;else if(CURRENT_SOURCE==="notes-only")info.innerHTML=`📝 Notes only • ${noteText.length} chars`;else info.innerHTML=`⚠️ None — Admin must upload Design. No generic homework will be invented.`;info.classList.remove("hidden");}
-async function loadDesignsFromFirestore(){let FB=window.FB;try{let s=await FB.getDocs(FB.collection(FB.db,'resources'));ALL_DESIGNS=[];s.forEach(d=>ALL_DESIGNS.push({id:d.id,...d.data()}));}catch(e){ALL_DESIGNS=[];}try{let b=await FB.getDocs(FB.collection(FB.db,'ai_brain'));AI_BRAIN=[];b.forEach(d=>AI_BRAIN.push({id:d.id,...d.data()}));}catch(e){AI_BRAIN=[];}ALL_NOTES=[];let noteCols=["notes","curriculum_notes","design_notes","student_notes","lesson_notes","study_notes"];for(let col of noteCols){try{let s=await FB.getDocs(FB.collection(FB.db,col));s.forEach(d=>{let data=d.data();ALL_NOTES.push({id:d.id,_col:col,...data});});}catch(e){}}ALL_DESIGNS.forEach(r=>{if(String(r.type||"").toLowerCase().includes("note")){ALL_NOTES.push({id:r.id,_col:"resources-notes",grade:r.grade,subject:r.subject,title:r.title,text:r.fullText||r.description||"",resourceId:r.id});}});onGradeSubjectChange();}
-function matchDesign(grade,subject){
-  let all=ALL_DESIGNS.filter(r=>gradeMatches(r.grade,grade)&&subjectMatches(r.subject,subject));
-  let exact=all.filter(r=>String(r.type||"").toLowerCase().includes("design"));
-  if(exact.length)return exact[0]; if(all.length)return all[0]; return null;
+function getDesignText(r){if(!r)return"";let parts=[];if(r.fullText&&!isJunk(r.fullText))parts.push(fixSpacing(r.fullText));let m=AI_BRAIN.find(x=>x.resourceId===r.id);if(m&&m.text&&!isJunk(m.text))parts.push(fixSpacing(m.text));return parts.join("\n\n--- DESIGN ---\n\n");}
+function getNoteTextFor(design){
+  let out=[];ALL_NOTES.forEach(n=>{
+    let match=false;if(design&&(n.resourceId===design.id||n.designId===design.id||n.resource_id===design.id))match=true;if(!match&&design&&gradeMatches(n.grade,design.grade)&&subjectMatches(n.subject,design.subject))match=true;if(!match&&!design&&gradeMatches(n.grade,document.getElementById("gradeSel").value)&&subjectMatches(n.subject,currentSubject))match=true;if(!match)return;
+    let t=n.text||n.content||n.fullText||n.notes||n.body||n.description||"";if(!t||isJunk(t))return;
+    let low=t.toLowerCase().slice(0,2000);if(low.includes("a series of assessment")||low.includes("topical revision"))return;if((n.title||"").toLowerCase().includes("assessment")||(n.title||"").toLowerCase().includes("revision"))return;
+    out.push(fixSpacing(t));
+  });return out.join("\n\n--- NOTES ---\n\n");
 }
-function isWrongFile(design,subject){
-  if(!design||isWildS(design.subject))return false;
-  let title=(design.title||"").toLowerCase();let text=(design.fullText||"").toLowerCase().slice(0,8000);
-  if(normSubject(subject)==="english"&&(title.includes("environmental")||(text.includes("social environment")&&text.includes("natural environment")&&!text.includes("verb"))))return"Environmental Activities";
-  return false;
+function getSchemeTextFor(design){
+  let out=[];ALL_SCHEMES.forEach(s=>{
+    let match=false;if(design&&(s.resourceId===design.id||s.designId===design.id))match=true;if(!match&&gradeMatches(s.grade,document.getElementById("gradeSel").value)&&subjectMatches(s.subject,currentSubject))match=true;if(!match)return;
+    let t=s.text||s.content||s.fullText||s.scheme||s.description||"";if(!t||isJunk(t))return;
+    let strand=document.getElementById("strandSel")?.value||"";let strandWord=strand.replace(/^\d+\.\d+\s*/,"").split(" ")[0].toLowerCase();
+    if(strandWord.length>3 && !t.toLowerCase().includes(strandWord) && !t.toLowerCase().includes(currentSubject.toLowerCase()) && t.length>8000) return;
+    out.push(fixSpacing(t));
+  });return out.join("\n\n--- SCHEME ---\n\n");
 }
-function buildGradeSelect(){let sel=document.getElementById("gradeSel");sel.innerHTML=GRADES.map(g=>`<option ${g==="Grade 8"?"selected":""}>${g}</option>`).join("");}
+function getAIExplainedTextFor(strand){
+  let out=[];AI_EXPLAINED.forEach(a=>{
+    if(!a) return;let sameStrand=(a.strand||"").toLowerCase().includes(resolveStrandName(strand).toLowerCase().split(" ")[0]) || (a.strand||"")===strand;
+    let sameGrade=gradeMatches(a.grade,document.getElementById("gradeSel").value);let sameSub=subjectMatches(a.subject,currentSubject);
+    if(sameGrade&&sameSub&&sameStrand&&a.text) out.push(fixSpacing(a.text));
+  });return out.join("\n\n--- AI EXPLAINED ---\n\n");
+}
+function getCombined4Sources(){
+  let strand=document.getElementById("strandSel")?.value||"";
+  let designFull=CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"";
+  let designSec=extractStrandSection(designFull,strand);
+  let noteFull=getNoteTextFor(CURRENT_DESIGN);
+  let schemeFull=getSchemeTextFor(CURRENT_DESIGN);
+  let aiFull=getAIExplainedTextFor(strand);
+  let noteSec=noteFull.length>12000?noteFull.slice(0,12000):noteFull;
+  let schemeSec=schemeFull.length>12000?schemeFull.slice(0,12000):schemeFull;
+  let has={design:designSec.length>200,notes:noteFull.length>200,schemes:schemeFull.length>200,ai:aiFull.length>200};
+  CURRENT_SOURCE=Object.keys(has).filter(k=>has[k]).join("+")||"none";
+  let combined="";
+  if(has.design) combined+=`=== 1. DESIGN (Strand Section) ===\n${designSec}\n\n`;
+  if(has.notes) combined+=`=== 2. NOTES ===\n${noteSec}\n\n`;
+  if(has.schemes) combined+=`=== 3. SCHEMES OF WORK ===\n${schemeSec}\n\n`;
+  if(has.ai) combined+=`=== 4. AI EXPLAINED (Saved) ===\n${aiFull.slice(0,8000)}\n\n`;
+  return {combined, has, designSec, noteFull, schemeFull, aiFull};
+}
+function describeSource(){
+  let {has}=getCombined4Sources();let badges=[];if(has.design)badges.push("📘 Design");if(has.notes)badges.push("📝 Notes");if(has.schemes)badges.push("📅 Schemes");if(has.ai)badges.push("🤖 AI Explained");
+  document.getElementById("sourceBadges").innerHTML=badges.length?badges.join(" • "):"⚠️ None";
+  let info=document.getElementById("designInfo");if(info){if(CURRENT_DESIGN)info.innerHTML=`✅ ${escapeHTML(CURRENT_DESIGN.title||CURRENT_DESIGN.subject||"")} • Sources: ${badges.join(", ")||"None"} • Strands: ${DESIGN_STRANDS_FROM}`;else info.innerHTML=`⚠️ No Design for ${escapeHTML(document.getElementById("gradeSel").value)} — ${escapeHTML(currentSubject)}.`;}
+}
+async function loadAllSources(){
+  let FB=window.FB;
+  try{let s=await FB.getDocs(FB.collection(FB.db,'resources'));ALL_DESIGNS=[];s.forEach(d=>ALL_DESIGNS.push({id:d.id,...d.data()}));}catch(e){ALL_DESIGNS=[];}
+  try{let b=await FB.getDocs(FB.collection(FB.db,'ai_brain'));AI_BRAIN=[];b.forEach(d=>AI_BRAIN.push({id:d.id,...d.data()}));}catch(e){AI_BRAIN=[];}
+  ALL_NOTES=[];for(let col of ["notes","curriculum_notes","design_notes","student_notes","lesson_notes","study_notes"]){try{let s=await FB.getDocs(FB.collection(FB.db,col));s.forEach(d=>{let data=d.data();ALL_NOTES.push({id:d.id,_col:col,...data});});}catch(e){}}
+  ALL_DESIGNS.forEach(r=>{if(String(r.type||"").toLowerCase().includes("note")) ALL_NOTES.push({id:r.id,grade:r.grade,subject:r.subject,title:r.title,text:r.fullText||r.description||"",resourceId:r.id});});
+  ALL_SCHEMES=[];for(let col of ["schemes_of_work","schemes","scheme_of_work","lesson_plans"]){try{let s=await FB.getDocs(FB.collection(FB.db,col));s.forEach(d=>{let data=d.data();ALL_SCHEMES.push({id:d.id,_col:col,...data});});}catch(e){}}
+  ALL_DESIGNS.forEach(r=>{if(String(r.type||"").toLowerCase().includes("scheme")) ALL_SCHEMES.push({id:r.id,grade:r.grade,subject:r.subject,title:r.title,text:r.fullText||r.description||"",resourceId:r.id});});
+  AI_EXPLAINED=[];try{let s=await FB.getDocs(FB.collection(FB.db,'ai_explained'));s.forEach(d=>AI_EXPLAINED.push({id:d.id,...d.data()}));}catch(e){AI_EXPLAINED=[];}
+  onGradeSubjectChange();
+}
+function matchDesign(grade,subject){let all=ALL_DESIGNS.filter(r=>gradeMatches(r.grade,grade)&&subjectMatches(r.subject,subject));let exact=all.filter(r=>String(r.type||"").toLowerCase().includes("design"));if(exact.length)return exact[0];if(all.length)return all[0];return null;}
+function isWrongFile(design,subject){if(!design||isWildS(design.subject))return false;let title=(design.title||"").toLowerCase();let text=(design.fullText||"").toLowerCase().slice(0,8000);if(normSubject(subject)==="english"&&(title.includes("environmental")||(text.includes("social environment")&&text.includes("natural environment")&&!text.includes("verb"))))return"Environmental Activities";return false;}
+function buildGradeSelect(){document.getElementById("gradeSel").innerHTML=GRADES.map(g=>`<option ${g==="Grade 8"?"selected":""}>${g}</option>`).join("");}
 function onGradeChange(){let grade=document.getElementById("gradeSel").value;let subSel=document.getElementById("subSel");let subjects=GRADE_SUBJECTS[grade]||["English"];subSel.innerHTML=subjects.map(s=>`<option>${escapeHTML(s)}</option>`).join("");updateSub();}
 function onGradeSubjectChange(){updateSub();}
 function cleanSub(s){return (s||"").trim();}
 function escapeHTML(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
 function updateSub(){
-  currentSubject=cleanSub(document.getElementById("subSel").value);
-  let grade=document.getElementById("gradeSel").value;
+  currentSubject=cleanSub(document.getElementById("subSel").value);let grade=document.getElementById("gradeSel").value;
   let d=matchDesign(grade,currentSubject);CURRENT_DESIGN=d;refreshDesignStrands();
-  const strand=document.getElementById("strandSel");
-  let list=allStrandsForSubject(currentSubject);
-  strand.innerHTML=list.map(s=>`<option>${escapeHTML(s)}</option>`).join("");
-  getCombinedSourceText();describeSource();
-  let info=document.getElementById("designInfo");
-  if(info){
-    let wrong=isWrongFile(d,currentSubject);
-    if(wrong)info.innerHTML=`⚠️ WRONG FILE: This is ${wrong}, not ${escapeHTML(currentSubject)}. Admin must re-upload correct file. Homework will NOT be made from wrong file.`;
-    else if(d){let txt=getDesignText(d);info.innerHTML=`✅ ${escapeHTML(d.title||d.subject||"")} • Design ${txt.length} • Notes ${getNoteTextFor(d).length} • Strands from Design: ${DESIGN_STRANDS_FROM}`;}
-    else{let nt=getNoteTextFor(null);if(nt)info.innerHTML=`📝 No Design, Notes ${nt.length} chars`;else info.innerHTML=`⚠️ No Design, no Notes for ${escapeHTML(grade)} — ${escapeHTML(currentSubject)}.`;}
-  }
-  updDay();
+  const strand=document.getElementById("strandSel");let list=allStrandsForSubject(currentSubject);strand.innerHTML=list.map(s=>`<option>${escapeHTML(s)}</option>`).join("");
+  describeSource();updDay();updateDailyLabels();loadAllScores();
 }
-function updDay(){const strand=document.getElementById("strandSel").value||"";document.getElementById("dayInfo").innerHTML=`${todayName} • ${escapeHTML(document.getElementById("gradeSel").value||"")} • ${escapeHTML(currentSubject)} • ${CURRENT_SOURCE} • ${DESIGN_STRANDS_FROM==="design"?"Strands from Design":"Fallback Strands"}`;document.getElementById("setupSummary").innerText=`${document.getElementById("gradeSel").value} • ${currentSubject} • ${strand}`;document.getElementById("headerTitle2").innerText=`• ${document.getElementById("gradeSel").value} ${currentSubject}`;}
-function speakText(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();let clean=String(t||"").replace(/[*_`#]/g,"").replace(/\n+/g,". ").slice(0,900);let utt=new SpeechSynthesisUtterance(clean);let isSw=/Nomino|Wingi|Sarufi|Hongera|Chagua|Kinyume|Kiswahili|Mtoto|Anaenda/i.test(clean)||currentSubject==="Kiswahili";let vs=speechSynthesis.getVoices();if(!vs.length){setTimeout(()=>speakText(t),300);return;}let eng=vs.find(v=>v.name.includes("Google UK English Female"))||vs.find(v=>v.lang==="en-GB")||vs.find(v=>v.lang.startsWith("en"))||vs[0];let sw=vs.find(v=>v.lang.toLowerCase().startsWith("sw"));utt.voice=isSw&&sw?sw:eng;utt.lang=isSw?"sw-KE":"en-GB";utt.rate=blindMode?.75:.82;utt.pitch=1;utt.volume=1;speechSynthesis.speak(utt);}
+function updDay(){const strand=document.getElementById("strandSel").value||"";document.getElementById("dayInfo").innerHTML=`${todayName} • ${escapeHTML(document.getElementById("gradeSel").value||"")} • ${escapeHTML(currentSubject)} • ${CURRENT_SOURCE}`;document.getElementById("setupSummary").innerText=`${document.getElementById("gradeSel").value} • ${currentSubject} • ${strand}`;document.getElementById("headerTitle2").innerText=`• ${document.getElementById("gradeSel").value} ${currentSubject}`;}
+function todayKey(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function dailyKey(){return `${todayKey()}|${document.getElementById("gradeSel").value}|${currentSubject}|${document.getElementById("strandSel").value||""}`;}
+function updateDailyLabels(){document.getElementById("dailyDateLabel").innerText=todayKey()+" • "+todayName;document.getElementById("dailySeedLabel").innerText="Daily 10 • Same all day, new tomorrow";}
+function speakText(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();let clean=String(t||"").replace(/[*_`#]/g,"").replace(/\n+/g,". ").slice(0,900);let utt=new SpeechSynthesisUtterance(clean);let isSw=/Nomino|Wingi|Sarufi|Hongera|Chagua|Kinyume|Kiswahili|Mtoto|Anaenda/i.test(clean)||currentSubject==="Kiswahili";let vs=speechSynthesis.getVoices();if(!vs.length){setTimeout(()=>speakText(t),300);return;}let eng=vs.find(v=>v.name.includes("Google UK English Female"))||vs.find(v=>v.lang==="en-GB")||vs.find(v=>v.lang.startsWith("en"))||vs[0];let sw=vs.find(v=>v.lang.toLowerCase().startsWith("sw"));utt.voice=isSw&&sw?sw:eng;utt.lang=isSw?"sw-KE":"en-GB";utt.rate=blindMode?.75:.82;speechSynthesis.speak(utt);}
 function speakQuestion(i){const c=currentQs[i];if(!c)return;let txt=`Question ${i+1}. ${c.q}. `;if(c.options?.length){txt+=`Options. ${c.options.map((o,idx)=>`Option ${String.fromCharCode(65+idx)}: ${o}`).join(". ")}.`;}speakText(txt);}
 function toggleBlindMode(){blindMode=!blindMode;document.getElementById("blindBtn").innerText=blindMode?"♿ BIG ON":"♿ BIG";document.documentElement.style.fontSize=blindMode?"120%":"100%";if(blindMode)speakText("Big mode is on.");updDay();}
-function startVoiceAnswer(i){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Voice typing is not supported here. Please use Chrome.");return;}if(isRecording&&recognition){recognition.stop();return;}recognition=new SR();recognition.lang=currentSubject==="Kiswahili"?"sw-KE":"en-KE";recognition.interimResults=false;recognition.continuous=false;const btn=document.getElementById("mic"+i);const txtInput=document.getElementById("ansText"+i);const hidden=document.getElementById("ans"+i);const stat=document.getElementById("micStatus"+i);if(!btn||!txtInput||!hidden||!stat)return;btn.classList.add("pulse","bg-red-500");btn.innerText="🔴";stat.innerText="🎤 Listening...";stat.classList.remove("hidden");isRecording=true;recognition.onresult=e=>{let tr=e.results[0][0].transcript.trim();const q=currentQs[i];if(q.options?.length){const lower=tr.toLowerCase();const match=q.options.find(o=>o.toLowerCase()===lower||o.toLowerCase().includes(lower)||lower.includes(o.toLowerCase().slice(0,3)));if(match){tr=match;document.querySelectorAll(`input[name="ans${i}"]`).forEach(r=>{r.checked=r.value.toLowerCase()===match.toLowerCase();});}}txtInput.value=tr;hidden.value=tr;stat.innerHTML=`✅ Heard: <b>${escapeHTML(tr)}</b>`;stat.className="mt-1.5 text-[10px] font-black text-center bg-[#dcfce7] border border-black rounded-full py-1";};recognition.onend=()=>{btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;if(navigator.vibrate)navigator.vibrate(40);};recognition.onerror=()=>{stat.innerText="❌ Not heard. Tap mic again.";btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;};try{recognition.start();}catch(e){}}
-function getDesignKeywords(){let combined=getCombinedSourceText();let title=(CURRENT_DESIGN?(CURRENT_DESIGN.title||""):"")+" "+currentSubject+" "+(document.getElementById("strandSel").value||"");let all=(combined+" "+title).toLowerCase();let stop=new Set(["grade","learning","area","topic","design","curriculum","kenya","learner","should","strand","focuses","using","practicing","exploring","planning","notes","institute","development","skilled","ethical","society","junior","school"]);let words=all.split(/[^a-z]+/).filter(w=>w.length>=4&&!stop.has(w));let freq={};words.forEach(w=>freq[w]=(freq[w]||0)+1);return Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,60);}
-function questionsAreFromDesign(qs){
-  let strandSec=extractStrandSection(CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"",document.getElementById("strandSel").value||"");
-  if(!strandSec||strandSec.length<200)return true;
-  let joined=qs.map(q=>(q.q+" "+q.answer)).join(" ").toLowerCase();
-  if(joined.includes("##")||joined.includes("kenya institute")||joined.includes("a skilled and ethical"))return false;
-  if(joined.includes("framed suspended garden")&&!strandSec.toLowerCase().includes("suspended"))return false;
-  if(joined.includes("gabion")&&!strandSec.toLowerCase().includes("gabion"))return false;
-  let keys=getDesignKeywords();let hits=keys.filter(k=>joined.includes(k)).length;return hits>=2;
-}
+function startVoiceAnswer(i){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Voice typing is not supported here. Please use Chrome.");return;}if(isRecording&&recognition){recognition.stop();return;}recognition=new SR();recognition.lang=currentSubject==="Kiswahili"?"sw-KE":"en-KE";recognition.interimResults=false;recognition.continuous=false;const btn=document.getElementById("mic"+i);const txtInput=document.getElementById("ansText"+i);const hidden=document.getElementById("ans"+i);const stat=document.getElementById("micStatus"+i);if(!btn||!txtInput||!hidden||!stat)return;btn.classList.add("pulse","bg-red-500");btn.innerText="🔴";stat.innerText="🎤 Listening...";stat.classList.remove("hidden");isRecording=true;recognition.onresult=e=>{let tr=e.results[0][0].transcript.trim();const q=currentQs[i];if(q.options?.length){const lower=tr.toLowerCase();const match=q.options.find(o=>o.toLowerCase()===lower||o.toLowerCase().includes(lower)||lower.includes(o.toLowerCase().slice(0,3)));if(match){tr=match;document.querySelectorAll(`input[name="ans${i}"]`).forEach(r=>{r.checked=r.value.toLowerCase()===match.toLowerCase();});}}txtInput.value=tr;hidden.value=tr;stat.innerHTML=`✅ Heard: <b>${escapeHTML(tr)}</b>`;};recognition.onend=()=>{btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;};recognition.onerror=()=>{stat.innerText="❌ Not heard. Tap mic again.";btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;};try{recognition.start();}catch(e){}}
 function gradeBand(grade){let g=String(grade||"");if(g==="Playgroup"||g==="PP1"||g==="PP2"||g==="Grade 1"||g==="Grade 2"||g==="Grade 3")return"early";if(g==="Grade 4"||g==="Grade 5"||g==="Grade 6")return"middle";return"upper";}
-// ✅ LOCAL FALLBACK - ONLY from YOUR Design sentences + Outcomes, NEVER invented
-function generateLocalDesignQuestions(){
-  let strand=document.getElementById("strandSel").value||currentSubject;
-  let strandSec=extractStrandSection(CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"",strand);
-  if(!strandSec||strandSec.length<300)return null;
-  let {outcomes,inquiry}=getOutcomesAndInquiry(strandSec);
-  let sentences=strandSec.split("\n").map(s=>cleanLine(s)).filter(s=>s.length>30&&s.length<220&&!isCoverOrBoilerplate(s)&&/[a-z]/.test(s));
-  sentences=[...new Set(sentences)];
-  if(sentences.length<3&&outcomes.length<2)return null;
-  let band=gradeBand(document.getElementById("gradeSel").value);
-  let pick1=outcomes[0]||sentences[0];let pick2=outcomes[1]||sentences[1]||sentences[0];let pick3=sentences[2]||pick1;let pick4=sentences[3]||pick2;
-  let qInq=inquiry[0]||`What did you learn about ${strand.toLowerCase()}?`;
-  if(band==="early"){
-    return[
-      {q:`Which one is from YOUR Design on ${strand}? (1 mark)`,options:[pick1.slice(0,45),"A topic from another grade","A topic from another subject","A topic not in this Design"],answer:pick1.slice(0,45),marks:1,strand,type:"MCQ",color:"#e0f2ff"},
-      {q:`${qInq} (1 mark)`,options:[pick2.slice(0,45),"It is not important","It is for adults only","It is not taught"],answer:pick2.slice(0,45),marks:1,strand,type:"MCQ",color:"#fff7e0"},
-      {q:`From YOUR Design: ${pick3.slice(0,90)}. Name one thing you can do at home. (1 mark)`,options:[],answer:pick3,marks:1,strand,type:"OPEN",color:"#dcfce7"},
-      {q:`Your teacher says: ${pick4.slice(0,90)}. Draw one thing about it. (1 mark)`,options:[],answer:pick4,marks:1,strand,type:"OPEN",color:"#ffe0f0"},
-      {q:`Draw and Tell: Draw something you learnt about ${strand.toLowerCase()} and tell your parent one thing about it. (2 marks)`,options:[],answer:"Drawing + telling",marks:2,strand,type:"ESSAY",color:"#fff"}
-    ];
-  }
-  if(band==="middle"){
-    return[
-      {q:`Which of the following is a main idea in YOUR Design on ${strand}? (1 mark)`,options:[pick1.slice(0,55),"A topic not in this Design","A topic from another subject","A topic from another grade"],answer:pick1.slice(0,55),marks:1,strand,type:"MCQ",color:"#e0f2ff"},
-      {q:`${qInq} (1 mark)`,options:[pick2.slice(0,55),"It has no use at home","It is only for teachers","It is not in the Design"],answer:pick2.slice(0,55),marks:1,strand,type:"MCQ",color:"#fff7e0"},
-      {q:`A learner in Ruiru is learning: ${pick3.slice(0,100)}. State three things the learner should do. (3 marks)`,options:[],answer:pick3,marks:3,strand,type:"OPEN",color:"#dcfce7"},
-      {q:`From YOUR Design: ${pick4.slice(0,100)}. Suggest two measures / actions. (2 marks)`,options:[],answer:pick4,marks:2,strand,type:"OPEN",color:"#ffe0f0"},
-      {q:`Short Essay: In 4-5 sentences, explain what you learnt about ${strand.toLowerCase()}. Give one example from home in Ruiru. Use words from YOUR Design. (4 marks)`,options:[],answer:pick1,marks:4,strand,type:"ESSAY",color:"#fff"}
-    ];
-  }
-  return[
-    {q:`Which of the following is a main idea in YOUR Design on ${strand}? (1 mark)`,options:[pick1.slice(0,55),"A topic not in this Design","A topic from another subject","A topic from another grade"],answer:pick1.slice(0,55),marks:1,strand,type:"MCQ",color:"#e0f2ff"},
-    {q:`${qInq} (1 mark)`,options:[pick2.slice(0,55),"Ignore the problem","Use a method not in the Design","Do nothing","Wait"],answer:pick2.slice(0,55),marks:1,strand,type:"MCQ",color:"#fff7e0"},
-    {q:`From YOUR Design: ${pick3.slice(0,100)}. State three points from the Design. (3 marks)`,options:[],answer:pick3,marks:3,strand,type:"OPEN",color:"#dcfce7"},
-    {q:`From YOUR Design: ${pick4.slice(0,100)}. Suggest three measures / actions from the Design. (3 marks)`,options:[],answer:pick4,marks:3,strand,type:"OPEN",color:"#ffe0f0"},
-    {q:`Essay: Discuss the importance of ${strand.toLowerCase()} to a learner / farmer in Ruiru. Use ONLY ideas from YOUR Design: (i) what it is, (ii) three ways it helps, (iii) one challenge and how to solve it. Write 6-8 sentences. (5 marks)`,options:[],answer:pick1,marks:5,strand,type:"ESSAY",color:"#fff"}
-  ];
+function questionsAreFromSources(qs,combined){if(!combined||combined.length<200)return true;let joined=qs.map(q=>(q.q+" "+q.answer)).join(" ").toLowerCase();if(joined.includes("##")||joined.includes("kenya institute")||joined.includes("a skilled and ethical"))return false;if(joined.includes("framed suspended garden")&&!combined.toLowerCase().includes("suspended"))return false;if(joined.includes("gabion")&&!combined.toLowerCase().includes("gabion"))return false;if(joined.includes("a series of assessment"))return false;return true;}
+function normalizeQuestions(data){let raw=data?.questions||data?.homework||data?.items||data?.result;if(typeof raw==="string"){try{raw=JSON.parse(raw);}catch(e){raw=null;}}if(!Array.isArray(raw))return[];return raw.map((x,i)=>{let qtype=x.type||x.qtype||x.category||"";let qtext=cleanLine(x.question||x.q||x.text||"");let isMCQ=Array.isArray(x.options)&&x.options.length>0;if(!qtype)qtype=isMCQ?"MCQ":(qtext.toLowerCase().includes("essay")||qtext.toLowerCase().includes("discuss")?"ESSAY":"OPEN");return{q:qtext,options:Array.isArray(x.options)?x.options.map(o=>cleanLine(o)):Array.isArray(x.opts)?x.opts.map(o=>cleanLine(o)):[],answer:cleanLine(x.answer||x.a||x.correctAnswer||""),marks:Number(x.marks||x.mark||2),strand:String(x.strand||x.topic||x.s||document.getElementById("strandSel").value||"").trim(),type:qtype.toUpperCase(),color:x.color||["#e0f2ff","#fff7e0","#dcfce7","#ffe0f0","#fff","#e0f2ff","#fff7e0","#dcfce7","#ffe0f0","#fff"][i%10],source:x.source||"Design+Notes+Schemes+AI"};}).filter(x=>x.q&&x.answer&&!isCoverOrBoilerplate(x.q));}
+function isMixed10(qs){if(qs.length<10)return false;let hasMCQ=qs.filter(q=>q.type==="MCQ").length>=3;let hasOpen=qs.filter(q=>q.type==="OPEN").length>=3;let hasEssay=qs.filter(q=>q.type==="ESSAY").length>=1;return hasMCQ&&hasOpen&&hasEssay;}
+function generateLocalDaily10(){
+  let {combined,designSec}=getCombined4Sources();if(!combined||combined.length<500)return null;
+  let strand=document.getElementById("strandSel").value||currentSubject;let {outcomes,inquiry}=getOutcomesAndInquiry(designSec);
+  let sentences=combined.split("\n").map(s=>cleanLine(s)).filter(s=>{if(s.length<30||s.length>220)return false;if(isCoverOrBoilerplate(s))return false;if(!/[a-z]/.test(s))return false;let u=s.toUpperCase();if(u.includes("A SERIES OF ASSESSMENT")||u.includes("TOPICAL REVISION")||u.includes("ASSESSMENT RUBRIC"))return false;return true;});
+  sentences=[...new Set(sentences)];if(sentences.length<6)return null;
+  let doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);let start=doy%Math.max(1,sentences.length-10);let picked=[];for(let i=0;i<10;i++)picked.push(sentences[(start+i)%sentences.length]);
+  let band=gradeBand(document.getElementById("gradeSel").value);let qInq=inquiry[0]||`What did you learn about ${strand.toLowerCase()}?`;
+  let mk=(q,options,answer,marks,type,color)=>({q,options,answer,marks,strand,type,color,source:"Design+Notes+Schemes+AI"});
+  if(band==="early"){return[mk(`Which one is from YOUR Design / Notes / Scheme on ${strand}? (1 mark)`,[picked[0].slice(0,45),"A topic from another grade","A topic from another subject","A topic not in this Design"],picked[0].slice(0,45),1,"MCQ","#e0f2ff"),mk(`${qInq} (1 mark)`,[picked[1].slice(0,45),"It is not important","It is for adults only","It is not taught"],picked[1].slice(0,45),1,"MCQ","#fff7e0"),mk(`Look at your home. ${picked[2].slice(0,90)}. Name one thing you can do. (1 mark)`,[],picked[2],1,"OPEN","#dcfce7"),mk(`Your teacher says: ${picked[3].slice(0,90)}. Draw one thing about it. (1 mark)`,[],picked[3],1,"OPEN","#ffe0f0"),mk(`Which one is correct about ${strand.toLowerCase()}? (1 mark)`,[picked[4].slice(0,45),"It has no use","It is only for teachers","It is not in the Design"],picked[4].slice(0,45),1,"MCQ","#fff"),mk(`Say one thing you learnt about ${strand.toLowerCase()}. (1 mark)`,[],picked[5],1,"OPEN","#e0f2ff"),mk(`From YOUR Scheme: ${picked[6].slice(0,90)}. What will you do this week? (1 mark)`,[],picked[6],1,"OPEN","#fff7e0"),mk(`Draw and Tell: Draw something about ${strand.toLowerCase()} and tell your parent one thing. (2 marks)`,[],"Drawing + telling",2,"ESSAY","#dcfce7"),mk(`Which one did AI Explain about ${strand.toLowerCase()}? (1 mark)`,[picked[8].slice(0,45),"A topic not in this Design","A topic from another subject","A topic from another grade"],picked[8].slice(0,45),1,"MCQ","#ffe0f0"),mk(`Tell your parent: ${picked[9].slice(0,90)}. (1 mark)`,[],picked[9],1,"OPEN","#fff")];}
+  if(band==="middle"){return[mk(`Which is a main idea in YOUR Design / Notes / Scheme on ${strand}? (1 mark)`,[picked[0].slice(0,55),"A topic not in this Design","A topic from another subject","A topic from another grade"],picked[0].slice(0,55),1,"MCQ","#e0f2ff"),mk(`${qInq} (1 mark)`,[picked[1].slice(0,55),"It has no use at home","It is only for teachers","It is not in the Design"],picked[1].slice(0,55),1,"MCQ","#fff7e0"),mk(`A learner in Ruiru is learning: ${picked[2].slice(0,100)}. State three things the learner should do. (3 marks)`,[],picked[2],3,"OPEN","#dcfce7"),mk(`From YOUR Scheme: ${picked[3].slice(0,100)}. Suggest two actions for this week. (2 marks)`,[],picked[3],2,"OPEN","#ffe0f0"),mk(`From YOUR Notes: ${picked[4].slice(0,100)}. State three points. (3 marks)`,[],picked[4],3,"OPEN","#fff"),mk(`Which statement is TRUE about ${strand.toLowerCase()}? (1 mark)`,[picked[5].slice(0,55),"It is not taught","It is only for adults","It has no use"],picked[5].slice(0,55),1,"MCQ","#e0f2ff"),mk(`A learner faces a problem: ${picked[6].slice(0,100)}. Suggest two ways to solve it from YOUR Design. (2 marks)`,[],picked[6],2,"OPEN","#fff7e0"),mk(`Short Essay: In 4-5 sentences, explain what you learnt about ${strand.toLowerCase()}. Give one example from home in Ruiru. Use words from YOUR Design + Notes. (4 marks)`,[],picked[7],4,"ESSAY","#dcfce7"),mk(`From AI Explained: ${picked[8].slice(0,100)}. State two things to remember. (2 marks)`,[],picked[8],2,"OPEN","#ffe0f0"),mk(`Review: ${picked[9].slice(0,100)}. What will you tell your parent? (1 mark)`,[],picked[9],1,"OPEN","#fff")];}
+  return[mk(`Which is a main idea in YOUR Design / Notes / Scheme on ${strand}? (1 mark)`,[picked[0].slice(0,55),"A topic not in this Design","A topic from another subject","A topic from another grade"],picked[0].slice(0,55),1,"MCQ","#e0f2ff"),mk(`${qInq} (1 mark)`,[picked[1].slice(0,55),"Ignore the problem","Use a method not in the Design","Do nothing","Wait"],picked[1].slice(0,55),1,"MCQ","#fff7e0"),mk(`From YOUR Design: ${picked[2].slice(0,100)}. State three points from the Design. (3 marks)`,[],picked[2],3,"OPEN","#dcfce7"),mk(`From YOUR Scheme: ${picked[3].slice(0,100)}. Suggest three measures / actions for this week. (3 marks)`,[],picked[3],3,"OPEN","#ffe0f0"),mk(`From YOUR Notes: ${picked[4].slice(0,100)}. Explain two key ideas. (2 marks)`,[],picked[4],2,"OPEN","#fff"),mk(`A learner in Ruiru faces a problem on ${strand.toLowerCase()}. Which action is BEST? (1 mark)`,[picked[5].slice(0,55),"Ignore it","Use a method not in the Design","Do nothing","Wait for rain"],picked[5].slice(0,55),1,"MCQ","#e0f2ff"),mk(`From AI Explained: ${picked[6].slice(0,100)}. State three things to remember for exam. (3 marks)`,[],picked[6],3,"OPEN","#fff7e0"),mk(`Essay: Discuss importance of ${strand.toLowerCase()} to a learner / farmer in Ruiru. Use ONLY Design + Notes + Schemes + AI: (i) what it is, (ii) three ways it helps, (iii) one challenge + solution. 6-8 sentences. (5 marks)`,[],picked[7],5,"ESSAY","#dcfce7"),mk(`Case: ${picked[8].slice(0,100)}. Suggest three steps. (3 marks)`,[],picked[8],3,"OPEN","#ffe0f0"),mk(`Review: ${picked[9].slice(0,100)}. What is the main lesson? (2 marks)`,[],picked[9],2,"OPEN","#fff")];
 }
-function normalizeQuestions(data){let raw=data?.questions||data?.homework||data?.items||data?.result;if(typeof raw==="string"){try{raw=JSON.parse(raw);}catch(e){raw=null;}}if(!Array.isArray(raw))return[];return raw.map((x,i)=>{let qtype=x.type||x.qtype||x.category||"";let qtext=cleanLine(x.question||x.q||x.text||"");let isMCQ=Array.isArray(x.options)&&x.options.length>0;if(!qtype)qtype=isMCQ?"MCQ":(qtext.toLowerCase().includes("essay")||qtext.toLowerCase().includes("discuss")?"ESSAY":"OPEN");return{q:qtext,options:Array.isArray(x.options)?x.options.map(o=>cleanLine(o)):Array.isArray(x.opts)?x.opts.map(o=>cleanLine(o)):[],answer:cleanLine(x.answer||x.a||x.correctAnswer||""),marks:Number(x.marks||x.mark||2),strand:String(x.strand||x.topic||x.s||document.getElementById("strandSel").value||"").trim(),type:qtype.toUpperCase(),color:x.color||["#e0f2ff","#fff7e0","#dcfce7","#ffe0f0","#fff"][i%5]};}).filter(x=>x.q&&x.answer&&!isCoverOrBoilerplate(x.q));}
-function isMixed(qs){if(qs.length<5)return false;let hasMCQ=qs.some(q=>q.type==="MCQ"||q.options?.length>0);let hasOpen=qs.some(q=>q.type==="OPEN");let hasEssay=qs.some(q=>q.type==="ESSAY");return hasMCQ&&hasOpen&&hasEssay;}
-async function requestAIHomework(){
+async function requestAIDaily10(){
   const grade=document.getElementById("gradeSel").value;const subject=currentSubject;const strand=document.getElementById("strandSel").value;
-  let strandSec=extractStrandSection(CURRENT_DESIGN?getDesignText(CURRENT_DESIGN):"",strand);
-  let {outcomes,inquiry,experiences}=getOutcomesAndInquiry(strandSec);
-  let expectedSubs=DESIGN_SUBSTRANDS[strand]||DESIGN_SUBSTRANDS[resolveStrandName(strand)]||[];
-  const prompt=`You are a Kenyan exam setter. Create MIXED homework SET ACCORDING TO THE DOCUMENT BELOW - DO NOT INVENT.\nGrade: ${grade} Subject: ${subject} Strand: ${strand}\nSource: ${CURRENT_SOURCE}\nDesign Title: ${CURRENT_DESIGN?(CURRENT_DESIGN.title||""):"(No Design)"}\nEXPECTED SUB-STRANDS FROM DESIGN (use ONLY these): ${expectedSubs.length?expectedSubs.join(" | "):"Extract from Strand Section"}\nSPECIFIC LEARNING OUTCOMES FROM DESIGN (copy these ideas for questions):\n${outcomes.join("\n")||"(none extracted - use Strand Section)"}\nKEY INQUIRY QUESTIONS FROM DESIGN:\n${inquiry.join("\n")||"(none)"}\nSUGGESTED LEARNING EXPERIENCES FROM DESIGN:\n${experiences.join("\n")||"(none)"}\n=== STRAND SECTION ONLY - DO NOT USE OTHER STRANDS / COVER / NATIONAL GOALS / RUBRIC ===\n${strandSec?strandSec.slice(0,8000):`(No Design - do NOT invent generic Agriculture answers. Return questions only from Grade + Subject + Strand name.)`}\nMIXED FORMAT - EXACTLY 5 QUESTIONS:\nQ1: MCQ 1 mark 4 options type MCQ - from a Specific Learning Outcome\nQ2: MCQ 1 mark 4 options type MCQ - from Key Inquiry\nQ3: OPEN 3 marks Scenario in Ruiru + State three type OPEN options [] - from Suggested Learning Experience\nQ4: OPEN 3 marks Scenario + Suggest three type OPEN options [] - from Strand Section\nQ5: ESSAY 5 marks Discuss importance Write 6-8 sentences type ESSAY options [] - must cite Strand ideas\nRULES: NEVER Explain what you understand, NEVER From your Design explain, NEVER ##, NEVER KENYA INSTITUTE, NEVER cover page, NEVER gabions / terraces / suspended garden unless those words are IN the Strand Section above. Every question AND answer MUST use a word/phrase from the Strand Section. Return ONLY JSON: {"questions":[{"question":"...","options":["A","B","C","D"],"answer":"...","marks":1,"strand":"...","type":"MCQ"}]}`;
-  const body={question:prompt,originalQuestion:prompt,grade,role:"learner",task:"homework_generation",mode:"homework_generation",subject,topic:strand,strand,source:"SomaHub Homework - Set According To Document",useSomaHubFiles:true,provider:"auto",designTitle:CURRENT_DESIGN?(CURRENT_DESIGN.title||""):"",designText:strandSec.slice(0,8000),designSource:CURRENT_SOURCE,expectedSubStrands:expectedSubs};
-  const res=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const text=await res.text();let data={};try{data=JSON.parse(text);}catch(e){throw new Error("AI returned an invalid response.");}if(!res.ok||data.ok===false){throw new Error(data.error||"AI homework generation failed.");}const qs=normalizeQuestions(data);if(qs.length<1)throw new Error("AI did not return usable questions.");return qs.slice(0,5);
+  let {combined,has,designSec}=getCombined4Sources();let {outcomes,inquiry,experiences}=getOutcomesAndInquiry(designSec);let expectedSubs=DESIGN_SUBSTRANDS[strand]||DESIGN_SUBSTRANDS[resolveStrandName(strand)]||[];let band=gradeBand(grade);
+  let format=band==="early"?`EXACTLY 10 - EARLY: Q1 MCQ 1m, Q2 MCQ 1m, Q3 OPEN 1m, Q4 OPEN 1m, Q5 MCQ 1m, Q6 OPEN 1m, Q7 OPEN 1m Scheme, Q8 ESSAY 2m Draw+Tell, Q9 MCQ 1m, Q10 OPEN 1m. VERY simple words.` : band==="middle"?`EXACTLY 10 - MIDDLE: Q1 MCQ 1m, Q2 MCQ 1m, Q3 OPEN 3m, Q4 OPEN 2m Scheme, Q5 OPEN 3m Notes, Q6 MCQ 1m, Q7 OPEN 2m, Q8 ESSAY 4m, Q9 OPEN 2m AI, Q10 OPEN 1m.` : `EXACTLY 10 - UPPER: Q1 MCQ 1m, Q2 MCQ 1m, Q3 OPEN 3m, Q4 OPEN 3m Scheme, Q5 OPEN 2m Notes, Q6 MCQ 1m, Q7 OPEN 3m AI, Q8 ESSAY 5m, Q9 OPEN 3m Case, Q10 OPEN 2m.`;
+  const prompt=`You are a Kenyan exam setter. Create DAILY 10 homework SET ACCORDING TO 4 SOURCES - DO NOT INVENT. Date: ${todayKey()} DailySeed: ${dailyKey()}\nGrade: ${grade} Subject: ${subject} Strand: ${strand} Band: ${band}\nSources: Design=${has.design} Notes=${has.notes} Schemes=${has.schemes} AI=${has.ai}\nEXPECTED SUB-STRANDS: ${expectedSubs.length?expectedSubs.join(" | "):"Extract from Strand Section"}\nOUTCOMES: ${outcomes.join(" | ")||"(use Strand Section)"}\nKEY INQUIRY: ${inquiry.join(" | ")||"(none)"}\nEXPERIENCES: ${experiences.join(" | ")||"(none)"}\n=== 4 SOURCES (10000 chars) ===\n${combined.slice(0,10000)}\n${format}\nRULES: NEVER ##, NEVER KENYA INSTITUTE, NEVER gabions/terraces/suspended unless IN sources, NEVER A Series of Assessment. Every Q+answer MUST use word/phrase from sources. Q3/Q4 MUST use Scheme if present. Q7/Q9 MUST use AI if present. Return ONLY JSON: {"questions":[{"question":"...","options":["A","B","C","D"],"answer":"...","marks":1,"strand":"...","type":"MCQ","source":"Design"}]}`;
+  const body={question:prompt,originalQuestion:prompt,grade,role:"learner",task:"homework_generation",mode:"homework_generation",subject,topic:strand,strand,source:"SomaHub Daily 10 - Design+Notes+Schemes+AI",useSomaHubFiles:true,provider:"auto",designTitle:CURRENT_DESIGN?(CURRENT_DESIGN.title||""):"",designText:combined.slice(0,10000),designSource:CURRENT_SOURCE,dailyKey:dailyKey(),expectedSubStrands:expectedSubs};
+  const res=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const text=await res.text();let data={};try{data=JSON.parse(text);}catch(e){throw new Error("AI invalid");}if(!res.ok||data.ok===false)throw new Error(data.error||"AI failed");const qs=normalizeQuestions(data);if(qs.length<5)throw new Error("Too few");return qs.slice(0,10);
 }
 async function generateMyHomework(){
   const btn=document.getElementById("myHwBtn");const status=document.getElementById("aiStatus");const work=document.getElementById("workArea");const qBox=document.getElementById("questions");
+  if(PARENT_MODE){status.innerText="👨‍👩‍👧 Parent View is read-only. Switch to Child to do homework.";return;}
   currentSubject=cleanSub(document.getElementById("subSel").value);onGradeSubjectChange();
   let wrong=isWrongFile(CURRENT_DESIGN,currentSubject);
-  if(wrong){status.innerText=`⚠️ WRONG FILE: ${wrong}. Homework NOT generated. Tell Admin to upload correct ${currentSubject} Design.`;qBox.innerHTML=`<p class="text-center py-6 font-black">⚠️ Wrong File<br>This Design is ${wrong}, not ${escapeHTML(currentSubject)}.</p>`;work.classList.remove("hidden");btn.innerText="📚 GENERATE HOMEWORK 🚀";btn.disabled=false;return;}
-  if(CURRENT_SOURCE==="none"){status.innerText=`⚠️ No Design / Notes for ${currentSubject}. Admin must upload Design. Homework will NOT be invented.`;qBox.innerHTML=`<p class="text-center py-6 font-black">⚠️ No Design / Notes<br>Ask Admin to upload ${escapeHTML(currentSubject)} Design.</p>`;work.classList.remove("hidden");btn.innerText="📚 GENERATE HOMEWORK 🚀";btn.disabled=false;return;}
-  btn.innerText="⏳ Creating...";btn.disabled=true;status.innerText=`Creating ${document.getElementById("gradeSel").value} ${currentSubject} • ${document.getElementById("strandSel").value} • Set according to YOUR Design (${CURRENT_SOURCE})...`;work.classList.remove("hidden");curIdx=0;qBox.innerHTML=`<p class="text-center py-6 font-black">🤖 Preparing Mixed Homework from YOUR Design...</p>`;
+  if(wrong){status.innerText=`⚠️ WRONG FILE: ${wrong}. Homework NOT generated.`;qBox.innerHTML=`<p class="text-center py-6 font-black">⚠️ Wrong File<br>This Design is ${wrong}.</p>`;work.classList.remove("hidden");btn.innerText="📚 GENERATE TODAY'S 10 🚀";btn.disabled=false;return;}
+  let {has,combined}=getCombined4Sources();
+  if(!has.design&&!has.notes&&!has.schemes&&!has.ai){status.innerText=`⚠️ No Design / Notes / Schemes / AI for ${currentSubject}. Admin must upload.`;qBox.innerHTML=`<p class="text-center py-6 font-black">⚠️ No Sources<br>Ask Admin to upload Design.</p>`;work.classList.remove("hidden");btn.innerText="📚 GENERATE TODAY'S 10 🚀";btn.disabled=false;return;}
+  let key=dailyKey();let cachedLocal=null;try{cachedLocal=JSON.parse(localStorage.getItem("soma_daily_hw")||"{}")[key];}catch(e){}
+  if(cachedLocal&&cachedLocal.length>=10){currentQs=cachedLocal;curIdx=0;status.innerText=`✅ Today's 10 — Saved for ${todayKey()} • Same all day • Sources: ${CURRENT_SOURCE}`;work.classList.remove("hidden");renderQs();return;}
+  btn.innerText="⏳ Creating Today's 10...";btn.disabled=true;status.innerText=`Creating Today's 10 • ${document.getElementById("gradeSel").value} ${currentSubject} • ${document.getElementById("strandSel").value} • From Design+Notes+Schemes+AI...`;work.classList.remove("hidden");curIdx=0;qBox.innerHTML=`<p class="text-center py-6 font-black">🤖 Preparing Today's 10 from YOUR 4 Sources...</p>`;
   try{
-    let aiQs=await requestAIHomework();
-    if(!questionsAreFromDesign(aiQs)||!isMixed(aiQs)){
-      let local=generateLocalDesignQuestions();
-      if(local){currentQs=local;status.innerText=`✅ Mixed homework from YOUR Design content (AI was off-design, used Design text).`;}
-      else{throw new Error("AI off-design");}
-    }else{currentQs=aiQs;status.innerText=`✅ Fresh MIXED homework — Set according to YOUR Design (${CURRENT_SOURCE})`;}
-  }catch(err){
-    let local=generateLocalDesignQuestions();
-    if(local){currentQs=local;status.innerText=`✅ Mixed homework from YOUR Design content (AI unavailable).`;}
-    else{status.innerText="❌ AI is busy and Design text is too short. Tap GENERATE again.";qBox.innerHTML=`<p class="text-center py-6 font-black">🤖 AI is busy.<br>Tap GENERATE again.</p>`;btn.innerText="📚 GENERATE HOMEWORK 🚀";btn.disabled=false;return;}
-  }
+    let FB=window.FB;try{let snap=await FB.getDoc(FB.doc(FB.db,"daily_homework",key.replace(/[^A-Za-z0-9]/g,"_")));if(snap.exists()&&snap.data().questions?.length>=10){currentQs=normalizeQuestions({questions:snap.data().questions});let store={};try{store=JSON.parse(localStorage.getItem("soma_daily_hw")||"{}");}catch(e){}store[key]=currentQs;localStorage.setItem("soma_daily_hw",JSON.stringify(store));status.innerText=`✅ Today's 10 — Saved • Sources: ${snap.data().source||CURRENT_SOURCE}`;renderQs();return;}}catch(e){}
+    let aiQs=await requestAIDaily10();
+    if(!questionsAreFromSources(aiQs,combined)||!isMixed10(aiQs)){let local=generateLocalDaily10();if(local){currentQs=local;status.innerText=`✅ Today's 10 from YOUR 4 Sources (AI off-source, used source text).`;}else throw new Error("AI off-source");}else{currentQs=aiQs;status.innerText=`✅ Today's 10 — Set according to Design+Notes+Schemes+AI • Same all day`;}
+  }catch(err){let local=generateLocalDaily10();if(local){currentQs=local;status.innerText=`✅ Today's 10 from YOUR 4 Sources (AI unavailable).`;}else{status.innerText="❌ AI busy + sources too short. Tap again.";qBox.innerHTML=`<p class="text-center py-6 font-black">🤖 AI busy.<br>Tap GENERATE again.</p>`;btn.innerText="📚 GENERATE TODAY'S 10 🚀";btn.disabled=false;return;}}
+  try{let store={};try{store=JSON.parse(localStorage.getItem("soma_daily_hw")||"{}");}catch(e){}store[key]=currentQs;localStorage.setItem("soma_daily_hw",JSON.stringify(store));let FB=window.FB;await FB.setDoc(FB.doc(FB.db,"daily_homework",key.replace(/[^A-Za-z0-9]/g,"_")),{date:todayKey(),grade:document.getElementById("gradeSel").value,subject:currentSubject,strand:document.getElementById("strandSel").value,source:CURRENT_SOURCE,questions:currentQs,updatedAt:new Date().toISOString()});}catch(e){}
   renderQs();
 }
 function getAns(i){return document.getElementById("ans"+i)?.value||document.getElementById("ansText"+i)?.value||"";}
@@ -298,46 +296,69 @@ function saveAns(i,v){let h=document.getElementById("ans"+i);if(h)h.value=v;}
 function prevQ(){if(curIdx>0){curIdx--;renderQs();}}
 function nextQ(){if(curIdx<currentQs.length-1){curIdx++;renderQs();}}
 function renderQs(){
-  const grade=document.getElementById("gradeSel").value;const strand=document.getElementById("strandSel").value;
-  document.getElementById("myHwBtn").innerText="📚 GENERATE HOMEWORK 🚀";document.getElementById("myHwBtn").disabled=false;
-  document.getElementById("workTitle").innerText=`${grade} • ${currentSubject}`;
-  document.getElementById("scoreBadge").innerText=`0/${currentQs.reduce((a,c)=>a+(Number(c.marks)||2),0)}`;
-  updDay();
-  document.getElementById("qProgress").innerText=`Q${curIdx+1} of ${currentQs.length}`;
-  document.getElementById("dots").innerHTML=currentQs.map((_,i)=>`<button onclick="curIdx=${i};renderQs()" class="dot ${i===curIdx?'on':''} ${getAns(i)?'!bg-[#2ac5a0]':''}"></button>`).join("");
-  document.getElementById("prevBtn").disabled=curIdx===0;
-  document.getElementById("nextBtn2").innerText=curIdx===currentQs.length-1?"✓ Done":"Next →";
-  let c=currentQs[curIdx]; let i=curIdx;
-  let typeLabel=c.type==="MCQ"?"📝 MCQ":c.type==="ESSAY"?"✍️ Essay":"✏️ Open";
-  let saved=getAns(i);
-  let inputHTML="";
-  if(c.options?.length){
-    inputHTML=`<div class="mt-2 space-y-1.5">${c.options.map((opt,oi)=>`<label class="opt ${saved===opt?'sel':''} flex items-center gap-2 bg-white border-2 border-black rounded-full px-3 py-2 cursor-pointer"><input type="radio" name="ans${i}" value="${escapeHTML(opt)}" ${saved===opt?'checked':''} onchange="selectOption(${i},this.value)" class="w-4 h-4 accent-black shrink-0"><span class="font-black text-[12px]">${String.fromCharCode(65+oi)}. ${escapeHTML(opt)}</span></label>`).join("")}</div><input id="ans${i}" type="hidden" value="${escapeHTML(saved)}"><input id="ansText${i}" type="hidden" value="${escapeHTML(saved)}">`;
-  } else if(c.type==="ESSAY"){
-    inputHTML=`<textarea id="ansText${i}" rows="4" placeholder="Write 6-8 sentences..." class="w-full mt-2 border-2 border-black rounded-xl p-2 text-[12px] font-bold bg-white" oninput="syncAnswer(${i},this.value)">${escapeHTML(saved)}</textarea><input id="ans${i}" type="hidden" value="${escapeHTML(saved)}"><p class="text-[9px] font-bold mt-1">Tip: Introduction → 3 points → Challenge → Conclusion</p>`;
-  } else {
-    inputHTML=`<textarea id="ansText${i}" rows="3" placeholder="i)&#10;ii)&#10;iii)" class="w-full mt-2 border-2 border-black rounded-xl p-2 text-[12px] font-bold bg-white" oninput="syncAnswer(${i},this.value)">${escapeHTML(saved)}</textarea><input id="ans${i}" type="hidden" value="${escapeHTML(saved)}">`;
-  }
-  let micHTML=`<div class="flex gap-1.5 mt-1.5"><button id="mic${i}" onclick="startVoiceAnswer(${i})" class="bg-black text-white border border-black rounded-full px-3 py-1.5 text-[11px] font-black">🎤 Speak</button><span class="text-[9px] font-bold self-center">${c.type==="MCQ"?"Tap A B C D, or speak.":"Speak or type."}</span></div>`;
+  const grade=document.getElementById("gradeSel").value;document.getElementById("myHwBtn").innerText="📚 GENERATE TODAY'S 10 🚀";document.getElementById("myHwBtn").disabled=false;
+  document.getElementById("workTitle").innerText=`${grade} • ${currentSubject} • Today's 10`;document.getElementById("scoreBadge").innerText=`0/${currentQs.reduce((a,c)=>a+(Number(c.marks)||2),0)}`;updDay();updateDailyLabels();
+  document.getElementById("qProgress").innerText=`Q${curIdx+1} of ${currentQs.length}`;document.getElementById("dots").innerHTML=currentQs.map((_,i)=>`<button onclick="curIdx=${i};renderQs()" class="dot ${i===curIdx?'on':''} ${getAns(i)?'!bg-[#2ac5a0]':''}"></button>`).join("");
+  document.getElementById("prevBtn").disabled=curIdx===0;document.getElementById("nextBtn2").innerText=curIdx===currentQs.length-1?"✓ Done":"Next →";
+  let c=currentQs[curIdx];let i=curIdx;let typeLabel=c.type==="MCQ"?"📝 MCQ":c.type==="ESSAY"?"✍️ Essay":"✏️ Open";let saved=getAns(i);let inputHTML="";
+  if(c.options?.length){inputHTML=`<div class="mt-2 space-y-1.5">${c.options.map((opt,oi)=>`<label class="opt ${saved===opt?'sel':''} flex items-center gap-2 bg-white border-2 border-black rounded-full px-3 py-2 cursor-pointer"><input type="radio" name="ans${i}" value="${escapeHTML(opt)}" ${saved===opt?'checked':''} onchange="selectOption(${i},this.value)" class="w-4 h-4 accent-black shrink-0"><span class="font-black text-[12px]">${String.fromCharCode(65+oi)}. ${escapeHTML(opt)}</span></label>`).join("")}</div><input id="ans${i}" type="hidden" value="${escapeHTML(saved)}"><input id="ansText${i}" type="hidden" value="${escapeHTML(saved)}">`;}
+  else if(c.type==="ESSAY"){inputHTML=`<textarea id="ansText${i}" rows="4" placeholder="Write 6-8 sentences..." class="w-full mt-2 border-2 border-black rounded-xl p-2 text-[12px] font-bold bg-white" oninput="syncAnswer(${i},this.value)">${escapeHTML(saved)}</textarea><input id="ans${i}" type="hidden" value="${escapeHTML(saved)}"><p class="text-[9px] font-bold mt-1">Tip: Introduction → 3 points → Challenge → Conclusion</p>`;}
+  else{inputHTML=`<textarea id="ansText${i}" rows="3" placeholder="i)&#10;ii)&#10;iii)" class="w-full mt-2 border-2 border-black rounded-xl p-2 text-[12px] font-bold bg-white" oninput="syncAnswer(${i},this.value)">${escapeHTML(saved)}</textarea><input id="ans${i}" type="hidden" value="${escapeHTML(saved)}">`;}
+  let micHTML=`<div class="flex gap-1.5 mt-1.5"><button id="mic${i}" onclick="startVoiceAnswer(${i})" class="bg-black text-white border border-black rounded-full px-3 py-1.5 text-[11px] font-black">🎤 Speak</button><span class="text-[9px] font-bold self-center">Source: ${escapeHTML(c.source||"Design+Notes+Schemes+AI")}</span></div>`;
   document.getElementById("questions").innerHTML=`<div class="border-2 border-black rounded-xl p-2.5" style="background:${escapeHTML(c.color||"#fff")}"><div class="flex flex-wrap gap-1"><span class="bg-black text-white px-2 py-0.5 rounded-full text-[10px] font-black">Q${i+1} • ${escapeHTML(c.strand||"")}</span><span class="bg-white px-2 py-0.5 rounded-full text-[10px] font-black border border-black">${typeLabel} • ${c.marks} mks</span></div><p class="font-black text-[13px] mt-2 leading-snug">${escapeHTML(c.q)}</p>${inputHTML}${micHTML}<p id="micStatus${i}" class="hidden mt-1.5 text-[10px] font-black text-center border border-black rounded-full py-1 bg-[#ffcc1a]"></p></div>`;
-  document.getElementById("result").classList.add("hidden");document.getElementById("corrBtn").classList.add("hidden");document.getElementById("nextBtn").classList.add("hidden");
-  window.scrollTo({top:200,behavior:"smooth"});
+  document.getElementById("result").classList.add("hidden");document.getElementById("corrBtn").classList.add("hidden");document.getElementById("nextBtn").classList.add("hidden");window.scrollTo({top:200,behavior:"smooth"});
 }
 function selectOption(i,value){saveAns(i,value);let hidden2=document.getElementById("ansText"+i);if(hidden2)hidden2.value=value;document.querySelectorAll(".opt").forEach(el=>el.classList.remove("sel"));event?.target?.closest("label")?.classList.add("sel");speakText(value);}
 function syncAnswer(i,value){saveAns(i,value);}
-function saveToHistory(score,total){let h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");h.push({date:new Date().toISOString(),dateStr:new Date().toLocaleDateString("en-KE",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),grade:document.getElementById("gradeSel").value,subject:currentSubject,strand:document.getElementById("strandSel").value,score,total,questions:currentQs,answers:currentQs.map((_,j)=>document.getElementById("ans"+j)?.value||document.getElementById("ansText"+j)?.value||""),shke:currentSHKE});if(h.length>100)h=h.slice(-100);localStorage.setItem("soma_hw_history",JSON.stringify(h));}
-function showHistory(type){let h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");const list=document.getElementById("historyList");list.classList.remove("hidden");if(!h.length){list.innerHTML="<p class='text-[11px] text-center py-2'>No history yet.</p>";return;}let f=[...h];if(type==="yesterday"){let y=new Date();y.setDate(y.getDate()-1);f=h.filter(x=>new Date(x.date).toDateString()===y.toDateString());}else if(type==="week"){let w=new Date();w.setDate(w.getDate()-7);f=h.filter(x=>new Date(x.date)>=w);}if(!f.length){list.innerHTML=`<p class="text-[10px] text-center">No work for ${escapeHTML(type)}.</p>`;return;}list.innerHTML=f.reverse().map(x=>{const idx=h.indexOf(x);return `<div class="border border-black rounded-lg p-2 bg-[#f9f9f9]"><div class="flex justify-between gap-2"><p class="font-black text-[11px] truncate">${escapeHTML(x.dateStr)} - ${escapeHTML(x.grade||"")} ${escapeHTML(x.subject)}</p><span class="bg-black text-white px-2 py-0.5 rounded-full text-[9px] shrink-0">${x.score}/${x.total}</span></div><div class="grid grid-cols-2 gap-1.5 mt-1.5"><button onclick="viewOldWork(${idx})" class="bg-white border border-black rounded-full py-1 text-[10px] font-black">View</button><button onclick="deleteWork(${idx})" class="bg-red-500 text-white border border-black rounded-full py-1 text-[10px] font-black">Delete</button></div></div>`;}).join("");}
+async function saveToHistory(score,total){
+  let entry={date:new Date().toISOString(),dateKey:todayKey(),dateStr:new Date().toLocaleDateString("en-KE",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),grade:document.getElementById("gradeSel").value,subject:currentSubject,strand:document.getElementById("strandSel").value,score,total,pct:total?Math.round(score/total*100):0,questions:currentQs,answers:currentQs.map((_,j)=>document.getElementById("ans"+j)?.value||document.getElementById("ansText"+j)?.value||""),shke:PARENT_MODE?PARENT_CHILD_SHKE:currentSHKE,userId:CURRENT_USER_ID};
+  let h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");h.push(entry);if(h.length>200)h=h.slice(-200);localStorage.setItem("soma_hw_history",JSON.stringify(h));
+  try{let FB=window.FB;let docId=`${CURRENT_USER_ID}_${entry.dateKey}_${entry.subject.replace(/[^A-Za-z0-9]/g,"_")}_${entry.strand.replace(/[^A-Za-z0-9]/g,"_")}`.slice(0,120);await FB.setDoc(FB.doc(FB.db,"homework_scores",docId),{...entry,questions:currentQs.map(q=>({q:q.q,answer:q.answer,marks:q.marks,type:q.type})),updatedAt:new Date().toISOString()});let areaId=`${CURRENT_USER_ID}_${entry.subject.replace(/[^A-Za-z0-9]/g,"_")}`;let areaSnap=await FB.getDoc(FB.doc(FB.db,"learning_area_marks",areaId));let prev=areaSnap.exists()?areaSnap.data():{attempts:0,totalScore:0,totalMarks:0};await FB.setDoc(FB.doc(FB.db,"learning_area_marks",areaId),{userId:CURRENT_USER_ID,shke:currentSHKE,grade:entry.grade,subject:entry.subject,attempts:(prev.attempts||0)+1,totalScore:(prev.totalScore||0)+score,totalMarks:(prev.totalMarks||0)+total,lastDate:entry.dateKey,lastPct:entry.pct,updatedAt:new Date().toISOString()});}catch(e){console.log("Score save offline",e);}
+  await loadAllScores();
+}
+async function loadAllScores(){
+  let local=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");ALL_SCORES=local.filter(s=>s.shke===(PARENT_MODE?PARENT_CHILD_SHKE:currentSHKE)||s.userId===CURRENT_USER_ID);
+  try{let FB=window.FB;let snap=await FB.getDocs(FB.collection(FB.db,'homework_scores'));let remote=[];snap.forEach(d=>{let data=d.data();if(data.userId===CURRENT_USER_ID||data.shke===(PARENT_MODE?PARENT_CHILD_SHKE:currentSHKE))remote.push(data);});if(remote.length)ALL_SCORES=remote;}catch(e){}
+  renderAreaMarks();renderCalendar();
+}
+function calcMissedDays(){let missed=[];let today=new Date();today.setHours(0,0,0,0);for(let i=1;i<=30;i++){let d=new Date(today);d.setDate(d.getDate()-i);if(d.getDay()===0||d.getDay()===6)continue;let key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;let has=ALL_SCORES.some(s=>s.dateKey===key);if(!has)missed.push(key);}return missed;}
+function renderAreaMarks(){
+  let box=document.getElementById("areaMarks");if(!box)return;let by={};ALL_SCORES.forEach(s=>{if(!by[s.subject])by[s.subject]={done:0,score:0,total:0,last:""};by[s.subject].done++;by[s.subject].score+=s.score;by[s.subject].total+=s.total;by[s.subject].last=s.dateKey;});
+  if(!Object.keys(by).length){box.innerHTML=`<p>No marks yet. Do Today's 10 for a Learning Area.</p>`;document.getElementById("weekTotal").innerText="-";document.getElementById("weekDone").innerText="0";document.getElementById("weekMissed").innerText=calcMissedDays().length;return;}
+  let weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);let week=ALL_SCORES.filter(s=>new Date(s.date)>=weekAgo);let weekDone=week.length,weekScore=week.reduce((a,s)=>a+s.score,0),weekTotal=week.reduce((a,s)=>a+s.total,0);
+  document.getElementById("weekTotal").innerText=`${weekScore}/${weekTotal} (${weekTotal?Math.round(weekScore/weekTotal*100):0}%)`;document.getElementById("weekDone").innerText=weekDone;document.getElementById("weekMissed").innerText=calcMissedDays().length;
+  box.innerHTML=Object.keys(by).map(sub=>{let v=by[sub];let pct=v.total?Math.round(v.score/v.total*100):0;let color=pct>=80?"#dcfce7":pct>=50?"#fff7e0":"#ffeaea";return `<div class="flex justify-between border border-black rounded-lg px-2 py-1.5" style="background:${color}"><span>${escapeHTML(sub)}</span><span>${v.done} days • ${v.score}/${v.total} • ${pct}%</span></div>`;}).join("");
+}
+function changeCalMonth(delta){CAL_VIEW.setMonth(CAL_VIEW.getMonth()+delta);renderCalendar();}
+function renderCalendar(){
+  let title=document.getElementById("calTitle");let grid=document.getElementById("calGrid");if(!title||!grid)return;let y=CAL_VIEW.getFullYear(),m=CAL_VIEW.getMonth();title.innerText=new Date(y,m,1).toLocaleDateString('en-KE',{month:'long',year:'numeric'});
+  let first=new Date(y,m,1);let startDay=first.getDay();let daysInMonth=new Date(y,m+1,0).getDate();let today=new Date();today.setHours(0,0,0,0);let html="";
+  for(let i=0;i<startDay;i++)html+=`<div></div>`;
+  for(let d=1;d<=daysInMonth;d++){let date=new Date(y,m,d);date.setHours(0,0,0,0);let key=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;let scores=ALL_SCORES.filter(s=>s.dateKey===key);let isToday=date.getTime()===today.getTime();let isFuture=date>today;let isWeekend=date.getDay()===0||date.getDay()===6;let bg="bg-white",emoji="",label="";if(scores.length){bg="bg-[#2ac5a0] text-white";let tot=scores.reduce((a,s)=>a+s.score,0),totM=scores.reduce((a,s)=>a+s.total,0);emoji="✅";label=`${tot}/${totM}`;}else if(isToday){bg="bg-[#ffcc1a]";emoji="🟡";label="Today";}else if(isFuture){bg="bg-gray-100 text-gray-400";emoji="";label="";}else if(isWeekend){bg="bg-gray-100";emoji="";label="Weekend";}else{bg="bg-red-500 text-white";emoji="❌";label="Missed";}
+    html+=`<button onclick="showCalDay('${key}')" class="${bg} border border-black rounded-lg py-1.5 text-[10px] font-black">${d}<br><span class="text-[8px]">${emoji} ${label}</span></button>`;}
+  grid.innerHTML=html;let missed=calcMissedDays();document.getElementById("calDetail").innerHTML=missed.length?`🔴 Missed last 30 days (Mon-Fri): <b>${missed.length} days</b> — ${missed.slice(0,5).join(", ")}${missed.length>5?"...":""}`:`🎉 No missed homework!`;
+}
+function showCalDay(key){let scores=ALL_SCORES.filter(s=>s.dateKey===key);let box=document.getElementById("calDetail");if(!scores.length){box.innerHTML=`📅 ${key} — <b>No homework done.</b> ${key===todayKey()?"Do Today's 10 now.":"This was missed."}`;return;}box.innerHTML=`📅 ${key} — Done:<br>`+scores.map(s=>`• ${escapeHTML(s.subject)} • ${escapeHTML(s.strand)} — <b>${s.score}/${s.total} (${s.pct}%)</b>`).join("<br>");}
+function openParentView(){document.getElementById("parentBox").classList.remove("hidden");document.getElementById("parentBox").scrollIntoView({behavior:"smooth"});}
+function setParentMode(isParent){PARENT_MODE=isParent;document.getElementById("childModeBtn").className=isParent?"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";document.getElementById("parentModeBtn").className=isParent?"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";if(!isParent){PARENT_CHILD_SHKE="";loadAllScores();}}
+async function loadParentChild(){
+  let code=(document.getElementById("parentSHKE").value||"").trim().toUpperCase();if(!code){document.getElementById("parentInfo").innerText="Enter SHKE code.";return;}
+  PARENT_CHILD_SHKE=code;PARENT_MODE=true;setParentMode(true);document.getElementById("parentInfo").innerText=`👀 Viewing ${code} — Read-only. Calendar + Marks below.`;
+  try{let FB=window.FB;let snap=await FB.getDocs(FB.collection(FB.db,'users'));let found=null;snap.forEach(d=>{if((d.data().indexNumber||"").toUpperCase()===code)found=d.id;});if(found)CURRENT_USER_ID=found;}catch(e){}
+  await loadAllScores();document.getElementById("workArea").classList.add("hidden");
+}
+function checkParentURL(){let p=new URLSearchParams(location.search).get("parent");if(p){document.getElementById("parentSHKE").value=p.toUpperCase();loadParentChild();}}
+function showHistory(type){let h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");const list=document.getElementById("historyList");list.classList.remove("hidden");if(!h.length){list.innerHTML="<p class='text-[11px] text-center py-2'>No history yet.</p>";return;}let f=[...h];if(type==="yesterday"){let y=new Date();y.setDate(y.getDate()-1);f=h.filter(x=>new Date(x.date).toDateString()===y.toDateString());}else if(type==="week"){let w=new Date();w.setDate(w.getDate()-7);f=h.filter(x=>new Date(x.date)>=w);}if(!f.length){list.innerHTML=`<p class="text-[10px] text-center">No work for ${escapeHTML(type)}.</p>`;return;}list.innerHTML=f.reverse().map(x=>{const idx=h.indexOf(x);return `<div class="border border-black rounded-lg p-2 bg-[#f9f9f9]"><div class="flex justify-between gap-2"><p class="font-black text-[11px] truncate">${escapeHTML(x.dateStr)} - ${escapeHTML(x.grade||"")} ${escapeHTML(x.subject)}</p><span class="bg-black text-white px-2 py-0.5 rounded-full text-[9px]">${x.score}/${x.total}</span></div><div class="grid grid-cols-2 gap-1.5 mt-1.5"><button onclick="viewOldWork(${idx})" class="bg-white border border-black rounded-full py-1 text-[10px] font-black">View</button><button onclick="deleteWork(${idx})" class="bg-red-500 text-white border border-black rounded-full py-1 text-[10px] font-black">Delete</button></div></div>`;}).join("");}
 function viewOldWork(i){const h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]")[i];if(!h)return;currentQs=h.questions||[];curIdx=0;document.getElementById("workArea").classList.remove("hidden");document.getElementById("workTitle").innerText=`Past • ${h.dateStr} • ${h.score}/${h.total}`;document.getElementById("scoreBadge").innerText=`${h.score}/${h.total}`;document.getElementById("questions").innerHTML=currentQs.map((c,j)=>`<div class="border border-black rounded-lg p-2 bg-white mb-1.5"><p class="font-black text-[11px]">Q${j+1} • ${escapeHTML(c.type||"")}</p><p class="font-bold text-[11px] mt-1">${escapeHTML(c.q)}</p><p class="text-[10px] mt-1">You: <b>${escapeHTML(h.answers?.[j]||"")}</b></p><p class="text-[10px] mt-0.5 text-green-700 font-black">✔ ${escapeHTML(c.answer)}</p></div>`).join("");window.scrollTo({top:200,behavior:"smooth"});}
 function deleteWork(i){if(!confirm("Delete this homework record?"))return;let h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");h.splice(i,1);localStorage.setItem("soma_hw_history",JSON.stringify(h));showHistory("all");}
 function normalizeAnswer(v){return String(v||"").toLowerCase().replace(/[.,!?;:'"()]/g," ").replace(/\s+/g," ").trim();}
 function answerMatches(user,correct){const u=normalizeAnswer(user);const a=normalizeAnswer(correct);if(!u||!a)return false;if(u===a)return true;if(a.includes(u)&&u.length>=3)return true;if(u.includes(a)&&a.length>=3)return true;const un=u.split(" ");const an=a.split(" ");const overlap=un.filter(w=>an.includes(w)&&w.length>2).length;return overlap>=Math.max(1,Math.ceil(Math.min(un.length,an.length)*.6));}
-function checkAnswers(){let empty=0;currentQs.forEach((_,j)=>{const v=document.getElementById("ans"+j)?.value||document.getElementById("ansText"+j)?.value||"";if(!v.trim())empty++;});if(empty===currentQs.length){speakText("Please answer the questions first.");alert("Please answer the questions first.");return;}let score=0;let total=0;let html=`<p class="font-black text-[12px]">🎉 Result - ${escapeHTML(currentSubject)}</p>`;currentQs.forEach((c,j)=>{const user=(document.getElementById("ans"+j)?.value||document.getElementById("ansText"+j)?.value||"").trim();const m=Number(c.marks)||2;total+=m;let ok=false;if(c.type==="ESSAY"){let words=user.split(/\s+/).filter(w=>w.length>0).length;ok=words>=20;if(ok)score+=m;else if(words>=5)score+=Math.ceil(m/2);}else{ok=answerMatches(user,c.answer);if(ok)score+=m;}let got=ok?m:(c.type==="ESSAY"&&user.split(/\s+/).filter(w=>w.length>0).length>=5?Math.ceil(m/2):0);html+=`<div class="border border-black rounded-lg p-1.5 mt-1.5 text-[11px] font-black ${got>0?"bg-[#dcfce7]":"bg-[#ffeaea]"}">${got>0?"✅":"❌"} Q${j+1} (${escapeHTML(c.type||"")}) ${got}/${m}</div>`;});html+=`<p class="font-black mt-2 text-[15px] text-center">${score>=8?"🌟":score>=5?"👏":"💪"} ${score}/${total}</p>`;const result=document.getElementById("result");result.innerHTML=html;result.classList.remove("hidden");result.className="mx-2 mb-2 p-2 border-2 border-black rounded-xl bg-white text-[11px] break-words";document.getElementById("corrBtn").classList.remove("hidden");document.getElementById("nextBtn").classList.remove("hidden");document.getElementById("scoreBadge").innerText=`${score}/${total}`;saveToHistory(score,total);let msg=score>=8?`Congratulations! You scored ${score} out of ${total}.`:score>=5?`Good job! You scored ${score} out of ${total}.`:`You scored ${score} out of ${total}. Review and try again.`;speakText(msg);if(navigator.vibrate)navigator.vibrate([100,50,100]);}
+function checkAnswers(){let empty=0;currentQs.forEach((_,j)=>{const v=document.getElementById("ans"+j)?.value||document.getElementById("ansText"+j)?.value||"";if(!v.trim())empty++;});if(empty===currentQs.length){speakText("Please answer the questions first.");alert("Please answer the questions first.");return;}let score=0;let total=0;let html=`<p class="font-black text-[12px]">🎉 Result - ${escapeHTML(currentSubject)} • Today's 10</p>`;currentQs.forEach((c,j)=>{const user=(document.getElementById("ans"+j)?.value||document.getElementById("ansText"+j)?.value||"").trim();const m=Number(c.marks)||2;total+=m;let ok=false;if(c.type==="ESSAY"){let words=user.split(/\s+/).filter(w=>w.length>0).length;ok=words>=20;if(ok)score+=m;else if(words>=5)score+=Math.ceil(m/2);}else{ok=answerMatches(user,c.answer);if(ok)score+=m;}let got=ok?m:(c.type==="ESSAY"&&user.split(/\s+/).filter(w=>w.length>0).length>=5?Math.ceil(m/2):0);html+=`<div class="border border-black rounded-lg p-1.5 mt-1.5 text-[11px] font-black ${got>0?"bg-[#dcfce7]":"bg-[#ffeaea]"}">${got>0?"✅":"❌"} Q${j+1} (${escapeHTML(c.type||"")}) ${got}/${m}</div>`;});html+=`<p class="font-black mt-2 text-[15px] text-center">${score>=8?"🌟":score>=5?"👏":"💪"} ${score}/${total}</p>`;const result=document.getElementById("result");result.innerHTML=html;result.classList.remove("hidden");document.getElementById("corrBtn").classList.remove("hidden");document.getElementById("nextBtn").classList.remove("hidden");document.getElementById("scoreBadge").innerText=`${score}/${total}`;saveToHistory(score,total);let msg=score>=8?`Congratulations! You scored ${score} out of ${total}.`:score>=5?`Good job! You scored ${score} out of ${total}.`:`You scored ${score} out of ${total}. Review and try again.`;speakText(msg);}
 function showCorrection(){let html=`<p class="font-black text-[12px]">📖 Correction</p>`;currentQs.forEach((c,j)=>{const user=document.getElementById("ansText"+j)?.value||document.getElementById("ans"+j)?.value||"Not answered";const ok=c.type==="ESSAY"?user.split(/\s+/).filter(w=>w.length>0).length>=20:answerMatches(user,c.answer);html+=`<div class="border border-black rounded-lg p-2 mt-1.5 bg-white"><p class="font-black text-[11px]">Q${j+1} (${escapeHTML(c.type||"")}): ${escapeHTML(c.q)}</p><p class="text-[11px] mt-1">You: <b>${escapeHTML(user)}</b></p><p class="text-[11px] mt-0.5 ${ok?"text-green-700":"text-red-600"} font-black">${ok?"✔ Correct":"✘ Correct"}: ${escapeHTML(c.answer)}</p><button onclick="speakText(${JSON.stringify(String(c.answer))})" class="mt-1 bg-black text-white px-2 py-1 rounded-full text-[9px] font-black">🔊 Hear</button></div>`;});const result=document.getElementById("result");result.innerHTML=html;result.classList.remove("hidden");}
 function nextHomework(){onGradeChange();generateMyHomework();window.scrollTo({top:0,behavior:"smooth"});}
-function printPDF(){if(!currentQs.length)return;const area=document.getElementById("printArea");const printQs=document.getElementById("printQs");printQs.innerHTML=`<h1 style="font-size:18px;font-weight:900">SomaHub Kenya - Homework</h1><p style="font-size:11px;font-weight:700">${escapeHTML(document.getElementById("gradeSel").value)} • ${escapeHTML(currentSubject)} • ${escapeHTML(document.getElementById("strandSel").value)} • Source: ${CURRENT_SOURCE} • Set According To Design</p>`+currentQs.map((c,j)=>`<div style="border:1.5px solid #000;border-radius:10px;padding:10px;margin-top:8px"><p style="font-weight:900">Q${j+1} [${escapeHTML(c.type||"")}] ${escapeHTML(c.q)}</p>${c.options?.length?`<p>${c.options.map((o,k)=>`${String.fromCharCode(65+k)}. ${escapeHTML(o)}`).join(" &nbsp; ")}</p>`:""}<div style="height:${c.type==="ESSAY"?"100px":"50px"};border-bottom:1px dashed #777;margin-top:6px"></div></div>`).join("");area.classList.remove("hidden");html2canvas(area,{scale:2,backgroundColor:"#fff"}).then(can=>{const img=can.toDataURL("image/png");const {jsPDF}=window.jspdf;const pdf=new jsPDF("p","mm","a4");const pageW=pdf.internal.pageSize.getWidth();const pageH=pdf.internal.pageSize.getHeight();const imgH=can.height*pageW/can.width;let y=0;let remaining=imgH;while(remaining>0){pdf.addImage(img,"PNG",0,y,pageW,imgH);remaining-=pageH;if(remaining>0){y-=pageH;pdf.addPage();}}pdf.save(`SomaHub-${currentSubject}-Homework.pdf`);setTimeout(()=>area.classList.add("hidden"),500);}).catch(()=>{area.classList.add("hidden");alert("PDF could not be created.");});}
+function printPDF(){if(!currentQs.length)return;const area=document.getElementById("printArea");const printQs=document.getElementById("printQs");printQs.innerHTML=`<h1 style="font-size:18px;font-weight:900">SomaHub Kenya - Daily Homework 10</h1><p style="font-size:11px;font-weight:700">${escapeHTML(document.getElementById("gradeSel").value)} • ${escapeHTML(currentSubject)} • ${escapeHTML(document.getElementById("strandSel").value)} • Date: ${todayKey()} • Sources: ${CURRENT_SOURCE}</p>`+currentQs.map((c,j)=>`<div style="border:1.5px solid #000;border-radius:10px;padding:10px;margin-top:8px"><p style="font-weight:900">Q${j+1} [${escapeHTML(c.type||"")}] ${escapeHTML(c.q)}</p>${c.options?.length?`<p>${c.options.map((o,k)=>`${String.fromCharCode(65+k)}. ${escapeHTML(o)}`).join(" &nbsp; ")}</p>`:""}<div style="height:${c.type==="ESSAY"?"100px":"50px"};border-bottom:1px dashed #777;margin-top:6px"></div></div>`).join("");area.classList.remove("hidden");html2canvas(area,{scale:2,backgroundColor:"#fff"}).then(can=>{const img=can.toDataURL("image/png");const {jsPDF}=window.jspdf;const pdf=new jsPDF("p","mm","a4");const pageW=pdf.internal.pageSize.getWidth();const pageH=pdf.internal.pageSize.getHeight();const imgH=can.height*pageW/can.width;let y=0;let remaining=imgH;while(remaining>0){pdf.addImage(img,"PNG",0,y,pageW,imgH);remaining-=pageH;if(remaining>0){y-=pageH;pdf.addPage();}}pdf.save(`SomaHub-${currentSubject}-Daily10-${todayKey()}.pdf`);setTimeout(()=>area.classList.add("hidden"),500);}).catch(()=>{area.classList.add("hidden");alert("PDF could not be created.");});}
 document.getElementById("photoInput").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;const img=document.getElementById("photoPreview");img.src=URL.createObjectURL(file);img.classList.remove("hidden");});
-setTimeout(()=>{const FB=window.FB;FB.onAuthStateChanged(FB.auth,async u=>{if(u){try{const s=await FB.getDoc(FB.doc(FB.db,"users",u.uid));if(s.exists()){const d=s.data();currentSHKE=d.indexNumber||"SHKE";document.getElementById("indexB").innerText=currentSHKE;if(d.grade&&GRADES.includes(d.grade)){document.getElementById("gradeSel").value=d.grade;onGradeChange();}}}catch(e){}}});buildGradeSelect();onGradeChange();loadDesignsFromFirestore();},600);
-window.addEventListener("online",updDay);window.addEventListener("offline",updDay);
+setTimeout(()=>{const FB=window.FB;FB.onAuthStateChanged(FB.auth,async u=>{if(u){CURRENT_USER_ID=u.uid;try{const s=await FB.getDoc(FB.doc(FB.db,"users",u.uid));if(s.exists()){const d=s.data();currentSHKE=d.indexNumber||"SHKE";document.getElementById("indexB").innerText=currentSHKE;if(d.grade&&GRADES.includes(d.grade)){document.getElementById("gradeSel").value=d.grade;onGradeChange();}}}catch(e){}}});buildGradeSelect();onGradeChange();loadAllSources();loadAllScores();renderCalendar();checkParentURL();},600);
 </script>
 </body>
 </html>
