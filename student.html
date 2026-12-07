@@ -21,9 +21,9 @@ body{font-family:'Nunito',sans-serif;background:#f6f6f7}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, increment, collection, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, increment, collection, getDocs, query, where, orderBy, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyA93BNes3AmFyxIEgjSbvbIWqLyorLsuj8",authDomain:"somahubkenya-9e458.firebaseapp.com",projectId:"somahubkenya-9e458",storageBucket:"somahubkenya-9e458.firebasestorage.app",messagingSenderId:"615579085715",appId:"1:615579085715:web:28fca37ba498324bb49666"};
-const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,updateDoc,increment,collection,getDocs,query,where,orderBy,onAuthStateChanged,signOut};
+const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,updateDoc,increment,collection,getDocs,query,where,orderBy,onAuthStateChanged,signOut,setDoc};
 </script>
 </head>
 <body class="flex justify-center"><div class="w-full max-w-[460px] bg-[#f6f6f7] min-h-screen pb-12">
@@ -32,6 +32,7 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <!-- STUDENT HEADER -->
 <div class="bg-white border-b-2 border-black sticky top-0 z-40">
 <div class="p-3 flex items-center gap-2">
+<a href="index.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px]">← Home</a>
 <div class="w-10 h-10 rounded-full border-2 border-black bg-[#4a86ff] flex items-center justify-center overflow-hidden"><img src="logo.png" class="w-full h-full object-cover" onerror="this.style.display='none'"></div>
 <div class="flex-1"><p class="font-black text-[14px] leading-none">Hi, <span id="firstName">Learner</span>! 🎒</p><p class="text-[10px] font-bold text-gray-600"><span id="gradeShow">Grade 6</span> • <span id="todayDate">Mon 28 Sept</span></p><p class="text-[8px] font-black opacity-60">Learner Dashboard • Composition Maker + Clean Version</p></div>
 <div class="bg-black text-white border-2 border-black px-3 py-1 rounded-full"><p id="indexShow" class="font-black text-[10px]">SHKE...</p></div>
@@ -51,8 +52,51 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
   <a href="/exam.marker.html" class="card bg-blue-100"><div class="font-black text-[13px]">📊 Exam Marker</div><div class="text-[10px] text-gray-500 font-bold">Check Your Answers</div></a>
   <a href="#compMaker" class="card bg-purple-100"><div class="font-black text-[13px]">✍️ Composition Maker</div><div class="text-[10px] text-gray-500 font-bold">Clean Version 20/20</div></a>
   <a href="/curriculum-designs.html" class="card bg-pink-100"><div class="font-black text-[13px]">📖 Designs</div><div class="text-[10px] text-gray-500 font-bold">Curriculum</div></a>
-  <!-- FIXED: was /ai-assistant.html -> now /ai.assistant.html (your real file) -->
   <a href="/ai.assistant.html" class="card bg-green-100"><div class="font-black text-[13px]">🤖 AI Assistant</div><div class="text-[10px] text-gray-500 font-bold">Ask Anything</div></a>
+</div>
+
+<!-- ✅ WALLET / PAYMENT - NEW TILL + PRICE -->
+<div class="card !bg-[#fff7e0]">
+  <div class="flex justify-between items-center"><div class="font-black text-[14px]">💳 Wallet — Unlock SomaHub</div><span class="bg-black text-white px-2 py-1 rounded-full text-[10px] font-black">1000 KES / 3 Months</span></div>
+  <p class="text-[11px] font-bold mt-1">Till <b>0718422377</b> • <b>1000 KES / 3 Months</b> — Pay to unlock</p>
+  <div class="bg-white border-2 border-black rounded-xl p-2 mt-2 text-[11px] font-bold">
+    <p>Go to M-Pesa</p><p>Lipa na M-Pesa → Buy Goods</p>
+    <p class="font-black text-[15px]">0718422377</p><p>Amount: <b>1000 KES</b></p>
+    <button onclick="copyTill()" class="mt-1 bg-black text-white rounded-full px-3 py-1.5 font-black text-[11px]">📋 Copy Till</button>
+  </div>
+  <div class="grid grid-cols-2 gap-2 mt-2">
+    <a href="/wallet.html" class="bg-black text-white text-center rounded-full py-2.5 font-black text-[11px]">💳 Go to Wallet →</a>
+    <a href="https://wa.me/254718422377?text=Hi%20SomaHub%20Admin%2C%20I%20paid%201000%20KES" target="_blank" class="bg-[#2ac5a0] border-2 border-black text-center rounded-full py-2.5 font-black text-[11px]">💬 WhatsApp Admin</a>
+  </div>
+  <p class="text-[10px] font-bold mt-1 text-gray-600">Admin: 0718422377 • After paying, enter M-Pesa code in Wallet.</p>
+</div>
+
+<!-- ✅ MARKS + CALENDAR - PARENT VIEW - ONLY HERE, NOT in homework.html -->
+<div class="card !p-0 overflow-hidden">
+<div class="p-3 border-b-2 border-black flex justify-between items-center"><span class="font-black text-[13px]">📊 Marks • 📅 Calendar • 👨‍👩‍👧 Parent</span><span class="text-[10px] font-black bg-[#ffcc1a] border border-black rounded-full px-2 py-0.5">Parent Here</span></div>
+<div class="p-3 space-y-2">
+  <div class="flex gap-1.5">
+    <button onclick="setParentMode(false)" id="childModeBtn" class="flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]">🧒 Child</button>
+    <button onclick="openParentView()" id="parentModeBtn" class="flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]">👨‍👩‍👧 Parent View</button>
+  </div>
+  <div id="parentBox" class="hidden bg-[#fff7e0] border border-black rounded-lg p-2">
+    <p class="font-black text-[11px]">👨‍👩‍👧 Parent — Enter Child SHKE Code</p>
+    <div class="flex gap-1.5 mt-1"><input id="parentSHKE" placeholder="e.g. SHKE123" class="flex-1 border-2 border-black rounded-full px-3 py-1.5 font-black text-[12px]"><button onclick="loadParentChild()" class="bg-black text-white rounded-full px-3 py-1.5 font-black text-[11px]">View</button></div>
+    <p id="parentInfo" class="text-[10px] font-bold mt-1"></p>
+  </div>
+  <div class="bg-[#f1f5f9] border border-black rounded-lg p-2">
+    <p class="font-black text-[11px]">📊 Marks Per Learning Area — This Week</p>
+    <div id="areaMarks" class="mt-1 space-y-1 text-[11px] font-bold">⏳ Loading marks...</div>
+    <p class="text-[10px] font-bold mt-1">Total: <span id="weekTotal">-</span> • Done: <span id="weekDone">-</span> • Missed: <span id="weekMissed">-</span></p>
+  </div>
+  <div class="bg-white border border-black rounded-lg p-2">
+    <div class="flex justify-between items-center"><button onclick="changeCalMonth(-1)" class="bg-white border border-black rounded-full px-2 py-1 font-black text-[11px]">←</button><p id="calTitle" class="font-black text-[12px]"></p><button onclick="changeCalMonth(1)" class="bg-white border border-black rounded-full px-2 py-1 font-black text-[11px]">→</button></div>
+    <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-black mt-2"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div id="calGrid" class="grid grid-cols-7 gap-1 mt-1"></div>
+    <p class="text-[10px] font-bold mt-1">🟢 Done &nbsp; 🔴 Missed &nbsp; 🟡 Today &nbsp; ⚪ Future</p>
+    <div id="calDetail" class="mt-2 text-[11px] font-bold"></div>
+  </div>
+</div>
 </div>
 
 <!-- COMPOSITION MAKER PRO - STUDENT -->
@@ -62,7 +106,6 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <span id="levelBadge" class="bg-black text-white px-2 py-1 rounded-full text-[7px] font-black">AUTO 3-LEVELS</span>
 </div>
 <p class="text-[9px] font-bold mt-2">Write → Get <span class="bg-white border border-black px-1 rounded">Marks</span> + <span class="bg-[#a855f7] text-white px-1 rounded">Clean Descriptive Version</span> + Teacher Comment</p>
-
 <div class="mt-3 bg-white border-2 border-black rounded-xl p-2 space-y-2">
 <div class="grid grid-cols-2 gap-2">
 <select id="compType" class="border-2 border-black rounded-full px-3 py-2 font-black text-[11px] bg-[#e0f2ff]">
@@ -111,10 +154,13 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 </div>
 
 <div class="grid grid-cols-2 gap-3">
-  <!-- FIXED: was /dashboard.html -> now /wallet.html (your real file) -->
-  <a href="/wallet.html" class="card bg-black text-white text-center"><div class="font-black text-[13px]">📊 My Dashboard / Wallet</div><div class="text-[10px] mt-1">My Marks • Bonus</div></a>
-  <!-- FIXED: was /chat.html -> now /care-chat.html (your real file) -->
-  <a href="/care-chat.html" class="card bg-green-500 text-white text-center"><div class="font-black text-[13px]">💬 Chat</div><div class="text-[10px] mt-1">Ask Teacher • Help</div></a>
+  <a href="/wallet.html" class="card bg-black text-white text-center"><div class="font-black text-[13px]">📊 My Dashboard / Wallet</div><div class="text-[10px] mt-1">1000 KES / 3 Months • Till 0718422377</div></a>
+  <a href="/care-chat.html" class="card bg-green-500 text-white text-center"><div class="font-black text-[13px]">💬 Chat</div><div class="text-[10px] mt-1">Ask Teacher • Help • Admin 0718422377</div></a>
+</div>
+
+<div class="grid grid-cols-2 gap-3">
+  <a href="index.html" class="card bg-[#ffcc1a] text-center"><div class="font-black text-[13px]">🏠 Home</div><div class="text-[10px] mt-1">Back to Home Page</div></a>
+  <a href="/homework.html" class="card text-center"><div class="font-black text-[13px]">📓 Today's 10</div><div class="text-[10px] mt-1">All 10 at once</div></a>
 </div>
 
 </div>
@@ -123,7 +169,27 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-black text-white px-6 py-3 rounded-full border-2 border-black font-black text-[12px] z-[9999] shadow-[4px_4px_0_0_#000]">✅ Done</div>
 
 <script>
+const ADMIN_PHONE = "0718422377";
+const TILL_NUMBER = "0718422377";
+const PRICE_KES = 1000;
+const PRICE_LABEL = "1000 KES / 3 Months";
+let CURRENT_USER_ID="guest", currentSHKE="SHKE", PARENT_MODE=false, PARENT_CHILD_SHKE="", ALL_SCORES=[], CAL_VIEW=new Date(); CAL_VIEW.setDate(1);
+function copyTill(){navigator.clipboard.writeText(TILL_NUMBER).then(()=>alert("Till copied: "+TILL_NUMBER+" • Amount: "+PRICE_LABEL));}
 function showToast(m){ let t=document.getElementById('toast'); t.innerText=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2600); }
+// ✅ MARKS + CALENDAR - ONLY IN student.html
+function todayKey(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function calcMissedDays(){let missed=[];let today=new Date();today.setHours(0,0,0,0);for(let i=1;i<=30;i++){let d=new Date(today);d.setDate(d.getDate()-i);if(d.getDay()===0||d.getDay()===6)continue;let key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;let has=ALL_SCORES.some(s=>s.dateKey===key);if(!has)missed.push(key);}return missed;}
+function renderAreaMarks(){let box=document.getElementById("areaMarks");if(!box)return;let by={};ALL_SCORES.forEach(s=>{if(!by[s.subject])by[s.subject]={done:0,score:0,total:0};by[s.subject].done++;by[s.subject].score+=s.score;by[s.subject].total+=s.total;});if(!Object.keys(by).length){box.innerHTML=`<p>No marks yet. Do Today's 10.</p>`;document.getElementById("weekTotal").innerText="-";document.getElementById("weekDone").innerText="0";document.getElementById("weekMissed").innerText=calcMissedDays().length;return;}let weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);let week=ALL_SCORES.filter(s=>new Date(s.date)>=weekAgo);document.getElementById("weekTotal").innerText=`${week.reduce((a,s)=>a+s.score,0)}/${week.reduce((a,s)=>a+s.total,0)}`;document.getElementById("weekDone").innerText=week.length;document.getElementById("weekMissed").innerText=calcMissedDays().length;box.innerHTML=Object.keys(by).map(sub=>{let v=by[sub];let pct=v.total?Math.round(v.score/v.total*100):0;return `<div class="flex justify-between border border-black rounded-lg px-2 py-1.5"><span>${sub}</span><span>${v.done} days • ${v.score}/${v.total} • ${pct}%</span></div>`;}).join("");}
+function changeCalMonth(d){CAL_VIEW.setMonth(CAL_VIEW.getMonth()+d);renderCalendar();}
+function renderCalendar(){let title=document.getElementById("calTitle");let grid=document.getElementById("calGrid");if(!title||!grid)return;let y=CAL_VIEW.getFullYear(),m=CAL_VIEW.getMonth();title.innerText=new Date(y,m,1).toLocaleDateString('en-KE',{month:'long',year:'numeric'});let first=new Date(y,m,1);let startDay=first.getDay();let daysInMonth=new Date(y,m+1,0).getDate();let today=new Date();today.setHours(0,0,0,0);let html="";for(let i=0;i<startDay;i++)html+=`<div></div>`;for(let d=1;d<=daysInMonth;d++){let date=new Date(y,m,d);date.setHours(0,0,0,0);let key=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;let scores=ALL_SCORES.filter(s=>s.dateKey===key);let isToday=date.getTime()===today.getTime();let isFuture=date>today;let isWeekend=date.getDay()===0||date.getDay()===6;let bg="bg-white",emoji="",label="";if(scores.length){bg="bg-[#2ac5a0] text-white";emoji="✅";label=`${scores.reduce((a,s)=>a+s.score,0)}/${scores.reduce((a,s)=>a+s.total,0)}`;}else if(isToday){bg="bg-[#ffcc1a]";emoji="🟡";label="Today";}else if(isFuture){bg="bg-gray-100 text-gray-400";}else if(isWeekend){bg="bg-gray-100";label="Weekend";}else{bg="bg-red-500 text-white";emoji="❌";label="Missed";}html+=`<button onclick="showCalDay('${key}')" class="${bg} border border-black rounded-lg py-1.5 text-[10px] font-black">${d}<br><span class="text-[8px]">${emoji} ${label}</span></button>`;}grid.innerHTML=html;let missed=calcMissedDays();document.getElementById("calDetail").innerHTML=missed.length?`🔴 Missed last 30 days (Mon-Fri): <b>${missed.length} days</b> — ${missed.slice(0,5).join(", ")}`:`🎉 No missed homework!`;}
+function showCalDay(key){let scores=ALL_SCORES.filter(s=>s.dateKey===key);let box=document.getElementById("calDetail");if(!scores.length){box.innerHTML=`📅 ${key} — <b>No homework done.</b>`;return;}box.innerHTML=`📅 ${key} — Done:<br>`+scores.map(s=>`• ${s.subject} • ${s.strand} — <b>${s.score}/${s.total} (${s.pct}%)</b>`).join("<br>");}
+async function loadAllScores(){let local=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");ALL_SCORES=local.filter(s=>s.shke===currentSHKE||s.userId===CURRENT_USER_ID);try{let FB=window.FB;let snap=await FB.getDocs(FB.collection(FB.db,'homework_scores'));let remote=[];snap.forEach(d=>{let data=d.data();if(data.userId===CURRENT_USER_ID||data.shke===currentSHKE||data.shke===PARENT_CHILD_SHKE)remote.push(data);});if(remote.length)ALL_SCORES=remote;}catch(e){}renderAreaMarks();renderCalendar();}
+function openParentView(){document.getElementById("parentBox").classList.remove("hidden");document.getElementById("parentBox").scrollIntoView({behavior:"smooth"});}
+async function loadParentChild(){let code=(document.getElementById("parentSHKE").value||"").trim().toUpperCase();if(!code){document.getElementById("parentInfo").innerText="Enter SHKE code.";return;}PARENT_CHILD_SHKE=code;PARENT_MODE=true;setParentMode(true);document.getElementById("parentInfo").innerText=`👀 Viewing ${code} — Read-only.`;try{let FB=window.FB;let snap=await FB.getDocs(FB.collection(FB.db,'users'));snap.forEach(d=>{if((d.data().indexNumber||"").toUpperCase()===code)CURRENT_USER_ID=d.id;});}catch(e){}await loadAllScores();}
+function setParentMode(isParent){PARENT_MODE=isParent;document.getElementById("childModeBtn").className=isParent?"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";document.getElementById("parentModeBtn").className=isParent?"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";if(!isParent){PARENT_CHILD_SHKE="";loadAllScores();}else{document.getElementById("parentBox").classList.remove("hidden");}}
+// ✅ Dashboard / Back → Home Page (index.html)
+history.pushState(null,"",location.href);
+window.addEventListener("popstate",()=>{ location.href="index.html"; });
 let compPhotoData='';
 function handleCompPhoto(input){
   let f=input.files[0]; if(!f) return;
@@ -201,10 +267,14 @@ async function markComposition(){
 }
 function copyComp(){ let t=document.getElementById('compResult').innerText; if(!t){showToast("No result"); return;} navigator.clipboard.writeText(t).then(()=>showToast("✅ CLEAN COPIED!")); }
 function clearComp(){ document.getElementById('compResult').classList.add('hidden'); document.getElementById('compActions').classList.add('hidden'); document.getElementById('compPreview').classList.add('hidden'); document.getElementById('compInput').value=''; compPhotoData=''; showToast("🔄 Cleared"); }
-setTimeout(()=>{ const FB=window.FB; FB.onAuthStateChanged(FB.auth, async(u)=>{ if(!u) return location.href='registration.html'; let s=await FB.getDoc(FB.doc(FB.db,"users",u.uid)); if(s.exists()){ let d=s.data(); firstName.innerText=d.firstName||"Learner"; gradeShow.innerText=d.grade||"Grade 6"; compGrade.value=d.grade||"Grade 6"; indexShow.innerText=d.indexNumber||"SHKE"; document.getElementById('refCode').innerText=d.indexNumber||"SHKE"; document.getElementById('refLink').innerText='https://somahub-kenya.vercel.app/registration.html?ref='+(d.indexNumber||"SHKE");
+setTimeout(()=>{ const FB=window.FB; FB.onAuthStateChanged(FB.auth, async(u)=>{ if(!u) return location.href='registration.html'; let s=await FB.getDoc(FB.doc(FB.db,"users",u.uid)); if(s.exists()){ let d=s.data(); CURRENT_USER_ID=u.uid; currentSHKE=d.indexNumber||d.shke||"SHKE"; firstName.innerText=d.firstName||"Learner"; gradeShow.innerText=d.grade||"Grade 6"; compGrade.value=d.grade||"Grade 6"; indexShow.innerText=currentSHKE; document.getElementById('refCode').innerText=currentSHKE; document.getElementById('refLink').innerText='https://somahub-kenya.vercel.app/registration.html?ref='+currentSHKE;
   let isPP=(d.grade||'').includes('PP')||['Grade 1','Grade 2','Grade 3'].includes(d.grade||'');
   let isG9=['Grade 7','Grade 8','Grade 9'].includes(d.grade||'');
   document.getElementById('levelBadge').innerText= isPP? "PP1-G3 • SIMPLE 🌈" : isG9? "G7-G9 • ADVANCED 📚" : "G4-G6 • MEDIUM ✨";
-} }); document.getElementById('todayDate').innerText=new Date().toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'}); },600);
+  await loadAllScores();
+} }); document.getElementById('todayDate').innerText=new Date().toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'});
+// ✅ Parent link ?parent=1 or ?parent=SHKE123
+let p=new URLSearchParams(location.search).get("parent"); if(p){ if(p!=="1") document.getElementById("parentSHKE").value=p.toUpperCase(); openParentView(); if(p!=="1") loadParentChild(); }
+},600);
 </script>
 </body></html>
