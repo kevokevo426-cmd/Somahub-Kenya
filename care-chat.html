@@ -28,30 +28,38 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <img src="/logo.png" onerror="this.src='https://i.pravatar.cc/100?img=12'" class="w-9 h-9 rounded-full bg-white object-cover">
 <div class="flex-1">
 <p class="font-black text-[12px] leading-none flex items-center gap-1">SomaHub Tutor <span id="autoBadge" class="hidden text-[8px] bg-green-400 text-black px-1.5 py-0.5 rounded-full">Auto: SW</span></p>
-<p class="text-[9px] opacity-80 mt-0.5">Online • Grade: <span id="gradeShowTop">Grade 7</span> • <span id="langShow">EN</span></p>
+<p class="text-[9px] opacity-80 mt-0.5">Online • Grade: <span id="gradeShowTop">Grade 7</span> • <span id="langShow">EN</span> • Admin 0718422377</p>
 </div>
 <button onclick="toggleLang()" id="langBtn" class="w-8 h-8 bg-[#128c7e] rounded-full flex items-center justify-center text-[10px] font-black">EN</button>
 <button onclick="openHistory()" class="w-8 h-8 bg-[#128c7e] rounded-full flex items-center justify-center"><i class="fa-regular fa-clock text-[11px]"></i></button>
-<a href="tel:0701305109" class="w-8 h-8 bg-[#25d366] rounded-full flex items-center justify-center"><i class="fa-solid fa-phone text-[11px]"></i></a>
+<a href="tel:0718422377" class="w-8 h-8 bg-[#25d366] rounded-full flex items-center justify-center"><i class="fa-solid fa-phone text-[11px]"></i></a>
 </div>
 
 <!-- Grade Selector + SHKE -->
 <div class="bg-[#fff7e0] text-center py-2 border-b border-black/10 flex justify-center gap-2 items-center px-2">
 <select id="gradeSelect" class="text-[10px] font-bold bg-white border rounded-full px-2 py-1">
-<option>Playground</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option selected>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option>
+<option>Playgroup</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option selected>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option>
 </select>
 <p class="text-[9px] font-black">SHKE: <span id="shkeShow" class="bg-black text-white px-2 py-0.5 rounded-full">SHKE...</span></p>
 <span id="gradeShow" class="text-[9px] font-bold bg-[#075e54] text-white px-2 py-0.5 rounded-full">Grade 7</span>
 </div>
 
+<!-- Quick links -->
+<div class="bg-white px-2 py-1.5 flex gap-1.5 justify-center text-[10px] font-black">
+<a href="index.html" class="bg-black text-white px-3 py-1 rounded-full">🏠 Home</a>
+<a href="student.html" class="bg-gray-100 px-3 py-1 rounded-full">📚 Dashboard</a>
+<a href="wallet.html" class="bg-yellow-300 px-3 py-1 rounded-full">💳 Wallet 1000 KES</a>
+<a href="https://wa.me/254718422377" target="_blank" class="bg-[#25d366] text-white px-3 py-1 rounded-full">💬 WhatsApp Admin</a>
+</div>
+
 <!-- Messages Area -->
 <div id="chatArea" class="flex-1 chat-bg p-3 space-y-2 overflow-y-auto pb-[110px]">
-<div class="flex justify-center"><span class="bg-[#fff7e0] border shadow text-[9px] px-3 py-1 rounded-full font-bold">Today - Encrypted • Auto EN/SW</span></div>
+<div class="flex justify-center"><span class="bg-[#fff7e0] border shadow text-[9px] px-3 py-1 rounded-full font-bold">Today - Encrypted • Auto EN/SW • Admin 0718422377</span></div>
 <div id="welcomeMsg" class="bg-white border shadow rounded-lg rounded-tl-none p-3 max-w-[85%]">
 <p class="font-black text-[11px]">👋 Habari! SomaHub Care</p>
 <p class="text-[11px] mt-1" id="welcomeText">How can we help? Type Kiswahili or English - I auto-detect like Meta AI 🎤</p>
 <p class="text-[10px] mt-2 leading-4">• Daily HW 10 Marks<br>• Weekly Exam 100 Marks<br>• Tap 🎤 to speak SW/EN<br>• Attach file/image/camera 📎</p>
-<p class="text-[8px] text-gray-500 mt-2 text-right">Now</p>
+<p class="text-[8px] text-gray-500 mt-2 text-right">Now • Admin: 0718422377</p>
 </div>
 </div>
 
@@ -82,8 +90,11 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 </div>
 
 <script>
-let currentUser=null, shke="SHKE", grade="Grade 7", name="Learner", lang="EN", attachedFile="", recognition=null, listening=false;
+const ADMIN_PHONE="0718422377";
+const TILL_NUMBER="0718422377";
+let currentUser=null, shke="SHKE", grade="Grade 7", name="Learner", lang="EN", attachedFile="", recognition=null, listening=false, shownIds=new Set();
 const SW_KEYWORDS=["habari","mambo","nisaidie","hisabati","hesabu","sayansi","kiswahili","insha","shule","mwalimu","asante","eleza","soma","darasa","mtihani","kazi","nini","nani","wapi","je","mimi","sawa","ndio"];
+function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function detectLang(t){ if(!t||t.length<3) return null; const l=t.toLowerCase(); if(SW_KEYWORDS.some(k=>l.includes(k))) return "SW"; if(["what","how","math","science","help","solve","homework"].some(w=>l.includes(w))) return "EN"; return null; }
 function toggleLang(){ lang=lang==="EN"?"SW":"EN"; document.getElementById('langBtn').innerText=lang; document.getElementById('langShow').innerText=lang; localStorage.setItem('somahub_lang',lang); }
 function saveHistory(title){ const h=JSON.parse(localStorage.getItem('somahub_history')||"[]"); h.unshift({id:Date.now().toString(), title:title.slice(0,60), time:new Date().toISOString(), grade, lang, shke, url:title.toLowerCase().replace(/ /g,'-')}); localStorage.setItem('somahub_history', JSON.stringify(h.slice(0,200))); }
@@ -92,8 +103,6 @@ function closeHistory(){ document.getElementById('historyDrawer').classList.add(
 function renderHistory(){ const h=JSON.parse(localStorage.getItem('somahub_history')||"[]"); const list=document.getElementById('historyList'); list.innerHTML=""; if(!h.length){list.innerHTML='<p class="text-center text-gray-400 mt-20 text-xs">No history yet</p>'; return;} const today=new Date().toDateString(); const yest=new Date(); yest.setDate(yest.getDate()-1); const groups={Today:[], Yesterday:[], Earlier:[]}; h.forEach(it=>{const d=new Date(it.time).toDateString(); if(d===today) groups.Today.push(it); else if(d===new Date(yest).toDateString()) groups.Yesterday.push(it); else groups.Earlier.push(it);}); Object.entries(groups).forEach(([label,items])=>{ if(!items.length) return; const header=document.createElement('p'); header.className="text-[10px] text-gray-400 mt-3 mb-1"; header.textContent=label; list.appendChild(header); items.forEach(it=>{ const div=document.createElement('div'); div.className="flex items-center gap-2 py-2 border-b bg-white rounded-xl px-2 mb-1"; div.innerHTML=`<div class="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-[9px] font-bold">${it.lang}</div><div class="flex-1 overflow-hidden"><p class="text-[11px] font-bold truncate">${it.title}</p><p class="text-[9px] text-gray-500">${it.grade} • ${it.shke} • ${it.lang}</p></div><button onclick="deleteHistory('${it.id}')" class="w-6 h-6 rounded-full bg-black text-white text-[10px]">×</button>`; list.appendChild(div); }); }); }
 function deleteHistory(id){ let h=JSON.parse(localStorage.getItem('somahub_history')||"[]"); h=h.filter(x=>x.id!==id); localStorage.setItem('somahub_history', JSON.stringify(h)); renderHistory(); }
 function clearHistory(){ if(confirm('Delete all?')){ localStorage.removeItem('somahub_history'); renderHistory(); } }
-
-// Voice like Meta AI
 (function initVoice(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR) return;
@@ -103,43 +112,55 @@ function clearHistory(){ if(confirm('Delete all?')){ localStorage.removeItem('so
  recognition.onresult=(e)=>{ const t=e.results[0][0].transcript; document.getElementById('msgInput').value=t; const d=detectLang(t); if(d){lang=d; document.getElementById('langBtn').innerText=lang; document.getElementById('langShow').innerText=lang; document.getElementById('autoBadge').innerText="Auto: "+lang; document.getElementById('autoBadge').classList.remove('hidden'); setTimeout(()=>document.getElementById('autoBadge').classList.add('hidden'),2000);} };
 })();
 function toggleVoice(){ if(!recognition){alert('Use Chrome'); return;} if(listening){recognition.stop(); return;} recognition.lang=lang==="SW"?"sw-KE":"en-KE"; recognition.start(); }
-
-// Attachments
 document.getElementById('fileInput').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; attachedFile=f.name; document.getElementById('previewBox').classList.remove('hidden'); document.getElementById('previewText').innerText="📎 "+f.name; });
 document.getElementById('imageInput').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; attachedFile=f.name; document.getElementById('previewBox').classList.remove('hidden'); document.getElementById('previewText').innerText="🖼️ "+f.name; });
 document.getElementById('cameraInput').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; attachedFile=f.name; document.getElementById('previewBox').classList.remove('hidden'); document.getElementById('previewText').innerText="📷 "+f.name; });
 function clearAttach(){ attachedFile=""; document.getElementById('previewBox').classList.add('hidden'); }
-
+function addAdminBubble(text){
+  let area=document.getElementById('chatArea');
+  area.innerHTML+=`<div class="bg-white border shadow rounded-lg rounded-tl-none p-3 max-w-[85%]"><p class="font-black text-[10px] text-[#075e54]">🛠️ Admin • 0718422377</p><p class="text-[11px] mt-1">${esc(text)}</p><p class="text-[8px] text-gray-500 mt-1 text-right">Admin • Now</p></div>`;
+  area.scrollTop=area.scrollHeight;
+}
 async function sendMsg(){
  let input=document.getElementById('msgInput'); let txt=input.value.trim(); if(!txt &&!attachedFile) return;
  let area=document.getElementById('chatArea');
- // Auto detect language like Meta AI
  let detected=detectLang(txt); if(detected){ lang=detected; document.getElementById('langBtn').innerText=lang; document.getElementById('langShow').innerText=lang; }
  let displayText = txt + (attachedFile? (txt?" ":"")+"["+attachedFile+"]" : "");
- area.innerHTML+=`<div class="flex justify-end"><div class="bg-[#dcf8c6] border shadow rounded-lg rounded-tr-none p-3 max-w-[80%]"><p class="text-[11px] font-bold">${displayText}</p><p class="text-[8px] text-gray-500 mt-1 text-right">${new Date().toLocaleTimeString()} ✓✓ • ${grade} • ${lang}</p></div></div>`;
+ area.innerHTML+=`<div class="flex justify-end"><div class="bg-[#dcf8c6] border shadow rounded-lg rounded-tr-none p-3 max-w-[80%]"><p class="text-[11px] font-bold">${esc(displayText)}</p><p class="text-[8px] text-gray-500 mt-1 text-right">${new Date().toLocaleTimeString()} ✓✓ • ${grade} • ${lang}</p></div></div>`;
  saveHistory(displayText);
  input.value=""; clearAttach(); area.scrollTop=area.scrollHeight;
- // Save to Firebase with grade + lang filtering
  try{
   let FB=window.FB;
-  await FB.addDoc(FB.collection(FB.db,"care_chats"),{userId:currentUser?.uid||"guest",shke,grade,lang,name,message:displayText,from:"student",time:FB.serverTimestamp(), prompt: `Grade=${grade} Lang=${lang} ${lang==="SW"?"JIBU KWA KISWAHILI":"Answer in English"} - ${displayText}`});
+  // ✅ Admin sees this: care_chats, userId + shke + email + name
+  await FB.addDoc(FB.collection(FB.db,"care_chats"),{userId:currentUser?.uid||"guest",shke,grade,lang,name,email:currentUser?.email||"",message:displayText,text:displayText,from:"student",sender:"student",time:FB.serverTimestamp(),createdAt:new Date().toISOString(),createdAtStr:new Date().toISOString(), prompt: `Grade=${grade} Lang=${lang} ${lang==="SW"?"JIBU KWA KISWAHILI":"Answer in English"} - ${displayText}`});
  }catch(e){}
  setTimeout(()=>{
-   let reply = lang==="SW"? `✅ Nimepokea! SHKE ${shke} • ${grade}. Mwalimu atajibu hivi karibuni. Kwa haraka piga 0701305109` : `✅ Received! SHKE ${shke} • ${grade}. Admin will reply soon. For urgent call 0701305109`;
-   area.innerHTML+=`<div class="bg-white border shadow rounded-lg rounded-tl-none p-3 max-w-[80%]"><p class="text-[11px]">${reply}</p><p class="text-[8px] text-gray-500 mt-2 text-right">Now • ${lang}</p></div>`;
-   area.scrollTop=area.scrollHeight;
-   // Voice reply like Meta AI
+   let reply = lang==="SW"? `✅ Nimepokea! SHKE ${shke} • ${grade}. Mwalimu / Admin atajibu hivi karibuni. Kwa haraka piga 0718422377` : `✅ Received! SHKE ${shke} • ${grade}. Admin will reply soon. For urgent call 0718422377`;
+   addAdminBubble(reply);
    let utter=new SpeechSynthesisUtterance(reply); utter.lang=lang==="SW"?"sw-KE":"en-KE"; utter.rate=0.9; speechSynthesis.speak(utter);
  },700);
 }
-
 function loadChats(){
  let FB=window.FB; if(!currentUser) return;
+ // ✅ Listen to MY chats + Admin replies to me
  let q=FB.query(FB.collection(FB.db,"care_chats"),FB.where("userId","==",currentUser.uid),FB.orderBy("time","asc"));
- FB.onSnapshot(q,(snap)=>{let area=document.getElementById('chatArea'); snap.forEach(d=>{let m=d.data(); if(m.from==="admin"){area.innerHTML+=`<div class="bg-white border shadow rounded-lg rounded-tl-none p-3 max-w-[80%]"><p class="text-[11px]">${m.message}</p><p class="text-[8px] text-gray-500 mt-1 text-right">Admin • ${m.grade||''}</p></div>`;}}); area.scrollTop=area.scrollHeight;});
+ FB.onSnapshot(q,(snap)=>{
+   let area=document.getElementById('chatArea');
+   snap.docChanges().forEach(ch=>{
+     if(ch.type!=="added") return;
+     let id=ch.doc.id; if(shownIds.has(id)) return; shownIds.add(id);
+     let m=ch.doc.data();
+     let isAdmin=m.from==="admin"||m.sender==="admin"||m.senderName==="Admin";
+     let text=m.adminReply||m.message||m.text||"";
+     // Don't re-show my own message - I already showed it locally
+     if(!isAdmin) return;
+     if(!text || text.startsWith("✅ Received") || text.startsWith("✅ Nimepokea")) return;
+     addAdminBubble(text);
+   });
+   area.scrollTop=area.scrollHeight;
+ });
 }
-
-setTimeout(()=>{let FB=window.FB; let p=new URLSearchParams(location.search); shke=p.get('shke')||localStorage.getItem('sh_index')||"SHKE"; grade=localStorage.getItem('somahub_grade')||p.get('grade')||"Grade 7"; name=p.get('name')||"Learner"; lang=localStorage.getItem('somahub_lang')||"EN"; document.getElementById('shkeShow').innerText=shke; document.getElementById('gradeShow').innerText=grade; document.getElementById('gradeShowTop').innerText=grade; document.getElementById('gradeSelect').value=grade; document.getElementById('langBtn').innerText=lang; document.getElementById('langShow').innerText=lang; FB.onAuthStateChanged(FB.auth, async(u)=>{if(u){currentUser=u; let s=await FB.getDoc(FB.doc(FB.db,"users",u.uid)); if(s.exists()){let d=s.data(); shke=d.indexNumber||shke; grade=d.grade||grade; name=d.firstName||name; document.getElementById('shkeShow').innerText=shke; document.getElementById('gradeShow').innerText=grade; document.getElementById('gradeShowTop').innerText=grade;} loadChats();}});},500);
+setTimeout(()=>{let FB=window.FB; let p=new URLSearchParams(location.search); shke=p.get('shke')||localStorage.getItem('sh_index')||"SHKE"; grade=localStorage.getItem('somahub_grade')||p.get('grade')||"Grade 7"; name=p.get('name')||"Learner"; lang=localStorage.getItem('somahub_lang')||"EN"; document.getElementById('shkeShow').innerText=shke; document.getElementById('gradeShow').innerText=grade; document.getElementById('gradeShowTop').innerText=grade; document.getElementById('gradeSelect').value=grade; document.getElementById('langBtn').innerText=lang; document.getElementById('langShow').innerText=lang; FB.onAuthStateChanged(FB.auth, async(u)=>{if(u){currentUser=u; let s=await FB.getDoc(FB.doc(FB.db,"users",u.uid)); if(s.exists()){let d=s.data(); shke=d.indexNumber||d.shke||shke; grade=d.grade||grade; name=d.firstName||name; document.getElementById('shkeShow').innerText=shke; document.getElementById('gradeShow').innerText=grade; document.getElementById('gradeShowTop').innerText=grade;} loadChats();}});},500);
 document.getElementById('gradeSelect').addEventListener('change',e=>{ grade=e.target.value; document.getElementById('gradeShow').innerText=grade; document.getElementById('gradeShowTop').innerText=grade; localStorage.setItem('somahub_grade',grade); });
 document.getElementById('msgInput').addEventListener('input',e=>{ let d=detectLang(e.target.value); if(d && d!==lang && e.target.value.length>4){ lang=d; document.getElementById('langBtn').innerText=lang; document.getElementById('langShow').innerText=lang; } });
 document.getElementById('msgInput').addEventListener('keypress',e=>{if(e.key==='Enter') sendMsg();});
