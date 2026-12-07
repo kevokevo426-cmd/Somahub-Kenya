@@ -1,7 +1,7 @@
-// api/gemini.js - SomaHub - FINAL: Timeout fix + Gemini + OpenRouter FREE backup (photos work)
+// api/gemini.js - SomaHub - FINAL: Homework Daily 10 + Tutor + Photos
 export const config = { 
-  api: { bodyParser: { sizeLimit: "5mb" } },
-  maxDuration: 30
+  api: { bodyParser: { sizeLimit: "10mb" } },
+  maxDuration: 60
 };
 
 function sendJSON(res, status, obj) {
@@ -33,20 +33,32 @@ function localGreetingReply(q) {
   }
   return null;
 }
+function extractJSON(text){
+  if(!text) return null;
+  let s=String(text).trim();
+  s=s.replace(/```json/gi,"").replace(/```/g,"").trim();
+  let start=s.indexOf("{"); let end=s.lastIndexOf("}");
+  if(start===-1||end===-1) return null;
+  let candidate=s.slice(start,end+1);
+  try{ return JSON.parse(candidate); }catch(e){
+    try{ return JSON.parse(candidate.replace(/,\s*([}\]])/g,"$1")); }catch(e2){ return null; }
+  }
+}
 
-// Gemini call with 8s timeout
-async function callGemini({ key, prompt, photoB64, mime }) {
+// Gemini call - timeout + tokens depend on task
+async function callGemini({ key, prompt, photoB64, mime, isHomework }) {
   const model = "gemini-flash-lite-latest";
   const parts = [{ text: prompt }];
   if (photoB64) parts.push({ inlineData: { mimeType: mime || "image/jpeg", data: photoB64 } });
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const timeoutMs = isHomework ? 45000 : 15000;
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.5, maxOutputTokens: 2000 } }),
+      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.3, maxOutputTokens: isHomework ? 6000 : 2000 } }),
       signal: controller.signal
     });
     clearTimeout(timeout);
@@ -60,7 +72,7 @@ async function callGemini({ key, prompt, photoB64, mime }) {
 }
 
 // OpenRouter FREE backup - supports photos
-async function callOpenRouter({ key, prompt, photoB64, mime }) {
+async function callOpenRouter({ key, prompt, photoB64, mime, isHomework }) {
   const models = ["qwen/qwen2.5-vl-32b-instruct:free", "google/gemini-2.0-flash-exp:free"];
   let lastErr = "";
   for (const model of models) {
@@ -70,7 +82,7 @@ async function callOpenRouter({ key, prompt, photoB64, mime }) {
       const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}`, "HTTP-Referer": "https://somahub-kenya.vercel.app", "X-Title": "SomaHub" },
-        body: JSON.stringify({ model, messages: [{ role: "user", content }], max_tokens: 1000, temperature: 0.5 })
+        body: JSON.stringify({ model, messages: [{ role: "user", content }], max_tokens: isHomework ? 5000 : 1000, temperature: 0.3 })
       });
       const raw = await r.text();
       let data; try { data = JSON.parse(raw); } catch { data = {}; }
@@ -101,29 +113,46 @@ export default async function handler(req, res) {
     const mime = body.mimeType || "image/jpeg";
     if (!question && !photoB64) return sendJSON(res, 400, { error: "No question" });
     const local = localGreetingReply(question);
-    if (local && !photoB64) return sendJSON(res, 200, { answer: local });
+    if (local && !photoB64 && task!=="homework_generation") return sendJSON(res, 200, { answer: local });
 
-    const prompt = (body.prompt && String(body.prompt).trim().length > 50)
-      ? String(body.prompt).slice(0, 25000)
-      : buildPrompt({ grade, role: body.role, question: question || "Explain image", task, history });
+    const isHomework = task==="homework_generation" || String(question).includes("DAILY 10") || String(question).includes("READ ALL sources");
+
+    let prompt;
+    if(isHomework){
+      prompt = question.slice(0,60000);
+      if(!prompt.includes("Return ONLY JSON")) prompt += `\nReturn ONLY JSON, no markdown, no explanation.`;
+    } else if (body.prompt && String(body.prompt).trim().length > 50) {
+      prompt = String(body.prompt).slice(0, 25000);
+    } else {
+      prompt = buildPrompt({ grade, role: body.role, question: question || "Explain image", task, history });
+    }
+
     const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
     const orKey = (process.env.OPENROUTER_API_KEY || "").trim();
-
     let lastErr = "";
+    let ans = "";
 
     if (geminiKey) {
-      try {
-        const ans = await callGemini({ key: geminiKey, prompt, photoB64, mime });
-        return sendJSON(res, 200, { answer: ans, model: "gemini" });
-      } catch (e) { lastErr = e.message; console.log("Gemini failed:", lastErr); }
+      try { ans = await callGemini({ key: geminiKey, prompt, photoB64, mime, isHomework }); }
+      catch (e) { lastErr = e.message; console.log("Gemini failed:", lastErr); }
     }
-    if (orKey) {
-      try {
-        const ans = await callOpenRouter({ key: orKey, prompt, photoB64, mime });
-        return sendJSON(res, 200, { answer: ans, model: "openrouter-free" });
-      } catch (e) { lastErr += " | OR: " + e.message; console.log("OR failed:", e.message); }
+    if (!ans && orKey) {
+      try { ans = await callOpenRouter({ key: orKey, prompt, photoB64, mime, isHomework }); }
+      catch (e) { lastErr += " | OR: " + e.message; console.log("OR failed:", e.message); }
     }
-    return sendJSON(res, 500, { error: "All APIs failed", details: lastErr.slice(0,800) });
+    if (!ans) return sendJSON(res, 500, { error: "All APIs failed", details: lastErr.slice(0,800) });
+
+    if(isHomework){
+      let parsed = extractJSON(ans);
+      if(parsed){
+        if(parsed.summary || parsed.keyFacts) return sendJSON(res, 200, { ok:true, answer: ans, summary: parsed.summary||"", keyFacts: parsed.keyFacts||[], quotes: parsed.quotes||[], questions: [], model: "gemini" });
+        if(Array.isArray(parsed.questions) && parsed.questions.length>0) return sendJSON(res, 200, { ok:true, questions: parsed.questions, answer: ans, model: "gemini" });
+        if(Array.isArray(parsed) && parsed.length>0) return sendJSON(res, 200, { ok:true, questions: parsed, answer: ans, model: "gemini" });
+      }
+      return sendJSON(res, 200, { ok:false, answer: ans, error: "AI did not return JSON - homework will use local source text", model: "gemini" });
+    }
+
+    return sendJSON(res, 200, { answer: ans, model: "gemini" });
   } catch (e) {
     if (e.name === 'AbortError') return sendJSON(res, 500, { error: "AI took too long, try again" });
     console.error(e);
