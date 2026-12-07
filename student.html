@@ -29,23 +29,21 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <body class="flex justify-center"><div class="w-full max-w-[460px] bg-[#f6f6f7] min-h-screen pb-12">
 <div class="h-2 flex"><div class="flex-1 bg-[#ff8a2a]"></div><div class="flex-1 bg-[#2ac5a0]"></div><div class="flex-1 bg-[#4a86ff]"></div><div class="flex-1 bg-[#ffcc1a]"></div></div>
 
-<!-- STUDENT HEADER -->
 <div class="bg-white border-b-2 border-black sticky top-0 z-40">
 <div class="p-3 flex items-center gap-2">
 <a href="index.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px]">← Home</a>
 <div class="w-10 h-10 rounded-full border-2 border-black bg-[#4a86ff] flex items-center justify-center overflow-hidden"><img src="logo.png" class="w-full h-full object-cover" onerror="this.style.display='none'"></div>
-<div class="flex-1"><p class="font-black text-[14px] leading-none">Hi, <span id="firstName">Learner</span>! 🎒</p><p class="text-[10px] font-bold text-gray-600"><span id="gradeShow">Grade 6</span> • <span id="todayDate">Mon 28 Sept</span></p><p class="text-[8px] font-black opacity-60">Learner Dashboard • Composition Maker + Clean Version</p></div>
+<div class="flex-1"><p class="font-black text-[14px] leading-none">Hi, <span id="firstName">Learner</span>! 🎒</p><p class="text-[10px] font-bold text-gray-600"><span id="gradeShow">Grade 6</span> • <span id="todayDate">Mon 28 Sept</span></p><p class="text-[8px] font-black opacity-60">Learner Dashboard • Composition Maker + Clean Version • Playgroup to Grade 10</p></div>
 <div class="bg-black text-white border-2 border-black px-3 py-1 rounded-full"><p id="indexShow" class="font-black text-[10px]">SHKE...</p></div>
 </div>
-<div class="bg-black text-white overflow-hidden whitespace-nowrap border-y-2 border-black h-8 flex items-center"><div class="marquee flex gap-8 text-[10px] font-black"><span>✨ NEW: Auto Clean Version - PP1 to Grade 9 - Full of Expressions!</span><span>📚 KNEC 20/20 Style</span><span>🎁 Refer & Earn • Mark Essay • Exam Marker •</span></div></div>
+<div class="bg-black text-white overflow-hidden whitespace-nowrap border-y-2 border-black h-8 flex items-center"><div class="marquee flex gap-8 text-[10px] font-black"><span>✨ NEW: Auto Clean Version - Playgroup to Grade 10 - Full of Expressions!</span><span>📚 KNEC 20/20 Style</span><span>🎁 Refer & Earn • Mark Essay • Exam Marker •</span></div></div>
 </div>
 
 <div class="p-3 space-y-3">
 
-<!-- QUICK ACCESS - STUDENT - NO Schemes, NO Lesson Plans - FIXED LINKS -->
 <div class="font-black text-[16px]">🚀 Quick Access - Learner Tools</div>
 <div class="grid grid-cols-2 gap-3">
-  <a href="/notes.html" class="card"><div class="font-black text-[13px]">📚 Notes</div><div class="text-[10px] text-gray-500 font-bold">PP1-G9 • Read & Learn</div></a>
+  <a href="/notes.html" class="card"><div class="font-black text-[13px]">📚 Notes</div><div class="text-[10px] text-gray-500 font-bold">Playgroup-G10 • Read & Learn</div></a>
   <a href="/exam.html" class="card"><div class="font-black text-[13px]">📝 Exams</div><div class="text-[10px] text-gray-500 font-bold">Practice Weekly</div></a>
   <a href="/homework.html" class="card"><div class="font-black text-[13px]">📓 Homework</div><div class="text-[10px] text-gray-500 font-bold">Daily 10 Marks</div></a>
   <a href="/mark.essay.html" class="card bg-pink-100"><div class="font-black text-[13px]">📝 Mark Essay</div><div class="text-[10px] text-gray-500 font-bold">Bold Mistake [Correction]</div></a>
@@ -55,7 +53,6 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
   <a href="/ai.assistant.html" class="card bg-green-100"><div class="font-black text-[13px]">🤖 AI Assistant</div><div class="text-[10px] text-gray-500 font-bold">Ask Anything</div></a>
 </div>
 
-<!-- ✅ WALLET / PAYMENT - NEW TILL + PRICE -->
 <div class="card !bg-[#fff7e0]">
   <div class="flex justify-between items-center"><div class="font-black text-[14px]">💳 Wallet — Unlock SomaHub</div><span class="bg-black text-white px-2 py-1 rounded-full text-[10px] font-black">1000 KES / 3 Months</span></div>
   <p class="text-[11px] font-bold mt-1">Till <b>0718422377</b> • <b>1000 KES / 3 Months</b> — Pay to unlock</p>
@@ -71,7 +68,6 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
   <p class="text-[10px] font-bold mt-1 text-gray-600">Admin: 0718422377 • After paying, enter M-Pesa code in Wallet.</p>
 </div>
 
-<!-- ✅ MARKS + CALENDAR - PARENT VIEW - ONLY HERE, NOT in homework.html -->
 <div class="card !p-0 overflow-hidden">
 <div class="p-3 border-b-2 border-black flex justify-between items-center"><span class="font-black text-[13px]">📊 Marks • 📅 Calendar • 👨‍👩‍👧 Parent</span><span class="text-[10px] font-black bg-[#ffcc1a] border border-black rounded-full px-2 py-0.5">Parent Here</span></div>
 <div class="p-3 space-y-2">
@@ -99,7 +95,6 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 </div>
 </div>
 
-<!-- COMPOSITION MAKER PRO - STUDENT -->
 <div id="compMaker" class="bg-[#fffc8a] border-[2.5px] border-black rounded-[1.5rem] p-4 shadow-[4px_4px_0_0_#000]">
 <div class="flex justify-between items-center">
 <p class="font-black text-[14px]">✍️ Composition & Insha - Maker PRO</p>
@@ -112,10 +107,10 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 <option>Story Composition</option><option>Letter / Barua</option><option>Insha - Kiswahili</option><option>Diary</option><option>Descriptive - My Family / My Mother / My School</option><option>The Day I Will Never Forget</option>
 </select>
 <select id="compGrade" class="border-2 border-black rounded-full px-3 py-2 font-black text-[11px] bg-[#ffcc1a]">
-<option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option selected>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+<option>Playgroup</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option selected>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option>
 </select>
 </div>
-<textarea id="compInput" placeholder="✍️ Andika hapa... Example: My mother is kind... / Siku ya shule... PP1: 5 lines, Grade 6: 150 words, Grade 9: 200 words" class="w-full border-2 border-black rounded-xl p-3 text-[12px] font-bold min-h-[130px]"></textarea>
+<textarea id="compInput" placeholder="✍️ Andika hapa... Example: My mother is kind... / Siku ya shule... Playgroup: 5 lines, Grade 6: 150 words, Grade 9-10: 200+ words" class="w-full border-2 border-black rounded-xl p-3 text-[12px] font-bold min-h-[130px]"></textarea>
 <div class="grid grid-cols-2 gap-2">
 <button onclick="document.getElementById('compPhoto').click()" class="bg-white border-2 border-black rounded-full py-3 font-black text-[10px] shadow-[2px_2px_0_0_#000]">📸 Photo</button>
 <button onclick="markComposition()" id="compBtn" class="bg-black text-white border-2 border-black rounded-full py-3 font-black text-[11px] shadow-[2px_2px_0_0_#000]">✨ Mark + Clean Version</button>
@@ -130,17 +125,15 @@ const app=initializeApp(cfg); window.FB={auth:getAuth(app),db:getFirestore(app),
 </div>
 </div>
 
-<!-- EXAMPLES QUICK -->
 <div class="bg-white border-2 border-black rounded-xl p-3">
 <p class="font-black text-[11px]">📚 Example Clean Versions (Tap to Use):</p>
 <div class="grid grid-cols-3 gap-1.5 mt-2">
-<button onclick="loadExample('pp1')" class="bg-[#ff8a2a] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">PP1 Simple</button>
+<button onclick="loadExample('pp1')" class="bg-[#ff8a2a] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">Playgroup Simple</button>
 <button onclick="loadExample('g6')" class="bg-[#2ac5a0] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">Grade 6 Medium</button>
-<button onclick="loadExample('g9')" class="bg-[#4a86ff] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">Grade 9 Advanced</button>
+<button onclick="loadExample('g9')" class="bg-[#4a86ff] text-white border-2 border-black rounded-full py-2 text-[8px] font-black">Grade 10 Advanced</button>
 </div>
 </div>
 
-<!-- STUDENT REFERRALS + WALLET -->
 <div class="card">
   <div class="flex justify-between items-center mb-3"><div class="font-black text-[14px]">🎁 Referrals - Learner</div><div class="bg-black text-white px-3 py-1 rounded-full text-[11px] font-black">0 pts</div></div>
   <div class="grid grid-cols-2 gap-3 mb-3">
@@ -176,7 +169,6 @@ const PRICE_LABEL = "1000 KES / 3 Months";
 let CURRENT_USER_ID="guest", currentSHKE="SHKE", PARENT_MODE=false, PARENT_CHILD_SHKE="", ALL_SCORES=[], CAL_VIEW=new Date(); CAL_VIEW.setDate(1);
 function copyTill(){navigator.clipboard.writeText(TILL_NUMBER).then(()=>alert("Till copied: "+TILL_NUMBER+" • Amount: "+PRICE_LABEL));}
 function showToast(m){ let t=document.getElementById('toast'); t.innerText=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2600); }
-// ✅ MARKS + CALENDAR - ONLY IN student.html
 function todayKey(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function calcMissedDays(){let missed=[];let today=new Date();today.setHours(0,0,0,0);for(let i=1;i<=30;i++){let d=new Date(today);d.setDate(d.getDate()-i);if(d.getDay()===0||d.getDay()===6)continue;let key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;let has=ALL_SCORES.some(s=>s.dateKey===key);if(!has)missed.push(key);}return missed;}
 function renderAreaMarks(){let box=document.getElementById("areaMarks");if(!box)return;let by={};ALL_SCORES.forEach(s=>{if(!by[s.subject])by[s.subject]={done:0,score:0,total:0};by[s.subject].done++;by[s.subject].score+=s.score;by[s.subject].total+=s.total;});if(!Object.keys(by).length){box.innerHTML=`<p>No marks yet. Do Today's 10.</p>`;document.getElementById("weekTotal").innerText="-";document.getElementById("weekDone").innerText="0";document.getElementById("weekMissed").innerText=calcMissedDays().length;return;}let weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);let week=ALL_SCORES.filter(s=>new Date(s.date)>=weekAgo);document.getElementById("weekTotal").innerText=`${week.reduce((a,s)=>a+s.score,0)}/${week.reduce((a,s)=>a+s.total,0)}`;document.getElementById("weekDone").innerText=week.length;document.getElementById("weekMissed").innerText=calcMissedDays().length;box.innerHTML=Object.keys(by).map(sub=>{let v=by[sub];let pct=v.total?Math.round(v.score/v.total*100):0;return `<div class="flex justify-between border border-black rounded-lg px-2 py-1.5"><span>${sub}</span><span>${v.done} days • ${v.score}/${v.total} • ${pct}%</span></div>`;}).join("");}
@@ -187,7 +179,6 @@ async function loadAllScores(){let local=JSON.parse(localStorage.getItem("soma_h
 function openParentView(){document.getElementById("parentBox").classList.remove("hidden");document.getElementById("parentBox").scrollIntoView({behavior:"smooth"});}
 async function loadParentChild(){let code=(document.getElementById("parentSHKE").value||"").trim().toUpperCase();if(!code){document.getElementById("parentInfo").innerText="Enter SHKE code.";return;}PARENT_CHILD_SHKE=code;PARENT_MODE=true;setParentMode(true);document.getElementById("parentInfo").innerText=`👀 Viewing ${code} — Read-only.`;try{let FB=window.FB;let snap=await FB.getDocs(FB.collection(FB.db,'users'));snap.forEach(d=>{if((d.data().indexNumber||"").toUpperCase()===code)CURRENT_USER_ID=d.id;});}catch(e){}await loadAllScores();}
 function setParentMode(isParent){PARENT_MODE=isParent;document.getElementById("childModeBtn").className=isParent?"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";document.getElementById("parentModeBtn").className=isParent?"flex-1 bg-black text-white border-2 border-black rounded-full py-1.5 font-black text-[11px]":"flex-1 bg-white border-2 border-black rounded-full py-1.5 font-black text-[11px]";if(!isParent){PARENT_CHILD_SHKE="";loadAllScores();}else{document.getElementById("parentBox").classList.remove("hidden");}}
-// ✅ Dashboard / Back → Home Page (index.html)
 history.pushState(null,"",location.href);
 window.addEventListener("popstate",()=>{ location.href="index.html"; });
 let compPhotoData='';
@@ -196,9 +187,9 @@ function handleCompPhoto(input){
   let r=new FileReader(); r.onload=e=>{ compPhotoData=e.target.result; document.getElementById('compImg').src=compPhotoData; document.getElementById('compPreview').classList.remove('hidden'); showToast("📸 Loaded"); }; r.readAsDataURL(f);
 }
 function loadExample(level){
-  if(level==='pp1'){ document.getElementById('compGrade').value='PP1'; document.getElementById('compType').value='Descriptive - My Family / My Mother / My School'; document.getElementById('compInput').value='My mother is kind. She cooks nice food. She loves me. She is good. I love my mother.'; }
+  if(level==='pp1'){ document.getElementById('compGrade').value='Playgroup'; document.getElementById('compType').value='Descriptive - My Family / My Mother / My School'; document.getElementById('compInput').value='My mother is kind. She cooks nice food. She loves me. She is good. I love my mother.'; }
   if(level==='g6'){ document.getElementById('compGrade').value='Grade 6'; document.getElementById('compType').value='Descriptive - My Family / My Mother / My School'; document.getElementById('compInput').value='My mother is very important to me. She wakes up early and cooks for us. She helps me with homework. When I am sick she takes care of me. I love my mother very much.'; }
-  if(level==='g9'){ document.getElementById('compGrade').value='Grade 9'; document.getElementById('compType').value='The Day I Will Never Forget'; document.getElementById('compInput').value='Last year we went to Mombasa. It was a nice trip. We saw the beach. We had fun. It was the best day of my life and I will never forget it.'; }
+  if(level==='g9'){ document.getElementById('compGrade').value='Grade 10'; document.getElementById('compType').value='The Day I Will Never Forget'; document.getElementById('compInput').value='Last year we went to Mombasa. It was a nice trip. We saw the beach. We had fun. It was the best day of my life and I will never forget it.'; }
   showToast("📝 Example loaded - Tap Mark");
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -226,12 +217,12 @@ async function markComposition(){
   let grade=document.getElementById('compGrade').value;
   if(!txt &&!compPhotoData){ showToast("✍️ Write first"); return; }
   let btn=document.getElementById('compBtn'), res=document.getElementById('compResult'), act=document.getElementById('compActions');
-  let isPP = grade.includes('PP')||['Grade 1','Grade 2','Grade 3'].includes(grade);
-  let isG9 = ['Grade 7','Grade 8','Grade 9'].includes(grade);
+  let isPP = grade.includes('PP')||grade==="Playgroup"||['Grade 1','Grade 2','Grade 3'].includes(grade);
+  let isG9 = ['Grade 7','Grade 8','Grade 9','Grade 10'].includes(grade);
   let levelGuide = isPP?
-  "PP1-PP2-Grade3 SIMPLE: Use very simple short sentences, big emojis, colors, 80-100 words, 3 paragraphs, words like big, happy, nice, good, love, fun, mention colors, mother cooking, father playing. Add 🌟 ❤️ 😊" :
+  "Playgroup-PP1-PP2-Grade3 SIMPLE: Use very simple short sentences, big emojis, colors, 80-100 words, 3 paragraphs, words like big, happy, nice, good, love, fun, mention colors, mother cooking, father playing. Add 🌟 ❤️ 😊" :
   isG9?
-  "Grade 7-9 ADVANCED: 220-250 words, 4-5 paragraphs, advanced vocabulary: exquisite, resilient, compassionate, nostalgic, myriad, Use metaphors, similes, personification, idioms: heart of gold, apple of my eye, light at end of tunnel, show don't tell, sensory details, emotional depth, KNEC 20/20, mature conclusion" :
+  "Grade 7-10 ADVANCED: 220-250 words, 4-5 paragraphs, advanced vocabulary: exquisite, resilient, compassionate, nostalgic, myriad, Use metaphors, similes, personification, idioms: heart of gold, apple of my eye, light at end of tunnel, show don't tell, sensory details, emotional depth, KNEC 20/20, mature conclusion" :
   "Grade 4-6 MEDIUM: 150-180 words, 4 paragraphs, good adjectives: kind-hearted, sparkling, delicious, brave, similes: as busy as bee, as bright as sun, as gentle as dove, simple idioms, 5 senses: I saw, heard, smelled, felt, tasted, clear flow";
   btn.innerText="⏳ Marking..."; btn.disabled=true;
   res.classList.remove('hidden'); res.innerHTML="<div class='p-4 text-center font-black'>⏳ Generating Clean Descriptive Version...<br><span class='text-[9px]'>"+levelGuide.slice(0,80)+"...</span></div>";
@@ -247,9 +238,9 @@ async function markComposition(){
       **⚠️ Corrections:** List errors
       **✨ CLEAN VERSION - Full of Description & Expressions (Copy this for learning):**
       Write full clean version here following LevelGuide strictly:
-      ${isPP? "PP1 example style: My Mother is nice. ❤️ She has a smile like sunshine ☀️. She cooks yummy chapati. I love her. She is my hero 🌟" : ""}
+      ${isPP? "Playgroup example style: My Mother is nice. ❤️ She has a smile like sunshine ☀️. She cooks yummy chapati. I love her. She is my hero 🌟" : ""}
       ${!isPP &&!isG9? "Grade6 example: My Mother, My Heroine. My mother is kind-hearted... as bright as morning sun... busy as bee... sweet aroma... heart of gold... etc 150 words" : ""}
-      ${isG9? "Grade9 example: The Day Etched in My Memory. Life is tapestry... exquisite... nostalgic... The azure waves of Indian Ocean whispered... resilient spirit... etc 230 words" : ""}
+      ${isG9? "Grade10 example: The Day Etched in My Memory. Life is tapestry... exquisite... nostalgic... The azure waves of Indian Ocean whispered... resilient spirit... etc 230 words" : ""}
       **💡 Teacher Comment (Well Explained):** Explain how Clean Version improves original with descriptive words, expressions, senses - 4 sentences, very encouraging, mention specific improvement
       **👨‍🏫 Suggestions to Improve:** 4 practical steps with examples: e.g., Replace 'big' with 'enormous/huge', Use simile 'as brave as lion', Add senses, Read story books
       Original learner text: ${txt||"See photo"}`,
@@ -268,12 +259,11 @@ async function markComposition(){
 function copyComp(){ let t=document.getElementById('compResult').innerText; if(!t){showToast("No result"); return;} navigator.clipboard.writeText(t).then(()=>showToast("✅ CLEAN COPIED!")); }
 function clearComp(){ document.getElementById('compResult').classList.add('hidden'); document.getElementById('compActions').classList.add('hidden'); document.getElementById('compPreview').classList.add('hidden'); document.getElementById('compInput').value=''; compPhotoData=''; showToast("🔄 Cleared"); }
 setTimeout(()=>{ const FB=window.FB; FB.onAuthStateChanged(FB.auth, async(u)=>{ if(!u) return location.href='registration.html'; let s=await FB.getDoc(FB.doc(FB.db,"users",u.uid)); if(s.exists()){ let d=s.data(); CURRENT_USER_ID=u.uid; currentSHKE=d.indexNumber||d.shke||"SHKE"; firstName.innerText=d.firstName||"Learner"; gradeShow.innerText=d.grade||"Grade 6"; compGrade.value=d.grade||"Grade 6"; indexShow.innerText=currentSHKE; document.getElementById('refCode').innerText=currentSHKE; document.getElementById('refLink').innerText='https://somahub-kenya.vercel.app/registration.html?ref='+currentSHKE;
-  let isPP=(d.grade||'').includes('PP')||['Grade 1','Grade 2','Grade 3'].includes(d.grade||'');
-  let isG9=['Grade 7','Grade 8','Grade 9'].includes(d.grade||'');
-  document.getElementById('levelBadge').innerText= isPP? "PP1-G3 • SIMPLE 🌈" : isG9? "G7-G9 • ADVANCED 📚" : "G4-G6 • MEDIUM ✨";
+  let isPP=(d.grade||'').includes('PP')||(d.grade||'')==="Playgroup"||['Grade 1','Grade 2','Grade 3'].includes(d.grade||'');
+  let isG9=['Grade 7','Grade 8','Grade 9','Grade 10'].includes(d.grade||'');
+  document.getElementById('levelBadge').innerText= isPP? "Playgroup-G3 • SIMPLE 🌈" : isG9? "G7-G10 • ADVANCED 📚" : "G4-G6 • MEDIUM ✨";
   await loadAllScores();
 } }); document.getElementById('todayDate').innerText=new Date().toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'});
-// ✅ Parent link ?parent=1 or ?parent=SHKE123
 let p=new URLSearchParams(location.search).get("parent"); if(p){ if(p!=="1") document.getElementById("parentSHKE").value=p.toUpperCase(); openParentView(); if(p!=="1") loadParentChild(); }
 },600);
 </script>
