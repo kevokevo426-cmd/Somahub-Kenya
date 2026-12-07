@@ -46,7 +46,7 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,collection,getDocs,
 <p id="sourceInfo" class="bg-[#fff7e0] border border-black rounded-lg p-2 text-[10px] font-bold break-words hidden"></p>
 <p class="text-[10px] font-bold text-gray-600">🔊 Listen • 🎤 Speak • A B C D • 🌸 Diagrams optional • <span id="aiBadge">🤖 AI READY</span></p>
 <button onclick="loadExams()" class="w-full bg-[#4a86ff] text-white border-2 border-black rounded-full py-2 font-black text-[11px]">🔍 Show Weekly Exam</button>
-<button onclick="generateAIExam()" class="w-full bg-black text-white border-2 border-black rounded-full py-2 font-black text-[11px]">🤖 Generate Fresh AI 100 Marks</button>
+<button id="genBtn" onclick="generateAIExam()" class="w-full bg-black text-white border-2 border-black rounded-full py-2 font-black text-[11px]">🤖 Generate Fresh AI 100 Marks</button>
 </div>
 </details>
 <div id="reminderBanner" class="hidden bg-red-600 text-white border-2 border-black rounded-xl p-2.5 text-center">
@@ -54,7 +54,7 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,collection,getDocs,
 <p class="text-[10px] font-bold mt-0.5" id="reminderSub"></p>
 <div class="flex gap-1.5 mt-2">
 <button onclick="remindLaterExam()" class="flex-1 bg-white text-black border border-black rounded-full py-1.5 font-black text-[11px]">⏰ Remind me in 1 hr</button>
-<button onclick="startNowFromReminderExam()" class="flex-1 bg-[#ffcc1a] text-black border border-black rounded-full py-1.5 font-black text-[11px]">🚀 Do it now →</button>
+<button id="reminderGoBtn" onclick="startNowFromReminderExam()" class="flex-1 bg-[#ffcc1a] text-black border border-black rounded-full py-1.5 font-black text-[11px]">🚀 Do it now →</button>
 </div>
 <button onclick="dismissReminderTodayExam()" class="mt-1.5 text-[9px] font-bold underline opacity-80">Dismiss for today</button>
 </div>
@@ -76,7 +76,7 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,collection,getDocs,
 </div>
 <script>
 const PROXY="/api/gemini";
-let currentUser=null,currentSHKE="SHKE",currentQs=[],currentWrong=[],blindMode=false,recognition=null,isRecording=false,currentExamSubject="",currentExamGrade="",examSubmitted=false,curIdx=0;
+let currentUser=null,currentSHKE="SHKE",currentQs=[],currentWrong=[],blindMode=false,recognition=null,isRecording=false,currentExamSubject="",currentExamGrade="",examSubmitted=false,curIdx=0,isGeneratingNext=false,isGeneratingExam=false;
 let wrongBank=[]; try{wrongBank=JSON.parse(localStorage.getItem("soma_wrong_exam")||"[]");}catch(e){wrongBank=[];}
 let ALL_DESIGNS=[],AI_BRAIN=[],ALL_NOTES=[],ALL_SCHEMES=[],AI_EXPLAINED=[];
 let CURRENT_DESIGN=null,CURRENT_SOURCE="none",DESIGN_STRANDS=[],DESIGN_STRANDS_FROM="fallback",DESIGN_SUBSTRANDS={};
@@ -202,30 +202,17 @@ async function loadAllSources(){
   onGradeSubjectChange(); checkExamReminder();
 }
 function matchDesign(grade,subject){let all=ALL_DESIGNS.filter(r=>gradeMatches(r.grade,grade)&&subjectMatches(r.subject,subject));let exact=all.filter(r=>String(r.type||"").toLowerCase().includes("design"));if(exact.length)return exact[0];if(all.length)return all[0];return null;}
-function buildGradeSelect(){
-  let saved=loadChoice();
-  let def=saved?.grade||"Grade 6";
-  document.getElementById("gradeSel").innerHTML=GRADES.map(g=>`<option ${g===def?"selected":""}>${g}</option>`).join("");
-}
+function buildGradeSelect(){let saved=loadChoice();let def=saved?.grade||"Grade 6";document.getElementById("gradeSel").innerHTML=GRADES.map(g=>`<option ${g===def?"selected":""}>${g}</option>`).join("");}
 function onGradeChange(){
-  let grade=document.getElementById("gradeSel").value;
-  let subSel=document.getElementById("subSel");
-  let subjects=GRADE_SUBJECTS[grade]||["English"];
-  subSel.innerHTML=subjects.map(s=>`<option>${esc(s)}</option>`).join("");
-  let saved=loadChoice();
-  if(saved && saved.grade===grade && subjects.includes(saved.subject)) subSel.value=saved.subject;
+  let grade=document.getElementById("gradeSel").value;let subSel=document.getElementById("subSel");let subjects=GRADE_SUBJECTS[grade]||["English"];subSel.innerHTML=subjects.map(s=>`<option>${esc(s)}</option>`).join("");
+  let saved=loadChoice();if(saved&&saved.grade===grade&&subjects.includes(saved.subject)) subSel.value=saved.subject;
   updateSub();
-  if(saved && saved.grade===grade && saved.subject===subSel.value){
-    let st=document.getElementById("strandSel");
-    let opts=[...st.options].map(o=>o.value);
-    if(opts.includes(saved.strand)) st.value=saved.strand;
-  }
-  saveChoice(); checkExamReminder();
+  if(saved&&saved.grade===grade&&saved.subject===subSel.value){let st=document.getElementById("strandSel");let opts=[...st.options].map(o=>o.value);if(opts.includes(saved.strand)) st.value=saved.strand;}
+  saveChoice();checkExamReminder();
 }
-function onGradeSubjectChange(){ updateSub(); }
+function onGradeSubjectChange(){updateSub();}
 function updateSub(){
-  currentExamSubject=document.getElementById("subSel").value;
-  let grade=document.getElementById("gradeSel").value;
+  currentExamSubject=document.getElementById("subSel").value;let grade=document.getElementById("gradeSel").value;
   let d=matchDesign(grade,currentExamSubject);CURRENT_DESIGN=d;refreshDesignStrands();
   const strand=document.getElementById("strandSel");let list=allStrandsForSubject(currentExamSubject);strand.innerHTML=list.map(s=>`<option>${esc(s)}</option>`).join("");
   describeSource();updInfo();saveChoice();checkExamReminder();
@@ -242,24 +229,28 @@ function getAns(i){return document.getElementById("ans"+i)?.value||document.getE
 function startVoiceAnswer(i){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Voice input is not supported here. Try Google Chrome.");return;}if(isRecording&&recognition){recognition.stop();return;}recognition=new SR();recognition.lang=currentExamSubject==="Kiswahili"?"sw-KE":"en-KE";recognition.interimResults=false;const btn=document.getElementById("mic"+i),txt=document.getElementById("ansText"+i),hidden=document.getElementById("ans"+i),stat=document.getElementById("micStatus"+i);if(!btn||!txt||!hidden||!stat)return;btn.classList.add("pulse","bg-red-500");btn.innerText="🔴";stat.innerText="🎤 Listening...";stat.classList.remove("hidden");isRecording=true;recognition.onresult=e=>{let tr=e.results[0][0].transcript.trim();const q=currentQs[i];if(q&&q.options&&q.options.length){const sp=tr.toLowerCase();const m=q.options.find(o=>{const oo=o.toLowerCase();return oo.includes(sp)||sp.includes(oo.slice(0,Math.min(4,oo.length)));});if(m){tr=m;document.querySelectorAll(`input[name="ans${i}"]`).forEach(r=>{r.checked=r.value.toLowerCase()===m.toLowerCase();});}}if(txt)txt.value=tr;if(hidden)hidden.value=tr;stat.innerHTML=`✅ Heard: <b>${esc(tr)}</b>`;stat.className="mt-1.5 text-[9px] font-black text-center bg-[#dcfce7] border border-black rounded-full py-1";};recognition.onend=()=>{btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;if(navigator.vibrate)navigator.vibrate(40);};recognition.onerror=()=>{btn.classList.remove("pulse","bg-red-500");btn.innerText="🎤";isRecording=false;stat.innerText="❌ Not recognised. Try again.";};try{recognition.start();}catch(e){}}
 async function hasSubmittedThisWeek(){if(!currentUser)return false;try{const{sat,sun}=getSatSun();const q=window.FB.query(window.FB.collection(window.FB.db,"exam_submissions"),window.FB.where("userId","==",currentUser.uid));const snap=await window.FB.getDocs(q);let done=false;snap.forEach(d=>{const data=d.data();const date=data.date?.toDate?data.date.toDate():new Date(data.date||0);if(date>=sat&&date<=sun)done=true;});return done;}catch(e){return false;}}
 async function checkExamReminder(){
-  let banner=document.getElementById("reminderBanner"); if(!banner) return;
+  let banner=document.getElementById("reminderBanner");if(!banner)return;
   if(localStorage.getItem("soma_exam_reminder_dismissed")===new Date().toDateString()){banner.classList.add("hidden");return;}
   if(Number(localStorage.getItem("soma_exam_reminder_snooze")||0)>Date.now()){banner.classList.add("hidden");return;}
   let {isIn}=getSatSun();
   if(!isIn){
-    // Weekday - remind about Homework
-    let hwDone=false; try{ let h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]"); let d=new Date(); let k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; hwDone=h.some(x=>x.dateKey===k); }catch(e){}
-    if(!hwDone){ banner.classList.remove("hidden"); document.getElementById("reminderText").innerText="⚠️ You haven't done Today's Homework yet!"; document.getElementById("reminderSub").innerText="Mon-Fri: Do Today's 10 in Homework. Weekly Exam opens Saturday."; return; }
-    banner.classList.add("hidden"); return;
+    let hwDone=false;try{let h=JSON.parse(localStorage.getItem("soma_hw_history")||"[]");let d=new Date();let k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;hwDone=h.some(x=>x.dateKey===k);}catch(e){}
+    if(!hwDone){banner.classList.remove("hidden");document.getElementById("reminderText").innerText="⚠️ You haven't done Today's Homework yet!";document.getElementById("reminderSub").innerText="Mon-Fri: Do Today's 10 in Homework. Weekly Exam opens Saturday.";document.getElementById("reminderGoBtn").innerText="🚀 Open Homework →";return;}
+    banner.classList.add("hidden");return;
   }
   let done=await hasSubmittedThisWeek();
-  if(!done){ banner.classList.remove("hidden"); document.getElementById("reminderText").innerText="⚠️ Weekly Exam NOT done yet! 0/100"; document.getElementById("reminderSub").innerText="Exam closes Sunday night. Do it now — Parent + Teacher will see Missed."; }
+  if(!done){banner.classList.remove("hidden");document.getElementById("reminderText").innerText="⚠️ Weekly Exam NOT done yet! 0/100";document.getElementById("reminderSub").innerText="Exam closes Sunday night. Do it now — Parent + Teacher will see Missed.";document.getElementById("reminderGoBtn").innerText="🚀 Do it now →";}
   else banner.classList.add("hidden");
 }
-function remindLaterExam(){ localStorage.setItem("soma_exam_reminder_snooze", String(Date.now()+3600000)); document.getElementById("reminderBanner").classList.add("hidden"); setTimeout(()=>checkExamReminder(),3600000); }
-function dismissReminderTodayExam(){ localStorage.setItem("soma_exam_reminder_dismissed", new Date().toDateString()); document.getElementById("reminderBanner").classList.add("hidden"); }
-function startNowFromReminderExam(){ document.getElementById("reminderBanner").classList.add("hidden"); generateAIExam(); }
-async function loadExams(){const grade=gradeSel.value,sub=subSel.value;currentExamGrade=grade;currentExamSubject=sub;onGradeSubjectChange();const list=document.getElementById("examsList"),banner=document.getElementById("pendingBanner");list.innerHTML=`<p class="text-center py-3 font-black text-[11px]">⏳ Loading weekly exam...</p>`;banner.innerHTML="";const{isIn}=getSatSun();const done=await hasSubmittedThisWeek();if(!isIn)banner.innerHTML=`<div class="bg-orange-100 border-2 border-black rounded-xl p-2 text-center font-black text-[11px]">⏰ Opens Saturday. Mon-Fri use Daily Homework.</div>`;else if(!done)banner.innerHTML=`<div class="bg-red-600 text-white border-2 border-black rounded-xl p-2 font-black text-[11px]">⚠️ WEEKLY EXAM PENDING • ${esc(currentSHKE)} • 0/100</div>`;else banner.innerHTML=`<div class="bg-green-600 text-white border-2 border-black rounded-xl p-2 text-center font-black text-[11px]">✅ Completed this week's exam.</div>`;try{let q=window.FB.query(window.FB.collection(window.FB.db,"resources"),window.FB.where("grade","==",grade),window.FB.where("subject","==",sub));const snap=await window.FB.getDocs(q);list.innerHTML="";if(snap.empty){list.innerHTML=`<div class="bg-white border-2 border-dashed border-black rounded-xl p-3 text-center"><p class="font-black text-[11px]">No stored exam for ${esc(grade)} ${esc(sub)} — Source: ${CURRENT_SOURCE}</p><p class="text-[9px] mt-1">Generate a fresh 100-mark AI exam from YOUR Design + Notes + Schemes + AI. Same as Homework.</p><button onclick="generateAIExam()" class="mt-2 bg-black text-white px-5 py-2 rounded-full text-[11px] font-black border-2 border-black">🤖 Generate AI 100 Marks</button></div>`;return;}snap.forEach(d=>{const ex=d.data(),subject=ex.subject||sub;list.innerHTML+=`<div class="bg-white border-2 border-black rounded-xl p-2.5"><p class="font-black text-[12px]">${esc(ex.title||subject)} - ${esc(grade)}</p><p class="text-[9px] text-gray-500">${esc(ex.type||"Design")} • 100 Marks • ${CURRENT_SOURCE}</p><button onclick="startStoredExam('${esc(subject)}')" class="mt-2 w-full bg-[#4a86ff] text-white rounded-full py-2 font-black text-[11px] border-2 border-black">${isIn&&!done?"Start 100 Marks →":"View Exam →"}</button></div>`;});}catch(e){list.innerHTML=`<div class="bg-white border-2 border-black rounded-xl p-3 text-center"><p class="font-black text-[11px]">Could not load stored exams.</p><button onclick="generateAIExam()" class="mt-2 bg-black text-white px-4 py-2 rounded-full text-[10px] font-black">🤖 Generate AI Exam</button></div>`;} checkExamReminder();}
+function remindLaterExam(){localStorage.setItem("soma_exam_reminder_snooze",String(Date.now()+3600000));document.getElementById("reminderBanner").classList.add("hidden");setTimeout(()=>checkExamReminder(),3600000);}
+function dismissReminderTodayExam(){localStorage.setItem("soma_exam_reminder_dismissed",new Date().toDateString());document.getElementById("reminderBanner").classList.add("hidden");}
+function startNowFromReminderExam(){
+  document.getElementById("reminderBanner").classList.add("hidden");
+  let {isIn}=getSatSun();
+  if(!isIn){try{localStorage.setItem("soma_hw_choice",JSON.stringify({grade:gradeSel.value,subject:subSel.value,strand:strandSel.value}));}catch(e){}location.href="homework.html";return;}
+  generateAIExam();
+}
+async function loadExams(){const grade=gradeSel.value,sub=subSel.value;currentExamGrade=grade;currentExamSubject=sub;onGradeSubjectChange();const list=document.getElementById("examsList"),banner=document.getElementById("pendingBanner");list.innerHTML=`<p class="text-center py-3 font-black text-[11px]">⏳ Loading weekly exam...</p>`;banner.innerHTML="";const{isIn}=getSatSun();const done=await hasSubmittedThisWeek();if(!isIn)banner.innerHTML=`<div class="bg-orange-100 border-2 border-black rounded-xl p-2 text-center font-black text-[11px]">⏰ Opens Saturday. Mon-Fri use Daily Homework.</div>`;else if(!done)banner.innerHTML=`<div class="bg-red-600 text-white border-2 border-black rounded-xl p-2 font-black text-[11px]">⚠️ WEEKLY EXAM PENDING • ${esc(currentSHKE)} • 0/100</div>`;else banner.innerHTML=`<div class="bg-green-600 text-white border-2 border-black rounded-xl p-2 text-center font-black text-[11px]">✅ Completed this week's exam.</div>`;try{let q=window.FB.query(window.FB.collection(window.FB.db,"resources"),window.FB.where("grade","==",grade),window.FB.where("subject","==",sub));const snap=await window.FB.getDocs(q);list.innerHTML="";if(snap.empty){list.innerHTML=`<div class="bg-white border-2 border-dashed border-black rounded-xl p-3 text-center"><p class="font-black text-[11px]">No stored exam for ${esc(grade)} ${esc(sub)} — Source: ${CURRENT_SOURCE}</p><p class="text-[9px] mt-1">Generate a fresh 100-mark AI exam from YOUR Design + Notes + Schemes + AI. Same as Homework.</p><button onclick="generateAIExam()" class="mt-2 bg-black text-white px-5 py-2 rounded-full text-[11px] font-black border-2 border-black">🤖 Generate AI 100 Marks</button></div>`;return;}snap.forEach(d=>{const ex=d.data(),subject=ex.subject||sub;list.innerHTML+=`<div class="bg-white border-2 border-black rounded-xl p-2.5"><p class="font-black text-[12px]">${esc(ex.title||subject)} - ${esc(grade)}</p><p class="text-[9px] text-gray-500">${esc(ex.type||"Design")} • 100 Marks • ${CURRENT_SOURCE}</p><button onclick="startStoredExam('${esc(subject)}')" class="mt-2 w-full bg-[#4a86ff] text-white rounded-full py-2 font-black text-[11px] border-2 border-black">${isIn&&!done?"Start 100 Marks →":"View Exam →"}</button></div>`;});}catch(e){list.innerHTML=`<div class="bg-white border-2 border-black rounded-xl p-3 text-center"><p class="font-black text-[11px]">Could not load stored exams.</p><button onclick="generateAIExam()" class="mt-2 bg-black text-white px-4 py-2 rounded-full text-[10px] font-black">🤖 Generate AI Exam</button></div>`;}checkExamReminder();}
 function startStoredExam(subject){currentExamSubject=subject;workArea.classList.remove("hidden");workTitle.innerText=`${subject} - 100 Marks`;examSource.innerText="📚 SomaHub stored exam";window.scrollTo(0,300);generateAIExam();}
 function getDesignKeywords(){let {combined}=getCombined4Sources();let title=(CURRENT_DESIGN?(CURRENT_DESIGN.title||""):"")+" "+currentExamSubject+" "+(document.getElementById("strandSel").value||"");let all=(combined+" "+title).toLowerCase();let stop=new Set(["grade","learning","area","topic","design","curriculum","kenya","learner","should","strand","focuses","using","practicing","exploring","planning","notes","institute","development","skilled","ethical","society","junior","school"]);let words=all.split(/[^a-z]+/).filter(w=>w.length>=4&&!stop.has(w));let freq={};words.forEach(w=>freq[w]=(freq[w]||0)+1);return Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,40);}
 function questionsAreFromDesign(qs){let {combined}=getCombined4Sources();if(!combined||combined.length<200)return true;let joined=qs.map(q=>(q.q+" "+q.answer)).join(" ");if(joined.includes("##")||joined.includes("KENYA INSTITUTE")||joined.includes("CURRICULUM DEVELOPMENT")||joined.includes("A Skilled and Ethical Society")||joined.includes("JUNIOR SCHOOL CURRICULUM DESIGN"))return false;let keys=getDesignKeywords();let joinedLow=joined.toLowerCase();let hits=keys.filter(k=>joinedLow.includes(k)).length;return hits>=3;}
@@ -271,15 +262,15 @@ function buildLocalExamFromDesign(){
   if(!useText||useText.length<500) useText=combined;
   if(!useText||useText.length<500) useText=designFull+"\n"+noteFull+"\n"+schemeFull;
   if(!useText||useText.length<300) return null;
-  let strand=document.getElementById("strandSel").value||currentExamSubject; let band=gradeBand(document.getElementById("gradeSel").value);
+  let strand=document.getElementById("strandSel").value||currentExamSubject;let band=gradeBand(document.getElementById("gradeSel").value);
   let sentences=useText.split("\n").map(s=>cleanLine(s)).filter(s=>s.length>=15&&s.length<=300&&!isCoverOrBoilerplate(s));
-  sentences=[...new Set(sentences)]; if(sentences.length<4) return null;
+  sentences=[...new Set(sentences)];if(sentences.length<4) return null;
   let strandWords=(strand||"").toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3);
   let scored=sentences.map(s=>{let low=s.toLowerCase();let sc=0;strandWords.forEach(w=>{if(low.includes(w))sc++;});return{s,sc};}).sort((a,b)=>b.sc-a.sc);
   let picked=scored.slice(0,12).map(x=>x.s);
   let qs=[];
-  for(let i=0;i<6;i++){ qs.push({q:`Which of the following is a main idea in YOUR Design / Notes on ${strand}?`,options:[picked[i].slice(0,55),"A topic not in this Design / Notes","A topic from another subject","A topic from another grade"],answer:picked[i].slice(0,55),acceptedAnswers:[picked[i].slice(0,55)],marks:band==="early"?5:10,strand,explanation:picked[i]}); }
-  for(let i=6;i<10;i++){ qs.push({q:`A learner in Ruiru is learning about: ${picked[i].slice(0,100)}. State three things the learner should do.`,options:[],answer:picked[i],acceptedAnswers:[picked[i]],marks:10,strand,explanation:picked[i]}); }
+  for(let i=0;i<6;i++){qs.push({q:`Which of the following is a main idea in YOUR Design / Notes on ${strand}?`,options:[picked[i].slice(0,55),"A topic not in this Design / Notes","A topic from another subject","A topic from another grade"],answer:picked[i].slice(0,55),acceptedAnswers:[picked[i].slice(0,55)],marks:band==="early"?5:10,strand,explanation:picked[i]});}
+  for(let i=6;i<10;i++){qs.push({q:`A learner in Ruiru is learning about: ${picked[i].slice(0,100)}. State three things the learner should do.`,options:[],answer:picked[i],acceptedAnswers:[picked[i]],marks:10,strand,explanation:picked[i]});}
   qs.push({q:`Essay: Discuss the importance of ${strand.toLowerCase()} to a learner / farmer in Ruiru. Explain (i) what it is, (ii) three ways it helps, (iii) one challenge and how to solve it. Write 6-8 sentences.`,options:[],answer:picked[10]||picked[0],acceptedAnswers:[picked[10]||picked[0]],marks:10,strand,explanation:picked[10]||picked[0]});
   qs.push({q:`After heavy rainfall, a farmer in Ruiru noticed a problem related to: ${picked[11].slice(0,100)}. Suggest three measures the farmer / learner can use.`,options:[],answer:picked[11],acceptedAnswers:[picked[11]],marks:10,strand,explanation:picked[11]});
   return makeExactly100(qs);
@@ -326,33 +317,45 @@ function getFallbackForSubject(subject,strand){
 }
 function normalizeAIQuestions(raw){if(!Array.isArray(raw))return[];const list=raw.map(item=>{if(!item)return null;const q=item.q||item.question||item.text||"";if(!q)return null;let opts=Array.isArray(item.options)?item.options:[];opts=opts.map(x=>String(x)).filter(Boolean).slice(0,4);const ans=item.answer||item.correctAnswer||item.correct||"";let acc=Array.isArray(item.acceptedAnswers)?item.acceptedAnswers:[];if(ans&&!acc.includes(ans))acc.unshift(ans);return{q:String(q),options:opts,answer:String(ans),acceptedAnswers:acc,marks:Number(item.marks)||1,strand:item.strand||item.topic||"",explanation:item.explanation||"",diagram:item.diagram||""};}).filter(Boolean);return makeExactly100(list);}
 async function generateAIExam(){
-  const grade=gradeSel.value; let subject=subSel.value; let strand=document.getElementById("strandSel").value||"";
-  currentExamGrade=grade; currentExamSubject=subject; onGradeSubjectChange();
+  if(isGeneratingExam) return; isGeneratingExam=true;
+  let genBtn=document.getElementById("genBtn"); if(genBtn){genBtn.disabled=true;genBtn.innerText="⏳ Creating...";}
+  const grade=gradeSel.value;let subject=subSel.value;let strand=document.getElementById("strandSel").value||"";
+  currentExamGrade=grade;currentExamSubject=subject;onGradeSubjectChange();
   let {combined,has,designSec,noteFull,schemeFull,aiFull}=getCombined4Sources();
   let {outcomes,inquiry,experiences}=getOutcomesAndInquiry(designSec);
   let expectedSubs=DESIGN_SUBSTRANDS[strand]||DESIGN_SUBSTRANDS[resolveStrandName(strand)]||[];
-  let keys=getDesignKeywords().slice(0,30).join(", "); let designTitle=CURRENT_DESIGN?(CURRENT_DESIGN.title||CURRENT_DESIGN.subject||""):"(No Design file yet - use AI + CBC)";
-  workArea.classList.remove("hidden"); workTitle.innerText=`${subject} - ${grade} • 100 Marks • ${strand}`; examSource.innerText=`🤖 Generating from ${CURRENT_SOURCE}...`; aiBadge.innerText="⏳ AI WORKING"; curIdx=0;
-  questions.innerHTML=`<div class="text-center py-6"><p class="font-black text-[13px]">🤖 Creating your 100-mark exam...</p><p class="text-[10px] opacity-60 mt-1">Grade ${esc(grade)} • ${esc(subject)} • ${esc(strand)} • Source: ${CURRENT_SOURCE} • Strands: ${DESIGN_STRANDS_FROM}</p></div>`;
-  result.classList.add("hidden"); corrBtn.classList.add("hidden"); saveWrongBtn.classList.add("hidden"); currentQs=[];
+  let keys=getDesignKeywords().slice(0,30).join(", ");let designTitle=CURRENT_DESIGN?(CURRENT_DESIGN.title||CURRENT_DESIGN.subject||""):"(No Design file yet - use AI + CBC)";
+  workArea.classList.remove("hidden");workTitle.innerText=`${subject} - ${grade} • 100 Marks • ${strand}`;examSource.innerText=`🤖 Generating from ${CURRENT_SOURCE}...`;aiBadge.innerText="⏳ AI WORKING";curIdx=0;
+  questions.innerHTML=`<div class="text-center py-6"><p class="font-black text-[13px]">🤖 Creating your 100-mark exam...</p><p class="text-[10px] opacity-60 mt-1">Grade ${esc(grade)} • ${esc(subject)} • ${esc(strand)} • Source: ${CURRENT_SOURCE} • Strands: ${DESIGN_STRANDS_FROM}</p><p class="text-[10px] mt-2">If AI is slow, Local exam will show in 12s — tap again if needed.</p></div>`;
+  result.classList.add("hidden");corrBtn.classList.add("hidden");saveWrongBtn.classList.add("hidden");currentQs=[];
+  // ✅ If AI was slow last time, show Local instantly, don't wait
+  if(localStorage.getItem("soma_ai_slow")==="1"){
+    let fastLocal=buildLocalExamFromDesign();
+    if(fastLocal){currentQs=fastLocal;examSource.innerText=`📚 Built DIRECTLY from YOUR ${CURRENT_SOURCE} (AI slow last time - instant)`;aiBadge.innerText="📚 LOCAL - INSTANT";renderExamQs();isGeneratingExam=false;if(genBtn){genBtn.disabled=false;genBtn.innerText="🤖 Generate Fresh AI 100 Marks";}return;}
+  }
   try{
-    const resp=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"exam_generation",mode:"exam",question:`Generate a fresh weekly 100-mark ${subject} examination for ${grade} - Strand: ${strand}. Use ONLY the 4 sources below for this Strand. If no Design/Notes present, use KICD CBC Curriculum Design for ${grade} ${subject} ${strand} + General CBC knowledge. NEVER say "No designs, no notes, no schemes, no lesson plan". ALWAYS generate. Create original exam-style questions: MCQ + Open-Ended (State three / Suggest three with scenario) + 1 Essay. Twist previous weak areas. Do not copy source questions. Return structured JSON.\nSource: ${CURRENT_SOURCE}\nDesign Title: ${designTitle}\nKEY WORDS: ${keys}\nEXPECTED SUB-STRANDS: ${expectedSubs.join(" | ")}\nOUTCOMES: ${outcomes.join(" | ")}\nKEY INQUIRY: ${inquiry.join(" | ")}\nEXPERIENCES: ${experiences.join(" | ")}\n=== 1. DESIGN - ONLY THIS STRAND (${designSec.length} chars) ===\n${designSec.slice(0,25000)}\n=== 2. NOTES ===\n${noteFull.slice(0,15000)}\n=== 3. SCHEMES ===\n${schemeFull.slice(0,12000)}\n=== 4. AI EXPLAINED ===\n${aiFull.slice(0,8000)}\n${combined? "" : `No local Design/Notes uploaded yet for ${grade} ${subject} ${strand}. Use KICD CBC Curriculum Design for ${grade} ${subject} ${strand} + General CBC knowledge. Generate full 100-mark exam anyway.`}`,grade,subject,strand,topic:strand,role:"Student",source:"weekly_exam - Design+Notes+Schemes+AI - same as Homework",questionCount:20,marks:100,useSomaHubKnowledge:true,useSomaHubFiles:true,provider:"auto",designTitle,designText:designSec.slice(0,25000),designSource:CURRENT_SOURCE,wrongQuestions:wrongBank.slice(-5).map(w=>({question:w.q,subject:w.subject,grade:w.grade})),history:[],shke:currentSHKE})});
+    let ctrl=new AbortController();let timer=setTimeout(()=>ctrl.abort(),12000);
+    let resp;
+    try{
+      resp=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"exam_generation",mode:"exam",question:`Generate a fresh weekly 100-mark ${subject} examination for ${grade} - Strand: ${strand}. Use ONLY the 4 sources below for this Strand. If no Design/Notes present, use KICD CBC Curriculum Design for ${grade} ${subject} ${strand} + General CBC knowledge. NEVER say "No designs, no notes, no schemes, no lesson plan". ALWAYS generate. Create original exam-style questions: MCQ + Open-Ended (State three / Suggest three with scenario) + 1 Essay. Twist previous weak areas. Do not copy source questions. Return structured JSON.\nSource: ${CURRENT_SOURCE}\nDesign Title: ${designTitle}\nKEY WORDS: ${keys}\nEXPECTED SUB-STRANDS: ${expectedSubs.join(" | ")}\nOUTCOMES: ${outcomes.join(" | ")}\nKEY INQUIRY: ${inquiry.join(" | ")}\nEXPERIENCES: ${experiences.join(" | ")}\n=== 1. DESIGN - ONLY THIS STRAND (${designSec.length} chars) ===\n${designSec.slice(0,8000)}\n=== 2. NOTES ===\n${noteFull.slice(0,5000)}\n=== 3. SCHEMES ===\n${schemeFull.slice(0,4000)}\n=== 4. AI EXPLAINED ===\n${aiFull.slice(0,3000)}\n${combined? "" : `No local Design/Notes uploaded yet for ${grade} ${subject} ${strand}. Use KICD CBC Curriculum Design for ${grade} ${subject} ${strand} + General CBC knowledge. Generate full 100-mark exam anyway.`}`,grade,subject,strand,topic:strand,role:"Student",source:"weekly_exam - Design+Notes+Schemes+AI - same as Homework",questionCount:12,marks:100,useSomaHubKnowledge:true,useSomaHubFiles:true,provider:"auto",designTitle,designText:designSec.slice(0,8000),designSource:CURRENT_SOURCE,wrongQuestions:wrongBank.slice(-5).map(w=>({question:w.q,subject:w.subject,grade:w.grade})),history:[],shke:currentSHKE}),signal:ctrl.signal});
+    }finally{clearTimeout(timer);}
     const data=await resp.json();
-    let aiQ=Array.isArray(data.questions)?data.questions:[]; if(!aiQ.length&&data.answer){try{let t=String(data.answer).replace(/^```json/i,"").replace(/^```/i,"").replace(/```$/i,"").trim();const p=JSON.parse(t);if(Array.isArray(p))aiQ=p;else if(Array.isArray(p.questions))aiQ=p.questions;}catch(e){const m=String(data.answer||"").match(/\{[\s\S]*\}/);if(m){try{const p=JSON.parse(m[0]);if(Array.isArray(p.questions))aiQ=p.questions;}catch(e){}}}}
+    let aiQ=Array.isArray(data.questions)?data.questions:[];if(!aiQ.length&&data.answer){try{let t=String(data.answer).replace(/^```json/i,"").replace(/^```/i,"").replace(/```$/i,"").trim();const p=JSON.parse(t);if(Array.isArray(p))aiQ=p;else if(Array.isArray(p.questions))aiQ=p.questions;}catch(e){const m=String(data.answer||"").match(/\{[\s\S]*\}/);if(m){try{const p=JSON.parse(m[0]);if(Array.isArray(p.questions))aiQ=p.questions;}catch(e){}}}}
     if(!aiQ.length&&!data.answer) throw new Error(data.error||"AI unavailable");
     const norm=normalizeAIQuestions(aiQ);
-    if(norm.length&&questionsAreFromDesign(norm)){currentQs=norm;examSource.innerText=`🤖 ${data.provider||"AI"} • From ${CURRENT_SOURCE}`;aiBadge.innerText="🤖 AI READY";renderExamQs();speakText(`Your ${grade} ${subject} weekly exam is ready. It is worth 100 marks.`);return;}
+    if(norm.length&&questionsAreFromDesign(norm)){localStorage.removeItem("soma_ai_slow");currentQs=norm;examSource.innerText=`🤖 ${data.provider||"AI"} • From ${CURRENT_SOURCE}`;aiBadge.innerText="🤖 AI READY";renderExamQs();speakText(`Your ${grade} ${subject} weekly exam is ready. It is worth 100 marks.`);isGeneratingExam=false;if(genBtn){genBtn.disabled=false;genBtn.innerText="🤖 Generate Fresh AI 100 Marks";}return;}
     throw new Error("AI off-design / no questions");
   }catch(e){
+    localStorage.setItem("soma_ai_slow","1");
     console.warn("AI exam failed/off-design:",e);
     let local=buildLocalExamFromDesign();
-    if(local){currentQs=local;examSource.innerText=`📚 Built DIRECTLY from YOUR ${CURRENT_SOURCE} (AI off-topic)`;aiBadge.innerText="📚 LOCAL";renderExamQs();speakText("Exam built directly from your Design and Notes.");return;}
-    const fb=getFallbackForSubject(subject,strand); currentQs=makeExactly100(fb.map(q=>({...q}))); examSource.innerText="📚 Offline fallback • AI unavailable"; aiBadge.innerText="📚 OFFLINE"; renderExamQs(); speakText("AI is temporarily unavailable. A practice exam has been loaded instead.");
+    if(local){currentQs=local;examSource.innerText=`📚 Built DIRECTLY from YOUR ${CURRENT_SOURCE} (AI off-topic / slow)`;aiBadge.innerText="📚 LOCAL";renderExamQs();speakText("Exam built directly from your Design and Notes.");isGeneratingExam=false;if(genBtn){genBtn.disabled=false;genBtn.innerText="🤖 Generate Fresh AI 100 Marks";}return;}
+    const fb=getFallbackForSubject(subject,strand);currentQs=makeExactly100(fb.map(q=>({...q})));examSource.innerText="📚 Offline fallback • AI unavailable";aiBadge.innerText="📚 OFFLINE";renderExamQs();speakText("AI is temporarily unavailable. A practice exam has been loaded instead.");isGeneratingExam=false;if(genBtn){genBtn.disabled=false;genBtn.innerText="🤖 Generate Fresh AI 100 Marks";}
   }
 }
 function getDiagramHTML(question){const t=String(question||"").toLowerCase();if(t.includes("flower")||t.includes("petal")||t.includes("stamen")||t.includes("pistil"))return `<details class="bg-[#ffe0f0] border border-black rounded-lg p-1.5 mt-2"><summary class="font-black text-[9px] cursor-pointer">🌸 Flower diagram — tap to show</summary><div class="text-center text-[18px] mt-1">🌸 🌼 🌻<p class="text-[8px] font-black">Petal • Stamen • Pistil • Sepal</p></div></details>`;if(t.includes("map")||t.includes("kenya")||t.includes("rift valley")||t.includes("compass"))return `<details class="bg-[#d0e8ff] border border-black rounded-lg p-1.5 mt-2"><summary class="font-black text-[9px] cursor-pointer">🗺️ Map / direction — tap to show</summary><div class="flex justify-center gap-3 mt-1"><span class="border border-black rounded p-1 bg-white font-black text-[11px]">N</span><span class="text-[16px]">🧭</span><span class="border border-black rounded p-1 bg-white font-black text-[11px]">E</span></div></details>`;if(t.includes("water cycle")||t.includes("evaporation")||t.includes("condensation"))return `<details class="bg-[#e0f7ff] border border-black rounded-lg p-1.5 mt-2"><summary class="font-black text-[9px] cursor-pointer">💧 Water Cycle — tap to show</summary><div class="text-center text-[16px] mt-1">☀️ → 💧 → ☁️ → 🌧️<p class="text-[8px] font-black">Evaporation → Condensation → Precipitation</p></div></details>`;return "";}
 function prevQ(){}
-function nextQ(){ nextLearningArea(); }
+function nextQ(){nextLearningArea();}
 function renderExamQs(){
   if(!currentQs.length){questions.innerHTML=`<p class="text-center py-6 font-black">No questions available.</p>`;return;}
   let total=currentQs.reduce((a,c)=>a+(Number(c.marks)||1),0);
@@ -372,15 +375,42 @@ function renderExamQs(){
   window.scrollTo({top:200,behavior:"smooth"});
 }
 function nextLearningArea(){
-  let grade=document.getElementById("gradeSel").value;
-  let subjects=GRADE_SUBJECTS[grade]||["English"];
-  let idx=subjects.indexOf(currentExamSubject);
-  let nextSub=subjects[(idx+1)%subjects.length];
-  document.getElementById("subSel").value=nextSub;
-  updateSub(); saveChoice();
-  setTimeout(()=>generateAIExam(), 300);
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(isGeneratingNext) return;
+  isGeneratingNext=true;
+  let btn=document.querySelector('button[onclick="nextLearningArea()"]');if(btn) btn.innerText="⏳ Loading next...";
+  try{
+    let grade=document.getElementById("gradeSel").value;
+    let subjects=GRADE_SUBJECTS[grade]||["English"];
+    let idx=subjects.indexOf(currentExamSubject);
+    let nextSub=subjects[(idx+1)%subjects.length];
+    document.getElementById("subSel").value=nextSub;
+    currentExamSubject=nextSub;
+    let d=matchDesign(grade,nextSub);CURRENT_DESIGN=d;refreshDesignStrands();
+    const strand=document.getElementById("strandSel");
+    let list=allStrandsForSubject(nextSub);
+    strand.innerHTML=list.map(s=>`<option>${esc(s)}</option>`).join("");
+    describeSource();updInfo();saveChoice();
+    let local=buildLocalExamFromDesign();
+    if(local){
+      currentQs=local;workArea.classList.remove("hidden");
+      workTitle.innerText=`${nextSub} - ${grade} • 100 Marks • ${strand.value}`;
+      examSource.innerText=`📚 From YOUR ${CURRENT_SOURCE} - instant`;
+      renderExamQs();isGeneratingNext=false;if(btn)btn.innerText="Next Learning Area → 🚀";
+      window.scrollTo({top:200,behavior:"smooth"});
+      return;
+    }
+    let fb=getFallbackForSubject(nextSub,strand.value||"");
+    currentQs=makeExactly100(fb.map(q=>({...q})));workArea.classList.remove("hidden");
+    workTitle.innerText=`${nextSub} - ${grade} • 100 Marks • ${strand.value}`;
+    examSource.innerText=`📚 Offline fallback - ${CURRENT_SOURCE}`;
+    renderExamQs();isGeneratingNext=false;if(btn)btn.innerText="Next Learning Area → 🚀";
+  }catch(e){
+    console.warn("Next failed",e);isGeneratingNext=false;if(btn)btn.innerText="Next Learning Area → 🚀";
+    try{let fb=getFallbackForSubject(currentExamSubject,document.getElementById("strandSel").value||"");currentQs=makeExactly100(fb.map(q=>({...q})));renderExamQs();}catch(err){}
+  }
+  window.scrollTo({top:200,behavior:"smooth"});
 }
+async function generateAIExamQuiet(){let oldQs=[...currentQs];try{await generateAIExam();}catch(e){currentQs=oldQs;renderExamQs();}}
 function chooseOption(qi,oi){const q=currentQs[qi];if(!q)return;const opt=q.options[oi];if(!opt)return;const t=document.getElementById("ansText"+qi),h=document.getElementById("ans"+qi);if(t)t.value=opt;if(h)h.value=opt;document.querySelectorAll(".opt").forEach(el=>el.classList.remove("sel"));event?.target?.closest("label")?.classList.add("sel");speakText(opt);}
 function syncAnswer(idx,v){const h=document.getElementById("ans"+idx);if(h)h.value=v;}
 async function checkExam(){if(!currentQs.length){alert("Generate or load an exam first.");return;}let score=0,total=0,wrongNow=[];currentQs.forEach((c,i)=>{const user=getAns(i);const marks=Number(c.marks)||1;total+=marks;const ok=answerIsCorrect(c,user);if(ok)score+=marks;else wrongNow.push({...c,userAnswer:user,subject:currentExamSubject,grade:currentExamGrade,date:new Date().toISOString()});});currentWrong=wrongNow;const pct=total?Math.round((score/total)*100):0;let msg=pct>=80?"🌟 Excellent work!":pct>=60?"👏 Good work! Keep improving.":pct>=40?"💪 Fair effort. More practice will help.":"📚 Keep practising. You can improve!";result.innerHTML=`<p class="font-black text-[12px]">🎉 Exam Result</p><p class="text-[11px] mt-1">${esc(currentExamGrade)} • ${esc(currentExamSubject)}</p><div class="mt-2 text-center"><p class="text-[24px] font-black">${score}/${total}</p><p class="font-black text-[12px]">${pct}%</p><p class="font-black text-[11px] mt-1">${msg}</p></div><div class="mt-2 bg-[#e0f2ff] border border-black rounded-lg p-2 text-center"><p class="font-black text-[10px]">❌ To practise: ${wrongNow.length}</p></div>`;result.classList.remove("hidden");result.scrollIntoView({behavior:"smooth",block:"center"});corrBtn.classList.remove("hidden");if(wrongNow.length)saveWrongBtn.classList.remove("hidden");scoreBadge.innerText=`${score}/${total}`;examSubmitted=true;speakText(`You scored ${score} out of ${total}. ${msg}`);if(navigator.vibrate)navigator.vibrate(pct>=50?[100,50,100]:[200,80,200]);await saveSubmission(score,total,pct);checkExamReminder();}
