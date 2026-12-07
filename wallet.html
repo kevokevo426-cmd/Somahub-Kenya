@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SomaHub - Wallet & Till 0701305109</title>
+<title>SomaHub - Wallet & Till 0718422377</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, addDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyA93BNes3AmFyxIEgjSbvbIWqLyorLsuj8",
   authDomain: "somahubkenya-9e458.firebaseapp.com",
@@ -18,14 +18,14 @@ const firebaseConfig = {
   appId: "1:615579085715:web:28fca37ba498324bb49666"
 };
 const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getFirestore(app);
-window.FB={auth,db,onAuthStateChanged,signOut,doc,getDoc,updateDoc};
+window.FB={auth,db,onAuthStateChanged,signOut,doc,getDoc,updateDoc,collection,addDoc,setDoc,serverTimestamp};
 </script>
 </head>
 <body class="bg-green-50">
 <header class="bg-white shadow sticky top-0 z-50">
 <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
-<a href="/" class="font-bold"><i class="fa-solid fa-wallet text-green-600"></i> Wallet</a>
-<div class="flex gap-2"><a href="/dashboard.html" class="text-xs bg-gray-100 px-3 py-2 rounded-full">Dashboard</a><button id="logout" class="bg-red-500 text-white px-4 py-2 rounded-full text-xs font-bold">Logout</button></div>
+<a href="index.html" class="font-bold"><i class="fa-solid fa-wallet text-green-600"></i> Wallet</a>
+<div class="flex gap-2"><a href="index.html" class="text-xs bg-gray-100 px-3 py-2 rounded-full">🏠 Home</a><a href="index.html" class="text-xs bg-gray-100 px-3 py-2 rounded-full">Dashboard</a><button id="logout" class="bg-red-500 text-white px-4 py-2 rounded-full text-xs font-bold">Logout</button></div>
 </div>
 </header>
 
@@ -37,7 +37,7 @@ window.FB={auth,db,onAuthStateChanged,signOut,doc,getDoc,updateDoc};
 </div>
 <div id="statusBox" class="mt-4 bg-white/20 p-3 rounded-xl">
 <p id="statusTxt" class="text-sm font-bold">⏳ Checking subscription...</p>
-<p id="expTxt" class="text-xs mt-1">Till: 0701305109 • 500 KES / 90 Days</p>
+<p id="expTxt" class="text-xs mt-1">Till: 0718422377 • 1000 KES / 90 Days</p>
 </div>
 </div>
 
@@ -47,8 +47,8 @@ window.FB={auth,db,onAuthStateChanged,signOut,doc,getDoc,updateDoc};
 <div class="mt-4 bg-green-50 p-4 rounded-xl border-2 border-green-300 text-center">
 <p class="text-xs text-gray-600">Go to M-Pesa</p>
 <p class="font-bold text-lg">Lipa na M-Pesa → Buy Goods</p>
-<p class="text-3xl font-black text-green-600 mt-2">0701305109</p>
-<p class="text-sm mt-2">Amount: <b>500 KES</b></p>
+<p class="text-3xl font-black text-green-600 mt-2">0718422377</p>
+<p class="text-sm mt-2">Amount: <b>1000 KES</b></p>
 <button onclick="copyTill()" class="mt-2 bg-green-600 text-white px-4 py-2 rounded-full text-xs font-bold">📋 Copy Till</button>
 </div>
 <div class="mt-4">
@@ -60,15 +60,21 @@ window.FB={auth,db,onAuthStateChanged,signOut,doc,getDoc,updateDoc};
 <p class="text-[10px] text-gray-500 mt-2">Example: QGJ... from M-Pesa message. Admin approves in 5 mins.</p>
 <p id="submitMsg" class="text-xs mt-2 hidden"></p>
 </div>
+<!-- ✅ SEND TO ADMIN -->
+<div class="mt-4 bg-yellow-50 border border-yellow-400 p-3 rounded-xl">
+<p class="text-[11px] font-bold">📩 After Submit, your code goes to Admin <b>0718422377</b> for approval.</p>
+<p class="text-[10px] mt-1">Admin checks M-Pesa, then taps Approve → you get 90 Days Premium.</p>
+<a href="https://wa.me/254718422377?text=Hi%20Admin%2C%20I%20paid%201000%20KES%20to%200718422377.%20My%20M-Pesa%20code%20is%3A" target="_blank" class="inline-block mt-2 bg-[#2ac5a0] border-2 border-black px-3 py-1.5 rounded-full text-[11px] font-black">💬 WhatsApp Admin 0718422377</a>
+</div>
 </div>
 
 <div class="space-y-4">
 <div class="bg-white p-5 rounded-2xl shadow">
 <h3 class="font-bold">📦 Subscription Plans</h3>
 <div class="mt-3 space-y-2">
-<div class="border-2 border-green-600 p-3 rounded-xl flex justify-between items-center bg-green-50"><div><p class="font-bold text-sm">3 Months Premium</p><p class="text-[11px] text-gray-600">All PP1-G9 • Notes, Exams, AI</p></div><p class="font-bold text-green-600">500 KES</p></div>
-<div class="border p-3 rounded-xl flex justify-between items-center opacity-60"><div><p class="font-bold text-sm">6 Months Premium</p><p class="text-[11px]">Save 100 KES</p></div><p class="font-bold">900 KES</p></div>
-<div class="border p-3 rounded-xl flex justify-between items-center opacity-60"><div><p class="font-bold text-sm">12 Months</p><p class="text-[11px]">Best Value</p></div><p class="font-bold">1600 KES</p></div>
+<div class="border-2 border-green-600 p-3 rounded-xl flex justify-between items-center bg-green-50"><div><p class="font-bold text-sm">3 Months Premium</p><p class="text-[11px] text-gray-600">All PP1-G9 • Notes, Exams, AI</p></div><p class="font-bold text-green-600">1000 KES</p></div>
+<div class="border p-3 rounded-xl flex justify-between items-center opacity-60"><div><p class="font-bold text-sm">6 Months Premium</p><p class="text-[11px]">Save 200 KES</p></div><p class="font-bold">1800 KES</p></div>
+<div class="border p-3 rounded-xl flex justify-between items-center opacity-60"><div><p class="font-bold text-sm">12 Months</p><p class="text-[11px]">Best Value</p></div><p class="font-bold">3200 KES</p></div>
 </div>
 </div>
 <div class="bg-white p-5 rounded-2xl shadow">
@@ -79,48 +85,77 @@ window.FB={auth,db,onAuthStateChanged,signOut,doc,getDoc,updateDoc};
 </div>
 
 <div class="mt-6 bg-white p-4 rounded-xl shadow text-center">
-<p class="text-xs text-gray-600">Need help? WhatsApp: 0701305109 • Email: somahubkenya@gmail.com</p>
+<p class="text-xs text-gray-600">Need help? WhatsApp: 0718422377 • Email: somahubkenya@gmail.com</p>
 <div class="flex justify-center gap-2 mt-2">
-<a href="/" class="text-xs bg-gray-100 px-3 py-2 rounded-full">Home</a>
-<a href="/dashboard.html" class="text-xs bg-blue-100 px-3 py-2 rounded-full">Dashboard</a>
+<a href="index.html" class="text-xs bg-gray-100 px-3 py-2 rounded-full">🏠 Home</a>
+<a href="index.html" class="text-xs bg-blue-100 px-3 py-2 rounded-full">Dashboard</a>
 <a id="adminLink" href="/admin.html" class="hidden text-xs bg-purple-100 px-3 py-2 rounded-full font-bold">Admin Panel</a>
 </div>
 </div>
 </div>
 
 <script>
-let uid=null;
-function copyTill(){navigator.clipboard.writeText("0701305109"); alert("✅ Copied Till 0701305109");}
+const ADMIN_PHONE = "0718422377";
+const TILL_NUMBER = "0718422377";
+const PRICE_KES = 1000;
+const PRICE_LABEL = "1000 KES / 3 Months";
+let uid=null, userEmail="", userSHKE="";
+function copyTill(){navigator.clipboard.writeText(TILL_NUMBER); alert("✅ Copied Till "+TILL_NUMBER+" • Amount: "+PRICE_LABEL);}
+// ✅ Back key → Home Page
+history.pushState(null,"",location.href);
+window.addEventListener("popstate",()=>{ location.href="index.html"; });
 setTimeout(()=>{
 const FB=window.FB;
 FB.onAuthStateChanged(FB.auth, async(u)=>{
 if(!u){window.location.href="/registration.html"; return;}
-uid=u.uid; document.getElementById('userEmail').innerText=u.email;
-// Show admin link only to admin
+uid=u.uid; userEmail=u.email||""; document.getElementById('userEmail').innerText=userEmail;
 if(u.email === "kelvinkeseko20@gmail.com"){ document.getElementById('adminLink').classList.remove('hidden'); }
 const ref=FB.doc(FB.db,"users",u.uid); const snap=await FB.getDoc(ref);
 if(!snap.exists()){ window.location.href="/registration.html"; return; }
-const data=snap.data();
-document.getElementById('bal').innerText=data.isPremium?"500 KES":"0 KES";
-document.getElementById('statusTxt').innerText=data.isPremium?"✅ PREMIUM ACTIVE - 90 Days":"🔒 FREE ACCOUNT - Pay 500 KES";
-document.getElementById('expTxt').innerText=data.isPremium?`Expires: ${data.premiumUntil||'90 days from approval'} • Till 0701305109`:"Till 0701305109 • 500 KES / 3 Months - Pay to unlock";
+const data=snap.data(); userSHKE=data.indexNumber||data.shke||"";
+document.getElementById('bal').innerText=data.isPremium?"1000 KES":"0 KES";
+document.getElementById('statusTxt').innerText=data.isPremium?"✅ PREMIUM ACTIVE - 90 Days":(data.status==="pending_payment"?"⏳ WAITING FOR ADMIN APPROVAL — Code sent":"🔒 FREE ACCOUNT - Pay 1000 KES");
+document.getElementById('expTxt').innerText=data.isPremium?`Expires: ${data.premiumUntil||'90 days from approval'} • Till 0718422377`:"Till 0718422377 • 1000 KES / 3 Months - Pay to unlock";
 document.getElementById('statusBox').className=data.isPremium?"mt-4 bg-white text-green-700 p-3 rounded-xl":"mt-4 bg-white/20 p-3 rounded-xl";
 let hist=`<div class="border-b pb-2"><p class="font-bold">Current: ${data.status||'free'}</p><p>Mpesa: ${data.mpesaCode||'None'}</p><p>Role: ${data.role||'learner'}</p></div>`;
 if(data.mpesaCode){ hist+=`<div class="mt-2 p-2 bg-yellow-50 rounded border"><p class="font-bold">Last Code: ${data.mpesaCode}</p><p>Status: ${data.status}</p><p class="text-[10px] mt-1">Admin will verify and activate</p></div>`; }
 document.getElementById('history').innerHTML=hist;
 if(data.mpesaCode){ document.getElementById('mpesaCode').value=data.mpesaCode; }
 });
-document.getElementById('logout').onclick=()=>{FB.signOut(FB.auth).then(()=>window.location.href="/");};
+document.getElementById('logout').onclick=()=>{FB.signOut(FB.auth).then(()=>window.location.href="index.html");};
 window.submitCode=async()=>{
 const code=document.getElementById('mpesaCode').value.trim().toUpperCase();
 if(!code) return alert("Enter code");
 if(code.length<8) return alert("Invalid M-Pesa code - check SMS");
 try{
-await FB.updateDoc(FB.doc(FB.db,"users",uid),{mpesaCode:code, status:"pending_payment"});
-document.getElementById('submitMsg').innerText="✅ Code "+code+" submitted! Admin approves in 5 mins.";
-document.getElementById('submitMsg').className="text-xs mt-2 text-green-600 font-bold";
-document.getElementById('submitMsg').classList.remove('hidden');
-setTimeout(()=>location.reload(),1500);
+  // 1️⃣ Update user → pending
+  await FB.updateDoc(FB.doc(FB.db,"users",uid),{mpesaCode:code, status:"pending_payment", till:TILL_NUMBER, amount:PRICE_KES, adminPhone:ADMIN_PHONE, lastPaymentAt: new Date().toISOString()});
+  // 2️⃣ ✅ SEND TO ADMIN FOR APPROVAL — Admin sees this in admin.html → payments collection
+  await FB.addDoc(FB.collection(FB.db,"payments"),{
+    uid: uid,
+    email: userEmail,
+    shke: userSHKE,
+    mpesaCode: code,
+    till: TILL_NUMBER,
+    amount: PRICE_KES,
+    amountLabel: PRICE_LABEL,
+    adminPhone: ADMIN_PHONE,
+    plan: "3 Months Premium",
+    status: "pending",
+    createdAt: FB.serverTimestamp(),
+    createdAtStr: new Date().toISOString()
+  });
+  // 3️⃣ Also keep a per-user copy for Admin list
+  await FB.setDoc(FB.doc(FB.db,"payment_requests",uid+"_"+code),{
+    uid: uid, email: userEmail, shke: userSHKE, mpesaCode: code,
+    till: TILL_NUMBER, amount: PRICE_KES, adminPhone: ADMIN_PHONE,
+    status: "pending", createdAt: new Date().toISOString()
+  });
+  document.getElementById('submitMsg').innerText="✅ Code "+code+" sent to Admin 0718422377 for approval! Wait ~5 mins. You can also WhatsApp Admin.";
+  document.getElementById('submitMsg').className="text-xs mt-2 text-green-600 font-bold";
+  document.getElementById('submitMsg').classList.remove('hidden');
+  document.getElementById('statusTxt').innerText="⏳ WAITING FOR ADMIN APPROVAL — Code sent";
+  setTimeout(()=>location.reload(),2000);
 }catch(e){ alert("Error: "+e.message+"\n\nMake sure you published new Firestore Rules!"); }
 };
 },600);
