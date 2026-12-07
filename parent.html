@@ -20,27 +20,31 @@ window.FB={db,doc,getDoc,setDoc,addDoc,updateDoc,collection,getDocs,query,where,
 <div class="h-2 flex"><div class="flex-1 bg-[#ff8a2a]"></div><div class="flex-1 bg-[#2ac5a0]"></div><div class="flex-1 bg-[#4a86ff]"></div><div class="flex-1 bg-[#ffcc1a]"></div></div>
 
 <div class="bg-white border-b-2 border-black p-3 flex justify-between items-center sticky top-0 z-40">
-<a href="/" class="bg-black text-white px-4 py-2 rounded-full font-black text-[11px]">← Home</a>
+<a href="index.html" class="bg-black text-white px-4 py-2 rounded-full font-black text-[11px]">← Home</a>
 <p class="font-black text-[13px]">👨‍👩‍👧 Parent Portal</p>
 <span class="bg-[#ffcc1a] border-2 border-black px-2 py-1 rounded-full text-[9px] font-black">ONLY YOUR CHILD</span>
+</div>
+<div class="bg-white px-3 py-2 flex gap-1.5 justify-center text-[10px] font-black border-b border-black">
+<a href="care-chat.html" class="bg-black text-white px-3 py-1.5 rounded-full">💬 Care Chat</a>
+<a href="wallet.html" class="bg-[#ffcc1a] px-3 py-1.5 rounded-full border border-black">💳 Wallet 1000 KES</a>
+<a href="tel:0718422377" class="bg-[#25D366] text-white px-3 py-1.5 rounded-full">📞 0718422377</a>
 </div>
 
 <div class="p-3 space-y-3">
 <div id="loginBox" class="bg-white rounded-[1.5rem] p-6 border-2 border-black shadow-[3px_3px_0_0_#000] text-center">
 <div class="bg-[#4a86ff] w-14 h-14 rounded-full flex items-center justify-center mx-auto border-2 border-black"><i class="fa-solid fa-id-card text-white text-xl"></i></div>
 <h2 class="font-black text-[15px] mt-3">Enter Child SHKE Index</h2>
-<p class="text-[10px] text-gray-500 mt-1">You will see ONLY your child HW + correction + teacher assigned</p>
+<p class="text-[10px] text-gray-500 mt-1">You will see ONLY your child HW + correction + teacher assigned • Playgroup to Grade 10</p>
 <input id="indexInput" placeholder="SHKE00500" class="w-full bg-[#f6f6f7] border-2 border-black p-4 rounded-full text-center font-black text-[16px] mt-4 tracking-widest uppercase">
 <button onclick="parentLogin()" class="w-full bg-black text-white py-3.5 rounded-full font-black mt-3 text-[11px]">🔓 Login - See My Child Only</button>
+<p class="text-[10px] text-gray-500 mt-2">Need help? Admin <b>0718422377</b> • Till <b>0718422377</b></p>
 </div>
 
 <div id="dashboard" class="hidden space-y-3">
-<!-- CHILD HEADER -->
 <div class="bg-white rounded-[1.5rem] p-4 border-2 border-black shadow-[3px_3px_0_0_#000]">
-<div class="flex justify-between"><div><p class="font-black text-[13px]" id="childName">Child...</p><p class="text-[10px] text-gray-600" id="childInfo">Grade...</p><p class="text-[9px] bg-black text-white inline px-2 py-0.5 rounded-full mt-1 font-bold" id="indexDisplay">SHKE</p></div><button onclick="logoutParent()" class="bg-black text-white px-3 py-1.5 rounded-full text-[9px] font-black h-fit">Logout</button></div>
+<div class="flex justify-between"><div><p class="font-black text-[13px]" id="childName">Child...</p><p class="text-[10px] text-gray-600" id="childInfo">Grade...</p><p class="text-[9px] bg-black text-white inline px-2 py-0.5 rounded-full mt-1 font-bold" id="indexDisplay">SHKE</p><p class="text-[9px] mt-1 font-bold">Gender: <span id="childGender">-</span> • Playgroup to Grade 10</p></div><button onclick="logoutParent()" class="bg-black text-white px-3 py-1.5 rounded-full text-[9px] font-black h-fit">Logout</button></div>
 </div>
 
-<!-- OPTIONAL WHATSAPP LINK SETTING -->
 <div class="bg-white rounded-[1.2rem] p-3 border-2 border-black shadow-[2px_2px_0_0_#000]">
 <p class="font-black text-[11px]">🔔 Notifications - In-App (Optional WhatsApp)</p>
 <p class="text-[9px] opacity-60 mt-1">Reports are IN-APP. Add WhatsApp only if you want link.</p>
@@ -58,7 +62,6 @@ window.FB={db,doc,getDoc,setDoc,addDoc,updateDoc,collection,getDocs,query,where,
 </div>
 </div>
 
-<!-- DAILY REPORT IN-APP -->
 <div class="bg-gradient-to-br from-black to-zinc-800 text-white rounded-[1.5rem] p-4 border-2 border-black shadow-[3px_3px_0_0_#000]">
 <div class="flex justify-between items-center"><p class="font-black text-[12px]">📅 Daily Report - Today</p><p class="text-[9px] bg-white text-black px-2 py-1 rounded-full font-black" id="todayDate"></p></div>
 <div class="grid grid-cols-3 gap-2 mt-3">
@@ -69,7 +72,6 @@ window.FB={db,doc,getDoc,setDoc,addDoc,updateDoc,collection,getDocs,query,where,
 <div id="dailyList" class="mt-3 space-y-2"></div>
 </div>
 
-<!-- WEEKLY REPORT IN-APP -->
 <div class="bg-white rounded-[1.5rem] p-4 border-2 border-black shadow-[3px_3px_0_0_#000]">
 <div class="flex justify-between items-center"><p class="font-black text-[11px]">📊 Weekly Report - Last 7 Days</p><button onclick="shareWeeklyWhatsApp()" id="waShareBtn" class="hidden bg-[#25D366] text-white px-3 py-1 rounded-full font-black text-[9px] border-2 border-black">Share WA</button></div>
 <canvas id="weekChart" class="mt-3 w-full h-[130px]"></canvas>
@@ -86,7 +88,6 @@ window.FB={db,doc,getDoc,setDoc,addDoc,updateDoc,collection,getDocs,query,where,
 
 <div class="bg-[#fff7e0] border-2 border-black rounded-xl p-3 shadow-[1px_1px_0_0_#000]"><p class="font-black text-[10px]">💡 Suggestions</p><div id="suggestionList" class="text-[9px] mt-2 space-y-2">Loading...</div></div>
 
-<!-- TABS -->
 <div class="bg-white rounded-[1.2rem] border-2 border-black shadow-[2px_2px_0_0_#000] overflow-hidden">
 <div class="flex border-b-2 border-black">
 <button onclick="showTab('daily')" id="tabDaily" class="flex-1 bg-black text-white py-3 font-black text-[10px]">📝 Daily HW</button>
@@ -95,7 +96,6 @@ window.FB={db,doc,getDoc,setDoc,addDoc,updateDoc,collection,getDocs,query,where,
 <div class="p-3"><div id="dailyHWList" class="space-y-2 max-h-[500px] overflow-y-auto"></div><div id="weeklyList" class="hidden space-y-2 max-h-[500px] overflow-y-auto"></div></div>
 </div>
 
-<!-- HOME SCHOOLING -->
 <div class="bg-white rounded-[1.5rem] p-4 border-2 border-black shadow-[3px_3px_0_0_#000]">
 <div class="flex justify-between items-center"><p class="font-black text-[11px]">🏠 Home Tuition - Teacher ↔ Learner</p><span id="hsStatus" class="bg-[#f6f6f7] border border-black px-2 py-0.5 rounded-full text-[8px] font-black">No Request</span></div>
 <div id="hsForm" class="mt-3 space-y-2">
@@ -114,9 +114,10 @@ window.FB={db,doc,getDoc,setDoc,addDoc,updateDoc,collection,getDocs,query,where,
 </div>
 
 <div class="bg-white rounded-[1.5rem] p-3 border-2 border-black shadow-[2px_2px_0_0_#000]">
-<p class="font-black text-[11px]">💬 Chat with Admin - <span id="chatIndex">SHKE</span></p>
+<p class="font-black text-[11px]">💬 Chat with Admin - <span id="chatIndex">SHKE</span> • 0718422377</p>
 <div id="chatBox" class="bg-[#e5ddd5] rounded-xl p-3 h-[250px] overflow-y-auto mt-3 space-y-2 border-2 border-black"></div>
 <div class="flex gap-2 mt-3"><input id="parentMsg" placeholder="Ask about teacher..." class="flex-1 bg-[#f6f6f7] border-2 border-black rounded-full px-4 py-3 text-[10px] font-bold"><button onclick="sendParentMsg()" class="bg-[#25d366] w-11 h-11 rounded-full flex items-center justify-center text-white border-2 border-black"><i class="fa-solid fa-paper-plane text-[12px]"></i></button></div>
+<a href="care-chat.html" class="block text-center mt-2 bg-black text-white py-2 rounded-full font-black text-[10px]">💬 Open Full Care Chat →</a>
 </div>
 
 </div>
@@ -146,13 +147,11 @@ function renderWeeklyLocal(){
  let days=[]; for(let i=6;i>=0;i--){let d=new Date(); d.setDate(d.getDate()-i); days.push(d);} let labels=days.map(d=>d.toLocaleDateString('en-KE',{weekday:'short'})); let scores=days.map(d=>{let dayStr=d.toDateString(); let dayHW=week.filter(h=> new Date(h.date).toDateString()===dayStr); if(!dayHW.length) return 0; return (dayHW.reduce((s,h)=>s+h.score,0)/dayHW.length).toFixed(1);});
  if(window.myChart) window.myChart.destroy(); window.myChart=new Chart(document.getElementById('weekChart'),{type:'bar',data:{labels:labels,datasets:[{label:'Avg Score',data:scores,backgroundColor:'#4a86ff',borderColor:'#000',borderWidth:2,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:10}}}});
 }
-// WHATSAPP OPTIONAL
 function saveParentWhatsApp(){
  let num=waNumber.value.trim(); if(!num){ alert("Enter number or leave empty"); return; }
  let settings={waNumber:num, waDaily:waDaily.checked, waWeekly:waWeekly.checked, shke:currentIndex, updated:new Date().toISOString()};
  localStorage.setItem('soma_parent_wa_'+currentIndex, JSON.stringify(settings));
  waStatus.innerText="Saved: "+num; waShareBtn.classList.remove('hidden');
- // Save to Firebase optional
  let FB=window.FB; if(FB && currentIndex){ FB.setDoc(FB.doc(FB.db,"parent_settings",currentIndex), {...settings, timestamp:FB.serverTimestamp()}, {merge:true}); }
  alert("✅ WhatsApp saved: "+num+" - Reports still IN-APP, share button enabled. Optional only.");
 }
@@ -177,6 +176,7 @@ async function parentLogin(){
   currentIndex=idx; loginBox.classList.add('hidden'); dashboard.classList.remove('hidden');
   childName.innerText=`${childData.firstName||childData.name||'Learner'} • ${idx} - ONLY YOUR CHILD`;
   childInfo.innerText=`${childData.grade||'Grade 6'} • ${childData.email||''}`; indexDisplay.innerText=idx; chatIndex.innerText=idx;
+  document.getElementById('childGender').innerText=childData.gender||childData.sex||'-';
   todayDate.innerText=new Date().toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'});
   loadLocalHistory(); loadWaSetting(); loadAll();
  }catch(e){ alert(e.message); }
@@ -238,10 +238,23 @@ async function terminateHomeschool(){
  alert(`❌ Terminated`); checkHomeschool();
 }
 async function loadChat(){
- let FB=window.FB; if(!currentIndex) return; try{ let q=FB.query(FB.collection(FB.db,"parent_chats"), FB.where("shke","==",currentIndex), FB.orderBy("timestamp","asc")); let snap=await FB.getDocs(q); let box=document.getElementById('chatBox'); box.innerHTML=""; snap.forEach(d=>{ let m=d.data(); let isParent=m.from==='parent'; box.innerHTML+=`<div class="flex ${isParent?'justify-end':'justify-start'}"><div class="${isParent?'bg-[#dcf8c6]':'bg-white'} border-2 border-black rounded-xl p-2 max-w-[80%]"><p class="text-[10px] font-bold">${m.message}</p></div></div>`; }); box.scrollTop=box.scrollHeight; }catch(e){}
+ let FB=window.FB; if(!currentIndex) return;
+ let box=document.getElementById('chatBox'); box.innerHTML="";
+ try{
+   let q=FB.query(FB.collection(FB.db,"parent_chats"), FB.where("shke","==",currentIndex), FB.orderBy("timestamp","asc"));
+   let snap=await FB.getDocs(q); snap.forEach(d=>{ let m=d.data(); let isParent=m.from==='parent'; box.innerHTML+=`<div class="flex ${isParent?'justify-end':'justify-start'}"><div class="${isParent?'bg-[#dcf8c6]':'bg-white'} border-2 border-black rounded-xl p-2 max-w-[80%]"><p class="text-[10px] font-bold">${m.message}</p></div></div>`; });
+ }catch(e){}
+ // ✅ Also show Admin replies from care_chats (Admin replies in admin.html)
+ try{
+   let q2=FB.query(FB.collection(FB.db,"care_chats"), FB.where("shke","==",currentIndex), FB.orderBy("time","asc"));
+   let snap2=await FB.getDocs(q2); snap2.forEach(d=>{ let m=d.data(); let isAdmin=m.from==="admin"||m.sender==="admin"||m.senderName==="Admin"; if(!isAdmin) return; let txt=m.adminReply||m.message||m.text||""; if(!txt||txt.startsWith("✅ Received")||txt.startsWith("✅ Nimepokea")) return; box.innerHTML+=`<div class="flex justify-start"><div class="bg-white border-2 border-black rounded-xl p-2 max-w-[80%]"><p class="text-[8px] font-black text-[#075e54]">🛠️ Admin</p><p class="text-[10px] font-bold">${txt}</p></div></div>`; });
+ }catch(e){}
+ box.scrollTop=box.scrollHeight;
 }
 async function sendParentMsg(){
- let FB=window.FB; let txt=parentMsg.value.trim(); if(!txt||!currentIndex) return; let box=document.getElementById('chatBox'); box.innerHTML+=`<div class="flex justify-end"><div class="bg-[#dcf8c6] border-2 border-black rounded-xl p-2 max-w-[80%]"><p class="text-[10px] font-bold">${txt}</p></div></div>`; parentMsg.value=""; box.scrollTop=box.scrollHeight; try{ await FB.addDoc(FB.collection(FB.db,"parent_chats"), {shke:currentIndex, userId:childUserId, message:txt, from:'parent', timestamp:FB.serverTimestamp()}); }catch(e){}
+ let FB=window.FB; let txt=parentMsg.value.trim(); if(!txt||!currentIndex) return; let box=document.getElementById('chatBox'); box.innerHTML+=`<div class="flex justify-end"><div class="bg-[#dcf8c6] border-2 border-black rounded-xl p-2 max-w-[80%]"><p class="text-[10px] font-bold">${txt}</p></div></div>`; parentMsg.value=""; box.scrollTop=box.scrollHeight;
+ try{ await FB.addDoc(FB.collection(FB.db,"parent_chats"), {shke:currentIndex, userId:childUserId, message:txt, from:'parent', timestamp:FB.serverTimestamp()}); }catch(e){}
+ try{ await FB.addDoc(FB.collection(FB.db,"care_chats"), {shke:currentIndex, userId:childUserId, name:childData?.firstName||"Parent", message:txt, text:txt, from:'parent', sender:'parent', time:FB.serverTimestamp(), createdAt:new Date().toISOString(), createdAtStr:new Date().toISOString()}); }catch(e){}
 }
 </script>
 </body></html>
