@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SomaHub Admin — Resources + AI Brain</title>
+<title>SomaHub Admin — Resources + AI Brain + Users + Payments + Care Chat</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -20,16 +20,83 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,colle
 <div class="wrap">
 <div class="h-1.5 flex"><div class="flex-1 bg-[#ff8a2a]"></div><div class="flex-1 bg-[#2ac5a0]"></div><div class="flex-1 bg-[#4a86ff]"></div><div class="flex-1 bg-[#ffcc1a]"></div></div>
 <header class="bg-white border-b-2 border-black px-2 py-2 flex items-center gap-2 sticky top-0 z-40">
-<a href="student.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px]">← Home</a>
-<div class="flex-1"><p class="font-black text-[13px] leading-none">🛠️ SomaHub Admin</p><p class="text-[9px] font-bold text-gray-500 mt-0.5">Upload Once • Pupil Sees Original • AI Reads All</p></div>
+<a href="index.html" class="bg-black text-white px-2.5 py-1.5 rounded-full font-black text-[11px]">← Home</a>
+<div class="flex-1"><p class="font-black text-[13px] leading-none">🛠️ SomaHub Admin</p><p class="text-[9px] font-bold text-gray-500 mt-0.5">Playgroup → Grade 10 • Till 0718422377 • 1000 KES / 3 Months</p></div>
 <span id="adminBadge" class="bg-[#4a86ff] text-white px-2 py-1 rounded-full text-[9px] border-2 border-black">Admin</span>
 </header>
 <main class="p-2 space-y-2">
+
+<!-- ✅ RESTORED TOTALS - DOES NOT TOUCH RESOURCES -->
+<div class="grid grid-cols-4 gap-1.5">
+<div class="card !p-2 text-center bg-[#e0f2ff]"><p class="font-black text-[16px]" id="statStudents">-</p><p class="text-[9px] font-black">👨‍🎓 Students</p></div>
+<div class="card !p-2 text-center bg-[#dcfce7]"><p class="font-black text-[16px]" id="statTeachers">-</p><p class="text-[9px] font-black">👩‍🏫 Teachers</p></div>
+<div class="card !p-2 text-center bg-[#fef08a]"><p class="font-black text-[16px]" id="statPremium">-</p><p class="text-[9px] font-black">✅ Premium</p></div>
+<div class="card !p-2 text-center bg-[#ffe0f0]"><p class="font-black text-[16px]" id="statPending">-</p><p class="text-[9px] font-black">⏳ Pending</p></div>
+</div>
+<div class="grid grid-cols-4 gap-1.5">
+<div class="card !p-2 text-center"><p class="font-black text-[14px]" id="statBoys">-</p><p class="text-[9px] font-black">👦 Boys</p></div>
+<div class="card !p-2 text-center"><p class="font-black text-[14px]" id="statGirls">-</p><p class="text-[9px] font-black">👧 Girls</p></div>
+<div class="card !p-2 text-center"><p class="font-black text-[14px]" id="statMale">-</p><p class="text-[9px] font-black">👨 Male</p></div>
+<div class="card !p-2 text-center"><p class="font-black text-[14px]" id="statFemale">-</p><p class="text-[9px] font-black">👩 Female</p></div>
+</div>
+<div class="grid grid-cols-3 gap-1.5">
+<div class="card !p-2 text-center"><p class="font-black text-[13px]" id="statTotal">-</p><p class="text-[9px] font-black">Total Users</p></div>
+<div class="card !p-2 text-center"><p class="font-black text-[13px]" id="statBanned">-</p><p class="text-[9px] font-black">🚫 Banned</p></div>
+<div class="card !p-2 text-center"><p class="font-black text-[13px]" id="statChats">-</p><p class="text-[9px] font-black">💬 Care Chats</p></div>
+</div>
+
+<!-- ✅ RESTORED TABS -->
+<div class="flex gap-1.5 flex-wrap">
+<button id="tabUsers" onclick="showTab('users')" class="tab">👥 Users</button>
+<button id="tabPay" onclick="showTab('pay')" class="tab">💳 Payments</button>
+<button id="tabChat" onclick="showTab('chat')" class="tab">💬 Care Chat</button>
+</div>
 <div class="flex gap-1.5">
 <button id="tabRes" onclick="showTab('res')" class="tab active">📚 Resources<br><span style="font-size:9px;font-weight:700">Original as Posted</span></button>
 <button id="tabBrain" onclick="showTab('brain')" class="tab">🧠 Feed AI Brain<br><span style="font-size:9px;font-weight:700">AI Reads All Files</span></button>
 <button id="tabList" onclick="showTab('list')" class="tab">📋 All Files<br><span style="font-size:9px;font-weight:700">View / Delete</span></button>
 </div>
+
+<!-- ✅ USERS PANEL -->
+<div id="panelUsers" class="space-y-2" style="display:none">
+<div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
+<div class="flex justify-between items-center"><p class="font-black text-[12px]">👥 All Users — Approve / Ban / Delete</p><button onclick="loadUsers()" class="bg-black text-white px-3 py-1 rounded-full font-black text-[11px]">🔄 Refresh</button></div>
+<div class="grid grid-cols-3 gap-1.5">
+<select id="userFilterRole" onchange="renderUsers()" class="border-2 border-black rounded-full p-2 font-black text-[11px]"><option value="">All Roles</option><option value="student">Students</option><option value="teacher">Teachers</option><option value="parent">Parents</option></select>
+<select id="userFilterGender" onchange="renderUsers()" class="border-2 border-black rounded-full p-2 font-black text-[11px]"><option value="">All Gender</option><option value="male">Male / Boy</option><option value="female">Female / Girl</option></select>
+<select id="userFilterStatus" onchange="renderUsers()" class="border-2 border-black rounded-full p-2 font-black text-[11px]"><option value="">All Status</option><option value="pending_payment">⏳ Pending</option><option value="premium">✅ Premium</option><option value="banned">🚫 Banned</option></select>
+</div>
+<input id="userSearch" oninput="renderUsers()" placeholder="🔍 Search name / email / SHKE / grade" class="w-full border-2 border-black rounded-full p-2 text-[12px] font-bold">
+<div id="userList" class="space-y-2"><p class="text-[11px] text-center text-gray-500">⏳ Loading users...</p></div>
+</div>
+</div>
+
+<!-- ✅ PAYMENTS PANEL -->
+<div id="panelPay" class="space-y-2" style="display:none">
+<div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
+<div class="flex justify-between items-center"><p class="font-black text-[12px]">💳 Payments — Approve / Reject</p><button onclick="loadPayments()" class="bg-black text-white px-3 py-1 rounded-full font-black text-[11px]">🔄 Refresh</button></div>
+<p class="text-[10px] font-bold text-gray-600">Till <b>0718422377</b> • <b>1000 KES / 3 Months</b> • Approve = 90 Days Premium</p>
+<div id="payList" class="space-y-2"><p class="text-[11px] text-center text-gray-500">⏳ Loading payments...</p></div>
+</div>
+</div>
+
+<!-- ✅ CARE CHAT PANEL -->
+<div id="panelChat" class="space-y-2" style="display:none">
+<div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
+<div class="flex justify-between items-center"><p class="font-black text-[12px]">💬 Care Chat — Reply / Delete</p><button onclick="loadChats()" class="bg-black text-white px-3 py-1 rounded-full font-black text-[11px]">🔄 Refresh</button></div>
+<p class="text-[10px] font-bold text-gray-600">From <b>care-chat.html</b> — Learner / Parent messages. Admin replies here.</p>
+<div id="chatList" class="space-y-2"><p class="text-[11px] text-center text-gray-500">⏳ Loading chats...</p></div>
+<div class="bg-[#fff7e0] border border-black rounded-xl p-2">
+<p class="font-black text-[11px]">✍️ Send Admin Reply</p>
+<input id="chatReplyTo" placeholder="To: email or SHKE" class="w-full border-2 border-black rounded-full p-2 text-[12px] font-bold mt-1">
+<textarea id="chatReplyText" rows="2" placeholder="Type reply..." class="w-full border-2 border-black rounded-xl p-2 text-[12px] font-bold mt-1"></textarea>
+<button onclick="sendAdminReply()" class="w-full bg-black text-white rounded-full py-2 font-black text-[12px] mt-1">📩 Send Reply</button>
+</div>
+<a href="care-chat.html" class="block text-center bg-black text-white py-2 rounded-full font-black text-[11px]">💬 Open care-chat.html →</a>
+</div>
+</div>
+
+<!-- ===== YOUR WORKING RESOURCES CODE BELOW - UNCHANGED ===== -->
 <div id="panelRes" class="space-y-2">
 <div class="bg-white rounded-xl border-2 border-black p-2 space-y-2">
 <p class="font-black text-[12px]">📚 Upload Resource — Original as Posted</p>
@@ -104,12 +171,14 @@ window.FB={auth:getAuth(app),db:getFirestore(app),doc,getDoc,setDoc,addDoc,colle
 <script>
 const GRADES=["Playgroup","PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9","Grade 10"];
 const GRADE_SUBJECTS={"Playgroup":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education"],"PP1":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education","Movement Activities"],"PP2":["Language Activities","Mathematical Activities","Environmental Activities","Creative Activities","Religious Education","Movement Activities"],"Grade 1":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 2":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 3":["English","Kiswahili","Mathematics","Environmental Activities","Creative Activities","Religious Education","Movement Activities","Indigenous Language"],"Grade 4":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 5":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 6":["English","Kiswahili","Mathematics","Science and Technology","Social Studies","Agriculture and Nutrition","Creative Arts","Religious Education","Physical Education and Sports","Indigenous Language","Foreign Language"],"Grade 7":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 8":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 9":["English","Kiswahili","Mathematics","Integrated Science","Social Studies","Pre-Technical Studies","Agriculture and Nutrition","Religious Education","Creative Arts and Sports","Health Education","Life Skills Education"],"Grade 10":["English","Kiswahili","Mathematics","Biology","Chemistry","Physics","General Science","History and Government","Geography","CRE","IRE","HRE","Business Studies","Agriculture","Computer Studies","Home Science","Art and Design","Music","Physical Education","Life Skills Education","Foreign Language"]};
-// ✅ YOUR REAL CLOUDINARY — from your screenshot
 const CLOUD_NAME="wzm2sx30";
 const UPLOAD_PRESET="somahub";
+const ADMIN_PHONE="0718422377";
+const TILL_NUMBER="0718422377";
 function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function toast(m){let t=document.getElementById("toast");t.innerText=m;t.classList.remove("hidden");setTimeout(()=>t.classList.add("hidden"),2200);}
-function showTab(t){["res","brain","list"].forEach(k=>{document.getElementById("panel"+k.charAt(0).toUpperCase()+k.slice(1)).style.display=k===t?"block":"none";document.getElementById("tab"+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle("active",k===t);});if(t==="list")loadAllFiles();}
+// ✅ showTab EXTENDED - original 3 tabs still work exactly same
+function showTab(t){["res","brain","list","users","pay","chat"].forEach(k=>{let p=document.getElementById("panel"+k.charAt(0).toUpperCase()+k.slice(1));if(p)p.style.display=k===t?"block":"none";let tb=document.getElementById("tab"+k.charAt(0).toUpperCase()+k.slice(1));if(tb)tb.classList.toggle("active",k===t);});if(t==="list")loadAllFiles();if(t==="users")loadUsers();if(t==="pay")loadPayments();if(t==="chat")loadChats();}
 function buildSelects(){
   let rg=document.getElementById("resGrade"), bg=document.getElementById("brainGrade");
   rg.innerHTML=GRADES.map(g=>`<option ${g==="Grade 8"?"selected":""}>${g}</option>`).join("");
@@ -122,6 +191,110 @@ function fillSubjects(gradeId, subjId){
   let list=GRADE_SUBJECTS[grade]||["English"];
   document.getElementById(subjId).innerHTML=`<option value="ALL Learning Areas">📚 ALL Learning Areas (Big Book - All Subjects in 1 PDF)</option>`+list.map(s=>`<option>${esc(s)}</option>`).join("");
 }
+// ===== ADDED ONLY: USERS / PAYMENTS / CARE CHAT - DOES NOT TOUCH RESOURCES =====
+let ALL_USERS=[], ALL_PAYMENTS=[], ALL_CHATS=[];
+function normGender(g){g=String(g||"").toLowerCase().trim();if(["male","boy","m","mr","man"].includes(g))return"male";if(["female","girl","f","ms","mrs","woman","lady"].includes(g))return"female";return"";}
+function normRole(r){r=String(r||"").toLowerCase().trim();if(r.includes("teach"))return"teacher";if(r.includes("parent"))return"parent";return"student";}
+async function loadUsers(){let FB=window.FB;ALL_USERS=[];try{let s=await FB.getDocs(FB.collection(FB.db,"users"));s.forEach(d=>ALL_USERS.push({id:d.id,...d.data()}));}catch(e){}renderStats();renderUsers();}
+function renderStats(){
+  let students=ALL_USERS.filter(u=>normRole(u.role)!=="teacher");
+  let teachers=ALL_USERS.filter(u=>normRole(u.role)==="teacher");
+  let boys=ALL_USERS.filter(u=>normGender(u.gender||u.sex)==="male");
+  let girls=ALL_USERS.filter(u=>normGender(u.gender||u.sex)==="female");
+  let premium=ALL_USERS.filter(u=>u.isPremium||u.status==="approved");
+  let pending=ALL_USERS.filter(u=>u.status==="pending_payment");
+  let banned=ALL_USERS.filter(u=>u.status==="banned"||u.banned===true);
+  document.getElementById("statStudents").innerText=students.length;
+  document.getElementById("statTeachers").innerText=teachers.length;
+  document.getElementById("statTotal").innerText=ALL_USERS.length;
+  document.getElementById("statBoys").innerText=boys.length;
+  document.getElementById("statGirls").innerText=girls.length;
+  document.getElementById("statMale").innerText=boys.length;
+  document.getElementById("statFemale").innerText=girls.length;
+  document.getElementById("statPremium").innerText=premium.length;
+  document.getElementById("statPending").innerText=pending.length||ALL_PAYMENTS.filter(p=>p.status==="pending").length;
+  document.getElementById("statBanned").innerText=banned.length;
+  document.getElementById("statChats").innerText=ALL_CHATS.length;
+}
+function renderUsers(){
+  let q=(document.getElementById("userSearch").value||"").toLowerCase();
+  let roleF=document.getElementById("userFilterRole").value;
+  let genderF=document.getElementById("userFilterGender").value;
+  let statusF=document.getElementById("userFilterStatus").value;
+  let list=ALL_USERS.filter(u=>{
+    if(roleF&&normRole(u.role)!==roleF)return false;
+    if(genderF&&normGender(u.gender||u.sex)!==genderF)return false;
+    if(statusF==="pending_payment"&&u.status!=="pending_payment")return false;
+    if(statusF==="premium"&&!(u.isPremium||u.status==="approved"))return false;
+    if(statusF==="banned"&&!(u.status==="banned"||u.banned===true))return false;
+    if(q&&!(String(u.firstName||"")+String(u.lastName||"")+String(u.email||"")+String(u.indexNumber||u.shke||"")+String(u.grade||"")).toLowerCase().includes(q))return false;
+    return true;
+  });
+  let box=document.getElementById("userList");
+  if(!list.length){box.innerHTML=`<p class="text-[11px] text-center text-gray-500">No users found.</p>`;return;}
+  box.innerHTML=list.map(u=>{
+    let isBanned=u.status==="banned"||u.banned===true;
+    let isPremium=u.isPremium||u.status==="approved";
+    let badge=isBanned?`<span class="bg-red-500 text-white px-2 py-0.5 rounded-full text-[9px] font-black">🚫 BANNED</span>`:isPremium?`<span class="bg-green-500 text-white px-2 py-0.5 rounded-full text-[9px] font-black">✅ PREMIUM</span>`:u.status==="pending_payment"?`<span class="bg-yellow-400 px-2 py-0.5 rounded-full text-[9px] font-black">⏳ PENDING</span>`:`<span class="bg-gray-200 px-2 py-0.5 rounded-full text-[9px] font-black">FREE</span>`;
+    return `<div class="card"><div class="flex justify-between gap-2"><p class="font-black text-[12px]">${esc(u.firstName||"")+" "+esc(u.lastName||"")||esc(u.email||"User")}</p>${badge}</div>
+    <p class="text-[10px] font-bold text-gray-600">${esc(u.email||"")} • SHKE: ${esc(u.indexNumber||u.shke||"-")} • ${esc(u.grade||"-")} • ${esc(u.role||"student")} • ${esc(u.gender||u.sex||"Gender: -")} • M-Pesa: ${esc(u.mpesaCode||"None")}</p>
+    <div class="flex flex-wrap gap-1.5 mt-2">
+    <button onclick="approveUser('${u.id}')" class="bg-green-600 text-white px-3 py-1 rounded-full text-[9px] font-black">✅ Approve Premium</button>
+    <button onclick="rejectUser('${u.id}')" class="bg-yellow-400 px-3 py-1 rounded-full text-[9px] font-black border border-black">❌ Reject / Free</button>
+    ${isBanned?`<button onclick="unbanUser('${u.id}')" class="bg-blue-600 text-white px-3 py-1 rounded-full text-[9px] font-black">🔓 Unban</button>`:`<button onclick="banUser('${u.id}')" class="bg-orange-500 text-white px-3 py-1 rounded-full text-[9px] font-black">🚫 Ban</button>`}
+    <button onclick="deleteUser('${u.id}')" class="bg-red-100 px-3 py-1 rounded-full text-[9px] font-black border border-black">🗑️ Delete / Remove</button>
+    </div></div>`;
+  }).join("");
+}
+async function approveUser(id){let FB=window.FB;let exp=new Date();exp.setDate(exp.getDate()+90);await FB.updateDoc(FB.doc(FB.db,"users",id),{isPremium:true,status:"approved",premiumUntil:exp.toISOString(),approvedAt:new Date().toISOString(),banned:false});toast("✅ Approved — 90 Days Premium");loadUsers();loadPayments();}
+async function rejectUser(id){let FB=window.FB;await FB.updateDoc(FB.doc(FB.db,"users",id),{isPremium:false,status:"rejected"});toast("❌ Rejected — back to Free");loadUsers();}
+async function banUser(id){if(!confirm("Ban this user? They cannot log in."))return;let FB=window.FB;await FB.updateDoc(FB.doc(FB.db,"users",id),{status:"banned",banned:true,isPremium:false});toast("🚫 Banned");loadUsers();}
+async function unbanUser(id){let FB=window.FB;await FB.updateDoc(FB.doc(FB.db,"users",id),{status:"free",banned:false});toast("🔓 Unbanned");loadUsers();}
+async function deleteUser(id){if(!confirm("Delete / Remove this user permanently? This cannot be undone."))return;let FB=window.FB;await FB.deleteDoc(FB.doc(FB.db,"users",id));toast("🗑️ User Deleted");loadUsers();}
+async function loadPayments(){let FB=window.FB;ALL_PAYMENTS=[];try{let s=await FB.getDocs(FB.collection(FB.db,"payments"));s.forEach(d=>ALL_PAYMENTS.push({id:d.id,...d.data()}));}catch(e){}try{let s2=await FB.getDocs(FB.collection(FB.db,"payment_requests"));s2.forEach(d=>{if(!ALL_PAYMENTS.find(p=>p.mpesaCode===d.data().mpesaCode))ALL_PAYMENTS.push({id:d.id,...d.data()});});}catch(e){}renderStats();renderPayments();}
+function renderPayments(){
+  let box=document.getElementById("payList");
+  let list=[...ALL_PAYMENTS].sort((a,b)=>String(b.createdAtStr||"").localeCompare(String(a.createdAtStr||"")));
+  if(!list.length){box.innerHTML=`<p class="text-[11px] text-center text-gray-500">No payments yet. Wallet sends here.</p>`;return;}
+  box.innerHTML=list.map(p=>{
+    let st=p.status||"pending";
+    let badge=st==="pending"?`<span class="bg-yellow-400 px-2 py-0.5 rounded-full text-[9px] font-black">⏳ PENDING</span>`:st==="approved"?`<span class="bg-green-500 text-white px-2 py-0.5 rounded-full text-[9px] font-black">✅ APPROVED</span>`:`<span class="bg-red-200 px-2 py-0.5 rounded-full text-[9px] font-black">❌ REJECTED</span>`;
+    return `<div class="card"><div class="flex justify-between gap-2"><p class="font-black text-[12px]">${esc(p.mpesaCode||"No Code")} • ${esc(p.amount||1000)} KES</p>${badge}</div>
+    <p class="text-[10px] font-bold text-gray-600">${esc(p.email||"")} • SHKE: ${esc(p.shke||"-")} • Till: ${esc(p.till||TILL_NUMBER)} • ${esc(p.createdAtStr||"")}</p>
+    <div class="flex flex-wrap gap-1.5 mt-2">
+    <button onclick="approvePayment('${p.id}','${p.uid||""}')" class="bg-green-600 text-white px-3 py-1 rounded-full text-[9px] font-black">✅ Approve 90 Days</button>
+    <button onclick="rejectPayment('${p.id}','${p.uid||""}')" class="bg-yellow-400 px-3 py-1 rounded-full text-[9px] font-black border border-black">❌ Reject</button>
+    <button onclick="deletePayment('${p.id}')" class="bg-red-100 px-3 py-1 rounded-full text-[9px] font-black border border-black">🗑️ Delete</button>
+    </div></div>`;
+  }).join("");
+}
+async function approvePayment(payId,uid){let FB=window.FB;if(uid)await approveUser(uid);try{await FB.updateDoc(FB.doc(FB.db,"payments",payId),{status:"approved",approvedAt:new Date().toISOString()});}catch(e){try{await FB.updateDoc(FB.doc(FB.db,"payment_requests",payId),{status:"approved"});}catch(e2){}}toast("✅ Payment Approved");loadPayments();loadUsers();}
+async function rejectPayment(payId,uid){let FB=window.FB;if(uid)await rejectUser(uid);try{await FB.updateDoc(FB.doc(FB.db,"payments",payId),{status:"rejected"});}catch(e){try{await FB.updateDoc(FB.doc(FB.db,"payment_requests",payId),{status:"rejected"});}catch(e2){}}toast("❌ Payment Rejected");loadPayments();}
+async function deletePayment(id){if(!confirm("Delete this payment record?"))return;let FB=window.FB;try{await FB.deleteDoc(FB.doc(FB.db,"payments",id));}catch(e){await FB.deleteDoc(FB.doc(FB.db,"payment_requests",id));}toast("🗑️ Payment Deleted");loadPayments();}
+async function loadChats(){let FB=window.FB;ALL_CHATS=[];for(let col of ["care_chats","care_chat","chats","messages","care_messages"]){try{let s=await FB.getDocs(FB.collection(FB.db,col));s.forEach(d=>ALL_CHATS.push({id:d.id,_col:col,...d.data()}));}catch(e){}}renderStats();renderChats();}
+function renderChats(){
+  let box=document.getElementById("chatList");
+  if(!ALL_CHATS.length){box.innerHTML=`<p class="text-[11px] text-center text-gray-500">No Care Chats yet. From care-chat.html — Learner / Parent messages appear here.</p><a href="care-chat.html" class="block text-center mt-2 bg-black text-white py-2 rounded-full font-black text-[11px]">💬 Open care-chat.html</a>`;return;}
+  box.innerHTML=ALL_CHATS.map(c=>`<div class="card"><div class="flex justify-between gap-2"><p class="font-black text-[12px]">${esc(c.senderName||c.name||c.email||c.shke||"Learner")}</p><span class="text-[9px] font-black bg-[#dcfce7] px-2 py-0.5 rounded-full">${esc(c._col)}</span></div>
+  <p class="text-[11px] mt-1">${esc(c.message||c.text||c.question||"")}</p>
+  <p class="text-[10px] text-gray-500 mt-1">${esc(c.createdAtStr||c.createdAt||"")} • ${esc(c.email||"")} • ${esc(c.shke||"")}</p>
+  ${c.adminReply?`<p class="text-[11px] mt-1 bg-[#EFF6FF] border border-black rounded-lg p-2"><b>Admin Reply:</b> ${esc(c.adminReply)}</p>`:""}
+  <div class="flex gap-1.5 mt-2"><button onclick="replyChat('${c.id}','${c._col}','${esc(c.email||c.shke||"")}')" class="bg-black text-white px-3 py-1 rounded-full text-[9px] font-black">↩️ Reply</button><button onclick="deleteChat('${c.id}','${c._col}')" class="bg-red-100 px-3 py-1 rounded-full text-[9px] font-black border border-black">🗑️ Delete</button></div></div>`).join("");
+}
+function replyChat(id,col,to){document.getElementById("chatReplyTo").value=to||"";document.getElementById("chatReplyText").focus();document.getElementById("chatReplyText").dataset.replyId=id;document.getElementById("chatReplyText").dataset.replyCol=col;toast("✍️ Type reply below, then Send");}
+async function sendAdminReply(){
+  let FB=window.FB;let to=document.getElementById("chatReplyTo").value.trim();let text=document.getElementById("chatReplyText").value.trim();
+  if(!text){toast("Type reply");return;}
+  let rid=document.getElementById("chatReplyText").dataset.replyId;
+  let rcol=document.getElementById("chatReplyText").dataset.replyCol||"care_chats";
+  try{
+    await FB.addDoc(FB.collection(FB.db,"care_chats"),{senderName:"Admin",sender:"admin",to,adminReply:text,message:text,text:text,createdAt:new Date().toISOString(),createdAtStr:new Date().toISOString()});
+    if(rid){try{await FB.updateDoc(FB.doc(FB.db,rcol,rid),{adminReply:text,repliedAt:new Date().toISOString()});}catch(e){}}
+    toast("✅ Admin Reply Sent");document.getElementById("chatReplyText").value="";loadChats();
+  }catch(e){toast("❌ "+e.message);}
+}
+async function deleteChat(id,col){if(!confirm("Delete this chat message?"))return;let FB=window.FB;await FB.deleteDoc(FB.doc(FB.db,col,id));toast("🗑️ Chat Deleted");loadChats();}
+// ===== YOUR WORKING RESOURCES CODE - UNCHANGED BELOW =====
 let RES_FILE=null, RES_FILE_URL="", RES_EXTRACTED_TEXT="";
 let BRAIN_FILE=null, BRAIN_FILE_URL="";
 async function extractPdfText(file){
@@ -134,15 +307,11 @@ async function extractPdfText(file){
     return out.join("\n");
   }catch(e){ console.warn("PDF extract failed",e); return ""; }
 }
-// ✅ FIXED: PDF as IMAGE, not RAW — RAW is private for Unsigned uploads
-// ✅ DO NOT send access_mode — Cloudinary rejects it on Unsigned uploads. Preset somahub is already Public in Cloudinary.
 async function uploadToCloudinary(file, folder){
   let fd=new FormData();
   fd.append("file",file);
   fd.append("upload_preset",UPLOAD_PRESET);
   fd.append("folder",folder);
-  // Use IMAGE endpoint for EVERYTHING — PDF, Photo, Word
-  // Cloudinary stores PDF as image, browser still opens it as PDF
   let url=`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
   let r=await fetch(url,{method:"POST",body:fd});
   let j=await r.json();
@@ -183,7 +352,6 @@ async function saveResource(){
   if(!RES_FILE && !desc){ toast("⚠️ Attach a file OR paste text"); return; }
   btn.innerText="⏳ Uploading + Feeding AI Brain..."; btn.disabled=true; document.getElementById("resStatus").innerText="⏳ Uploading Original file...";
   try{
-    // ✅ NEVER FAIL SAVE BECAUSE OF CLOUDINARY — Text already read, save it anyway
     let fileUrl=RES_FILE_URL||"";
     if(RES_FILE){
       try{ fileUrl=await uploadToCloudinary(RES_FILE,"somahub/resources"); }
@@ -193,7 +361,6 @@ async function saveResource(){
     if(!fullText && fileUrl) fullText="[Original file: "+(RES_FILE?RES_FILE.name:title)+" — See fileUrl. AI: read Cloudinary file.]";
     let data={grade,subject,type,title,description:desc,fullText,content:fullText,fileUrl,fileName:RES_FILE?RES_FILE.name:"",createdAt:new Date().toISOString(),uploadedBy:"admin",isOriginal:true};
     let ref=await FB.addDoc(FB.collection(FB.db,"resources"),data);
-    // ✅ AI BRAIN: Same file, so AI can read it for ALL tasks
     if(document.getElementById("resAlsoBrain").checked){
       await FB.addDoc(FB.collection(FB.db,"ai_brain"),{resourceId:ref.id,grade,subject,title,type,text:fullText,description:desc,fileUrl,fileName:RES_FILE?RES_FILE.name:"",source:"resource-auto",createdAt:new Date().toISOString()});
     }
@@ -238,7 +405,7 @@ function renderFileList(){
 }
 function viewFileText(i){ let el=document.getElementById("fileText"+i); if(el) el.classList.toggle("hidden"); }
 async function deleteFile(id,col){ if(!confirm("Delete this file? Pupil will no longer see it, AI will no longer use it.")) return; let FB=window.FB; try{ await FB.deleteDoc(FB.doc(FB.db,col,id)); toast("🗑️ Deleted"); loadAllFiles(); }catch(e){ toast("❌ "+e.message); } }
-setTimeout(()=>{ buildSelects(); loadAllFiles(); if(window.FB) FB.onAuthStateChanged(FB.auth, u=>{ if(u) document.getElementById("adminBadge").innerText="Admin ✓"; }); },500);
+setTimeout(()=>{ buildSelects(); loadAllFiles(); loadUsers(); loadPayments(); loadChats(); if(window.FB) FB.onAuthStateChanged(FB.auth, u=>{ if(u) document.getElementById("adminBadge").innerText="Admin ✓"; }); },500);
 </script>
 </body>
 </html>
